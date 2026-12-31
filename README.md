@@ -1,18 +1,52 @@
-# Proyecto de Mejora, Electrificación y Telecontrol de Abastecimiento de Agua
+# Abastecimiento de agua en la finca
 
-Proyecto técnico completo e interactivo para el sistema de abastecimiento de agua rural (**Cortijo Miracielo**, Arroyomolinos de León) con instalación solar aislada (**Deye 6 kW · 6 kWp · 32 kWh Litio**) y depósito cilíndrico de **~37.700 litros**.
+Proyecto para llenar un depósito de unos **37.700 litros** de forma automática, con energía solar y desde **dos pozos**. Una sonda mide el agua, la vivienda decide cuándo bombear y cada pozo se protege por sí mismo.
 
-## 🌐 Visualizador Interactivo (GitHub Pages)
-👉 **[Abrir Plano Satélite Interactivo, Fichas Técnicas y Lista de Compra](https://sadockdog.github.io/proyecto-suministro-agua/)**
+### ▶ [Abrir la propuesta interactiva](https://sadockdog.github.io/proyecto-suministro-agua/PROPUESTA%20CLAUDE/)
 
-## 📂 Contenido del Repositorio
-- `Alcance_del_Proyecto_Abastecimiento_Agua.md` — **Documento formal de Alcance del Proyecto** (estado actual reutilizado, cribado Deye 6 kW, actuaciones por especialidad, plan de ejecución en 4 fases, exclusiones y presupuesto).
-- `index.html` — **Plano visual interactivo** (Mapa Satélite real con capas KML + Plano técnico CAD + Selector de las **2 Finalistas integradas con Deye 6 kW** + Alcance + Referencias oficiales de fabricante + Enlaces de compra en Amazon.es).
-- `Proyecto_Agua_Telecontrol_GoogleEarth.kml` — **KML enriquecido** para importar en Google Earth Pro / Web con capas organizadas (Puntos + Fichas HTML, Hidráulica, Acometida 230 V y Enlaces Radio).
-- `Proyecto Deposito de agua y suministros.kml` — KML original del emplazamiento.
-- `Proyecto_Mejora_Abastecimiento_Agua.md` — Memoria técnica completa (topografía, hidráulica, caída de tensión 150 m y seguridad fail-safe).
-- `Comparativa_Arquitecturas_Ubiquiti_vs_LoRaWAN.md` — Comparativa detallada cara a cara entre Ubiquiti + PLC Siemens LOGO! y LoRaWAN 868 MHz.
-- `MAPA 1.png` y `MAPA 3D.png` — Capturas de referencia del terreno.
+Incluye animaciones paso a paso, plano a escala, calculadora, fases, presupuesto y hoja de campo.
 
-## 🌍 Proyecto en Google Earth Web
-- [Abrir proyecto en Google Earth 3D](https://earth.google.com/web/search/Cortijo+Miracielo,+Arroyomolinos+de+Le%c3%b3n/@38.02691295,-6.45512523,647.71459899a,622.82001335d,35y,-121.28002767h,59.99894903t,0r/data=Cj4iJgokCcTO1wpAejZAEcPO1wpAejbAGdp3lRJTDkpAIUdvzgbmZErAKhAIARIKMjAyNC0wMi0yMBgAQgIIATIpCicKJQohMVh3R0NaSWN1WnVDZ1ZTS2lIMGlEbXJNa21meTg1QW1KIAE6AwoBMEICCABKCAi2mrzlAhAB)
+## Así funciona hoy
+
+![Animación del sistema actual: la Bomba 1 llena el depósito, el agua baja a casa por gravedad y el Pozo 2 sigue sin conectar](PROPUESTA%20CLAUDE/animacion-sistema-actual.gif)
+
+La Bomba 1 sube el agua al depósito y desde allí baja a casa por gravedad. No hay medida de nivel, parada automática ni protección si el pozo se seca. El Pozo 2 depende de un generador y no está conectado.
+
+## Así funcionará
+
+![Animación del sistema propuesto: la sonda informa por radio, la vivienda decide y el controlador de cada pozo arranca o para su bomba](PROPUESTA%20CLAUDE/animacion-sistema-propuesto.gif)
+
+| Elemento | Dónde | Qué hace |
+| :--- | :--- | :--- |
+| Sonda sumergible y boya, a pilas | Depósito | Envía el nivel cada 10 minutos por radio LoRaWAN |
+| Antena, mini-PC y lectura del inversor | Vivienda | Decide según nivel, sol, batería y consumo de la casa |
+| Controlador UC300 (hace de PLC) | Cada pozo | Arranca y para la bomba y cuenta los litros |
+| Vigilec | Cada pozo | Corta la bomba si falta agua, sin depender de la radio |
+| Selector manual / 0 / automático | Cada pozo | Permite bombear a mano si falla la electrónica |
+
+- **Nunca bombean los dos pozos a la vez**, por eso pueden compartir la tubería de subida.
+- **Las órdenes caducan a los 25 minutos.** Si se pierde la radio, la bomba se para sola.
+- **La casa tiene prioridad.** Si el consumo total supera 5,3 kW, el bombeo se detiene.
+
+## Fases y coste
+
+| Fase | Qué se hace | Material y obra, con IVA |
+| :--- | :--- | ---: |
+| 0. Medir | Placas de las bombas, prueba de la tubería y analítica del Pozo 2 | 100 – 250 € |
+| 1. Automatizar | Depósito, Bomba 1 y vivienda, sin abrir zanjas | 1.300 – 1.800 € |
+| 2. Conectar el Pozo 2 | 240 m de zanja, 188 m de tubería, cable, cuadro, mano de obra y boletín | 7.500 – 12.340 € |
+| 3. Reparto y pruebas | Turnos entre pozos y simulacros de fallo | Sin material nuevo |
+| | **Total aproximado** | **8.900 – 14.400 €** |
+
+> Es una estimación para decidir, no una oferta. Faltan datos de campo, y compartir la tubería depende de que supere una prueba de presión. La parte eléctrica debe validarla un instalador autorizado.
+
+## Documentos
+
+- [Propuesta interactiva](https://sadockdog.github.io/proyecto-suministro-agua/PROPUESTA%20CLAUDE/)
+- [Memoria técnica con los cálculos](PROPUESTA%20CLAUDE/MEMORIA_TECNICA.md)
+- [Trazado para Google Earth](PROPUESTA%20CLAUDE/Propuesta_Claude.kml)
+- [KML original del emplazamiento](Proyecto%20Deposito%20de%20agua%20y%20suministros.kml), [mapa](MAPA%201.png) y [vista 3D](MAPA%203D.png)
+
+## Propuesta alternativa (Gemini)
+
+Referencia de la propuesta anterior: [visualizador interactivo](https://sadockdog.github.io/proyecto-suministro-agua/), [alcance](Alcance_del_Proyecto_Abastecimiento_Agua.md), [memoria](Proyecto_Mejora_Abastecimiento_Agua.md), [comparativa de comunicaciones](Comparativa_Arquitecturas_Ubiquiti_vs_LoRaWAN.md) y [KML](Proyecto_Agua_Telecontrol_GoogleEarth.kml).

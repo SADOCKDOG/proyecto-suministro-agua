@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agua en la finca</title>
+<meta name="description" content="Proyecto para automatizar el abastecimiento de agua de una finca con dos pozos, un depósito en altura y energía solar.">
+<style>
+:root{color-scheme:light;--deep:#0a3d4d;--deep2:#0f5366;--agua:#0b72b5;--luz:#d9480f;--ink:#12262d;--mut:#4d6168;--line:#d3dcde;--soft:#f1f5f4;--ok:#1b7a43;--tit:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--tit);line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,54px)}h2{font-size:clamp(28px,3.4vw,40px);max-width:24ch}h3{font-size:21px}
+p{margin:0;max-width:68ch}a{color:var(--agua)}
+.band{padding:clamp(36px,5vw,72px) max(5vw,18px)}.in{max-width:1240px;margin:auto;display:grid;gap:28px}
+.dark{background:var(--deep);color:#fff}.dark a{color:#9fdcf2}.soft{background:var(--soft)}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,18px)}
+nav a{flex:none;padding:12px 12px;color:var(--ink);text-decoration:none;font-size:15px}nav a:hover{color:var(--agua);text-decoration:underline}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:center}
+.hero .txt{display:grid;gap:20px}
+.map{background:#e4ecdf;border-radius:10px;color:var(--ink);overflow:hidden}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:#fff}
+button{font:600 15px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+.map svg{display:block;width:100%;height:auto}.anim{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;overflow:hidden}.anim svg{display:block;width:100%;min-width:640px;height:auto}.panel{padding:18px;display:grid;gap:16px}.est{display:flex;flex-wrap:wrap;gap:8px 32px}.est span{display:block;font-size:14px;color:var(--mut)}.est b{font-size:18px}.exp{min-height:100px}.exp p{margin-top:6px}.ctl,.pasos{display:flex;flex-wrap:wrap;gap:8px}.pasos button{font-size:14px;font-weight:400}.ctl [data-a=play]{min-width:120px;background:var(--agua);border-color:var(--agua);color:#fff}
+.map .cap{padding:12px 16px;background:#fff;font-size:15px;min-height:74px}
+svg text{font-family:"Segoe UI",Roboto,sans-serif}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.figs b{display:block;font:700 clamp(30px,3.6vw,46px)/1 var(--tit);margin-bottom:6px}.figs span{font-size:15px}
+.f{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(0,4fr);gap:8px 28px;padding:20px 0;border-top:1px solid var(--line)}
+
+.f p{font-size:16px}.f .fix{border-left:0;color:#0a3d4d}.f .fix b{color:var(--deep2)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.cols p,.cols li{font-size:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+ul,ol{margin:8px 0 0;padding-left:20px}li{margin:5px 0}
+.bars{display:grid;gap:20px}.bar{display:grid;gap:5px}.bar div{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:10px;align-items:center;font-size:15px}
+.bar u{display:block;height:20px;border-radius:0 4px 4px 0;background:#8fa1a7;text-decoration:none}.bar .m u{background:var(--agua)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}tr.t td{font-weight:700;border-top:2px solid var(--ink)}
+.step{display:grid;grid-template-columns:210px minmax(0,1fr) minmax(0,1fr);gap:8px 28px;padding:22px 0;border-top:1px solid #ffffff44}
+.step small{font-size:15px;color:#bfe0ea;display:block;margin-top:6px}.step p,.step li{font-size:16px}
+.calc{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:40px}
+label{display:grid;gap:4px;font-size:16px;margin-bottom:14px}label output{font-weight:700;float:right}input[type=range]{width:100%;height:32px;accent-color:var(--agua)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:22px}.res b{display:block;font:700 32px/1.1 var(--tit)}.res span{font-size:15px;color:var(--mut)}
+#aviso{grid-column:1/3;padding:14px 16px;background:#fff;border-radius:8px;font-size:16px}
+.chk{list-style:none;padding:0}.chk label{display:flex;gap:12px;margin:0;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}.chk input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--ok)}
+.note{font-size:15px;color:var(--mut)}.dark .note{color:#c7dde3}
+@media(max-width:960px){.hero,.two,.calc{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:1fr 1fr}.f,.step{grid-template-columns:minmax(0,1fr)}}
+.avm{display:none}
+@media(max-width:600px){.exp{min-height:150px}.anim svg{min-width:0}.anim svg text{font-size:34px}.anim .tv{transform:translateY(-44px)}.anim .av{display:none}.avm:not([hidden]){display:block;color:#a01c1c;font-weight:700}}
+@media(max-width:480px){table{font-size:14px}td,th{padding-right:8px}.res{grid-template-columns:1fr}#aviso{grid-column:1}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.tabs,.calc{display:none}.f,.step,tr{break-inside:avoid}body{font-size:12px}.dark{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header class="band dark"><div class="in">
+ <div class="hero">
+  <div class="txt">
+   <h1>Un depósito que se llena solo, con sol y desde dos pozos</h1>
+   <p>Una sonda mide el agua, la casa decide cuándo bombear y cada pozo se protege por sí mismo. Si algo falla, la bomba se para y el agua almacenada sigue bajando por gravedad.</p>
+   <p><strong>Cómo se hace:</strong> primero se automatiza la Bomba 1, que ya funciona. Después se conecta el Pozo 2 a su misma tubería, porque nunca bombean a la vez.</p>
+   <p class="note">Borrador técnico del 31/12/2026. Faltan datos de campo (placas de las bombas, tubería y pozos). La parte eléctrica debe validarla un instalador autorizado.</p>
+  </div>
+  <div class="map">
+   <div class="tabs" id="tabs"></div>
+   <svg id="plano" viewBox="0 0 560 700" role="img" aria-label="Plano a escala de la finca"></svg>
+   <div class="cap" id="cap" aria-live="polite"></div>
+  </div>
+ </div>
+ <div class="figs">
+  <div><b>37.700 L</b><span>de reserva en alto, que llegan a casa sin electricidad</span></div>
+  <div><b>2 pozos</b><span>que se reparten el trabajo y se sustituyen si uno se seca</span></div>
+  <div><b>10 min</b><span>entre lecturas de nivel, con una sonda a pilas</span></div>
+  <div><b>240 m</b><span>de zanja para unir el Pozo 2, solo en la segunda fase</span></div>
+ </div>
+</div></header>
+
+<nav aria-label="Secciones"><a href="#hoy">Hoy</a><a href="#asi">Cómo funcionará</a><a href="#solucion">Solución</a><a href="#control">Control</a><a href="#calculo">Calculadora</a><a href="#fases">Fases</a><a href="#dinero">Presupuesto</a><a href="#porque">Decisiones</a><a href="#campo">Hoja de campo</a><a href="#fuentes">Fuentes</a></nav>
+
+<section class="band" id="hoy"><div class="in">
+ <h2>Así funciona hoy</h2>
+ <p>El agua baja bien a casa, pero llenar el depósito depende de estar pendiente. La animación avanza sola; también puedes elegir cada paso.</p>
+ <div class="anim" id="anim-hoy"></div>
+</div></section>
+
+<section class="band dark" id="asi"><div class="in">
+ <h2>Así funcionará</h2>
+ <p>La sonda informa, la casa decide y el controlador de cada pozo actúa sobre su bomba. Los tres últimos pasos muestran cómo responde ante un imprevisto.</p>
+ <div class="anim" id="anim-nuevo"></div>
+ <div class="cols">
+  <p><strong>Radio LoRaWAN.</strong> Une la casa con los tres puntos sin cables, cuotas ni Internet. Los puntos naranjas son los mensajes.</p>
+  <p><strong>Controlador en cada pozo.</strong> Hace de pequeño PLC: abre y cierra el mando de la bomba y cuenta los litros.</p>
+  <p><strong>Protección aparte.</strong> El Vigilec corta la bomba si falta agua, aunque la radio y el controlador estén apagados.</p>
+ </div>
+</div></section>
+
+<section class="band soft" id="solucion"><div class="in">
+ <h2>Una sola subida al depósito para los dos pozos</h2>
+ <p>El Pozo 2 se une a la impulsión de la Bomba 1, después de su válvula antirretorno. Cada pozo conserva su contador y su antirretorno.</p>
+ <div class="scroll"><svg id="perfil" viewBox="0 0 1100 400" style="min-width:760px;width:100%" role="img" aria-label="Perfil del terreno desde el Pozo 2 hasta el depósito"></svg></div>
+ <div class="two">
+  <div class="bars" id="bars"></div>
+  <div>
+   <h3>Condición para poder compartirla</h3>
+   <ul>
+    <li>La tubería actual debe tener un interior de unos 32 mm o más y buen estado.</li>
+    <li>Debe soportar la presión máxima de la bomba del Pozo 2 con la salida cerrada, no solo la de trabajo. Se comprueba con una prueba de presión.</li>
+    <li>Se añade una válvula de seguridad en la unión, tarada por debajo de la presión admisible.</li>
+   </ul>
+   <p style="margin-top:14px"><strong>Si no la supera, plan B:</strong> tubería independiente por la arqueta (348 m). Exige 399 m de zanja y encarece la obra unos 3.600 €.</p>
+   <p style="margin-top:14px"><strong>A cambio</strong> pierdes redundancia: una rotura en el tramo común para los dos pozos. El agua almacenada da margen para repararla.</p>
+  </div>
+ </div>
+ <h3>Qué se instala en cada sitio</h3>
+ <div class="cols">
+  <div><strong>Depósito, sin electricidad</strong><ul><li>Sonda sumergible Dragino PS-LB-I5 a pilas</li><li>Boya de nivel alto cableada a la entrada digital de la propia sonda</li><li>Rebosadero revisado y conducido</li></ul></div>
+  <div><strong>Cada pozo, mismo cuadro</strong><ul><li>Toscano Vigilec: corta si el pozo se seca</li><li>Milesight UC300: radio, contador y mando temporizado</li><li>Selector manual / 0 / automático</li><li>Contador de pulsos, filtro, antirretorno y manómetro</li><li>Diferencial y protección contra sobretensiones</li></ul></div>
+  <div><strong>Vivienda</strong><ul><li>Antena LoRaWAN Milesight UG65 en el tejado</li><li>Mini-PC con Home Assistant y SAI</li><li>Lectura del inversor por RS485 aislado</li><li>Aviso al móvil y acceso por VPN</li></ul></div>
+ </div>
+ <p>Al abrir la zanja se deja un <strong>tubo vacío de Ø40 mm</strong>. Por muy poco dinero permite pasar fibra más adelante si quieres cámaras, sin volver a cavar.</p>
+</div></section>
+
+<section class="band" id="control"><div class="in">
+ <h2>Se llena con sol y se para sola si algo falla</h2>
+ <div class="two">
+  <svg id="tanque" viewBox="0 0 520 430" role="img" aria-label="Niveles de funcionamiento del depósito"></svg>
+  <div>
+   <h3>Cuándo arranca una bomba</h3>
+   <ol>
+    <li>El depósito baja del 75 % y es hora solar.</li>
+    <li>La batería está por encima del 85 %.</li>
+    <li>La casa consume poco: queda sitio para la bomba y 1 kW de reserva.</li>
+    <li>La otra bomba está parada desde hace al menos 2 minutos.</li>
+    <li>Le toca a este pozo según los m³ aportados y su descanso.</li>
+   </ol>
+   <h3 style="margin-top:22px">Cuándo se para</h3>
+   <ul>
+    <li>El depósito llega al 92 %, o salta la boya.</li>
+    <li>El consumo <em>total</em> supera 5,3 kW durante 10 segundos.</li>
+    <li>La batería baja del 70 %.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="two">
+  <svg id="sol" viewBox="0 0 560 330" role="img" aria-label="Producción solar del 31 de diciembre: sube a 4,7 kW y cae a casi cero hacia las 14 horas"></svg>
+  <div><h3>El sol para bombear ya lo tienes, y lo estás perdiendo</h3>
+  <p style="margin-top:10px">El 31 de diciembre la batería llegó al 100 % sobre las 14 h y el inversor frenó las placas. Esa tarde era el momento ideal para llenar el depósito sin gastar batería.</p>
+  <p style="margin-top:10px">En diciembre las placas dieron 273 kWh y la casa gastó 228: unos <strong>7,4 kWh al día</strong>. Los picos de la casa ese día rondaron los 2 kW, así que una bomba de 1,2 kW cabe con holgura.</p>
+  <p style="margin-top:10px">En julio y agosto el consumo sube con claridad. Conviene revisar entonces los límites.</p></div>
+ </div>
+ <div class="scroll"><table><thead><tr><th>Si falla…</th><th>Qué ocurre</th><th>Quién actúa</th></tr></thead><tbody>
+  <tr><td>El pozo se queda sin agua</td><td>Para en unos 4 segundos (20 durante el arranque), descansa y entra el otro pozo</td><td>Vigilec, en el propio cuadro</td></tr>
+  <tr><td>Se pierde la radio, el mini-PC o la antena</td><td>La orden caduca y la bomba para antes de 25 minutos</td><td>UC300, en el propio cuadro</td></tr>
+  <tr><td>La sonda deja de informar</td><td>No se renueva la orden y avisa al móvil</td><td>Home Assistant</td></tr>
+  <tr><td>Falla todo el control</td><td>Se llena a mano con el selector del cuadro; la protección en seco sigue activa</td><td>Tú</td></tr>
+  <tr><td>Falla el inversor</td><td>El agua almacenada sigue bajando por gravedad</td><td>El depósito</td></tr>
+ </tbody></table></div>
+ <p class="note">¿Son muchos 25 minutos? No: a 2 m³/h entran unos 830 litros y por encima del 92 % quedan unos 3.000. Por eso basta con medir cada 10 minutos, lo que alarga la pila. La orden temporizada debe probarse en banco antes de montarla.</p>
+</div></section>
+
+<section class="band soft" id="calculo"><div class="in">
+ <h2>Pon tus datos y comprueba si encaja</h2>
+ <p>Son valores de ejemplo. Muévelos cuando midas el pozo y sepas cuánta agua gastas.</p>
+ <div class="calc">
+  <form id="f">
+   <label><span>Profundidad del agua del Pozo 2 bombeando <output id="o1"></output></span><input id="prof" type="range" min="5" max="80" value="30"></label>
+   <label><span>Caudal de la bomba <output id="o2"></output></span><input id="q" type="range" min="1" max="4" step="0.1" value="2"></label>
+   <label><span>Rendimiento real del conjunto <output id="o3"></output></span><input id="ren" type="range" min="25" max="55" value="42"></label>
+   <label><span>Consumo de agua al día <output id="o4"></output></span><input id="con" type="range" min="200" max="6000" step="100" value="1000"></label>
+  </form>
+  <div class="res" id="res" aria-live="polite"></div>
+ </div>
+</div></section>
+
+<section class="band dark" id="fases"><div class="in">
+ <h2>Primero control, después obra</h2>
+ <p>La zanja se deja para cuando sepas cuánta agua gastas y cuánta da la Bomba 1. En todo momento sigues teniendo agua.</p>
+ <div id="pasos"></div>
+</div></section>
+
+<section class="band" id="dinero"><div class="in">
+ <h2>El coste completo, incluida la obra</h2>
+ <p>La zanja, la mano de obra y el boletín pesan más que todo el material, así que están incluidos desde el principio.</p>
+ <div class="scroll"><table id="pre"></table></div>
+ <p class="note">Estimación con IVA para decidir, no una oferta. Con precio encontrado: UC300, UG65, sonda, cable 3G6 y zanja. El 3G10 y el 3G16 se extrapolan por peso de cable. El resto son estimaciones mías sin contrastar: pide presupuesto. Si hay roca, la zanja puede subir bastante.</p>
+ <h3>La alternativa que merece un presupuesto: bombeo solar directo</h3>
+ <p>Placas junto al Pozo 2 con su propio variador. Evita los 176 m de cable, no carga el inversor y sigue dando agua si este falla. A cambio, solo bombea con sol, probablemente exige cambiar la bomba y deja placas expuestas junto al camino. El objetivo del proyecto es llevar 230 V desde casa, y por eso no es la opción principal.</p>
+</div></section>
+
+<section class="band" id="porque"><div class="in">
+ <h2>Por qué está pensado así</h2>
+ <div id="hall"></div>
+</div></section>
+
+<section class="band soft" id="campo"><div class="in">
+ <h2>Hoja de campo: qué mirar antes de comprar nada</h2>
+ <p>Marca lo que vayas completando. Se guarda en este navegador.</p>
+ <ul class="chk" id="chk"></ul>
+</div></section>
+
+<section class="band" id="fuentes"><div class="in">
+ <h2>De dónde salen los datos</h2>
+ <div class="two">
+  <div><h3>Tus documentos</h3><ul>
+   <li>KML original: coordenadas, cotas y trazados. Las cotas de Google Earth pueden desviarse varios metros.</li>
+   <li>Documento de alcance: objetivos y descripción de la instalación.</li>
+   <li>Captura del inversor del 31/12/2026: híbrido monofásico de 6 kW y 48 V, 15,30 kWh producidos ese día, batería al 95 % y 466 W de consumo a las 21:39. </li>
+   <li>Deye Cloud, consultado solo en lectura: gráfica del 31/12 y totales de diciembre. No muestra el modelo exacto del inversor.</li>
+  </ul></div>
+  <div><h3>Fabricantes y precios</h3><ul>
+   <li><a href="https://www.direktronik.se/globalassets/_product-images--pdf/5.-overvakning/5.5-automationscada/03.-lorawan-sensorer-a77/20114764_dds75_lb_lorawan_distance_detection_sensor_user_manual.pdf">Dragino DDS75-LB: manual</a> (sensor ultrasónico descartado)</li>
+   <li><a href="https://wiki.dragino.com/docs/LoRaWAN-End-Node/flow-pressure-weight-sensors/ps-lb-ps-ls/">Dragino PS-LB: manual</a> y <a href="https://iot-shop.de/en/shop/dg-ps-lb-i5-dragino-ps-lb-i5-lorawan-pressure-sensor-water-level-6404">precio</a></li>
+   <li><a href="https://resource.milesight.com/milesight/iot/document/uc300-lora-user-guide-en.pdf">Milesight UC300: manual</a> y <a href="https://www.domadoo.fr/es/accesorios-de-domotica/7719-milesight-controlador-iot-lorawan-uc300.html">precio</a></li>
+   <li><a href="https://www.domadoo.fr/es/box-domotica/7434-milesight-pasarela-lora-con-antena-externa-ug65.html">Milesight UG65: precio</a></li>
+   <li><a href="https://medias.descours-cabaud.com/d180001/medias/docus/73/ITM-VIGILEC-V1M-V1N-V.2019-ED1.19-FR-A6%20%281%29.pdf">Toscano Vigilec V1M/V1N: manual</a></li>
+   <li><a href="https://www.obramat.es/productos/cable-electrico-rv-k-3g-6mm2-negro-50m-25117300.html">Cable RV-K 3G6: precio</a> y <a href="https://es.prysmian.com/sites/es.prysmian.com/files/media/products/Energy-Class-RV-K-Eca-MAY26.pdf">pesos por sección</a></li>
+   <li><a href="https://www.habitissimo.es/presupuestos/excavar-zanjas">Zanja: referencia de unos 15 €/m</a></li>
+   <li><a href="https://www.chj.es/es-es/ciudadano/tramitesysolicitudes/Documents/Usos%20privativos%20del%20agua/Hoja%20Informativa%20subterraneas%20hasta%207000%20art%2054%202%20TRLA%20CHJ%20v1_2024.pdf">Pozos de hasta 7.000 m³/año: guía de la CHJ</a> (orientativa; tu cuenca es otra)</li>
+  </ul></div>
+ </div>
+ <p>Los cálculos detallados están en <a href="https://github.com/SADOCKDOG/proyecto-suministro-agua/blob/main/PROPUESTA%20CLAUDE/MEMORIA_TECNICA.md">la memoria técnica</a>. Para ver el trazado en Google Earth, abre <a href="Propuesta_Claude.kml">Propuesta_Claude.kml</a>.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id), nf=(n,d=0)=>n.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'});
+// Metros respecto al depósito, calculados del KML. 1,75 px por metro.
+const S=1.75,X=m=>120+m*S,Y=m=>615-m*S;
+const P={D:[0,0],V:[148.2,238.1],A:[109.2,204.6],B1:[95.2,141.9],P2:[33.2,302.9]};
+const pt=k=>X(P[k][0])+','+Y(P[k][1]);
+const ln=(ks,c,w,d='',o='')=>`<polyline points="${ks.map(pt).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${d&&`stroke-dasharray="${d}"`} ${o&&`transform="translate(${o})"`}/>`;
+const tag=(x,y,t,c,a='start')=>`<text x="${x}" y="${y}" fill="${c}" text-anchor="${a}" font-size="16" font-weight="700" paint-order="stroke" stroke="#e4ecdf" stroke-width="5">${t}</text>`;
+const agua='#0b72b5',luz='#d9480f',gris='#5e6f74';
+const esc={
+ hoy:{n:'Hoy',c:'La Bomba 1 llena el depósito y el agua baja a casa por gravedad. El Pozo 2 funciona con generador y no está conectado.',s:()=>tag(330,470,'Impulsión actual, 166 m',agua)},
+ cla:{n:'Propuesta',c:'El Pozo 2 se une a la tubería de la Bomba 1: 188 m de tubo y 240 m de zanja. La tubería existente hace el resto.',s:()=>ln(['P2','A','B1'],agua,6,'12 9','-7,2')+ln(['V','A','P2'],luz,4,'','4,-7')+tag(62,300,'Tubería',agua)+tag(62,320,'nueva 188 m',agua)+tag(255,150,'Cable 176 m',luz)+`<circle cx="${X(95.2)-6}" cy="${Y(141.9)}" r="16" fill="none" stroke="${agua}" stroke-width="3"/>`+tag(330,470,'Tubería que se comparte',agua)}
+};
+const arb=[[40,60],[90,110],[470,90],[510,150],[480,330],[520,390],[430,520],[500,560],[60,470],[45,540],[210,560],[330,600],[395,640],[60,395],[380,545],[430,55],[225,640],[190,470]];
+function plano(k){
+ let s=`<rect width="560" height="700" fill="#e4ecdf"/><path d="M0 700V520Q180 430 330 560T560 600V700Z" fill="#d3dfca"/><path d="M0 700V610Q150 520 270 640T560 680V700Z" fill="#c3d2b8"/>`;
+ s+=arb.map(([x,y])=>`<ellipse cx="${x+4}" cy="${y+5}" rx="17" ry="13" fill="#a9bd9c"/><circle cx="${x}" cy="${y}" r="14" fill="#7d9a70"/>`).join('');
+ s+=ln(['D','A','V'],'#94a3a8',5,'2 8')+ln(['B1','D'],agua,7)+esc[k].s();
+ const pin=(k,t,u,dx,dy,a='start',c='#0a3d4d')=>{const[x,y]=[X(P[k][0]),Y(P[k][1])];return `<circle cx="${x}" cy="${y}" r="10" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${x+dx}" y="${y+dy}" text-anchor="${a}" font-size="18" font-weight="700" fill="#12262d" paint-order="stroke" stroke="#e4ecdf" stroke-width="5">${t}<tspan x="${x+dx}" dy="18" font-size="14" font-weight="400">${u}</tspan></text>`};
+ s+=pin('P2','Pozo 2','633 m de cota',-10,-38,'middle')+pin('V','Vivienda','639 m',18,0)+pin('A','Arqueta','640 m',20,12)+pin('B1','Bomba 1','645 m',22,2)+pin('D','Depósito','686 m · 37.700 L',18,16);
+ s+=`<path d="M430 672h87.5M430 666v12M517.5 666v12" stroke="#12262d" stroke-width="2"/><text x="474" y="660" font-size="14" text-anchor="middle">50 m</text><path d="M525 60l-9 24 9-6 9 6z" fill="#12262d"/><text x="525" y="52" font-size="14" text-anchor="middle">N</text>`;
+ $('plano').innerHTML=s;$('cap').textContent=esc[k].c;
+ for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.k===k);
+}
+$('tabs').innerHTML=Object.entries(esc).map(([k,e])=>`<button type="button" data-k="${k}">${e.n}</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)plano(b.dataset.k)};plano('cla');
+
+const H=[
+['Sonda sumergida en lugar de ultrasonidos','Los sensores de ultrasonidos consultados no miden los últimos 28 cm y sufren con la condensación. En un depósito de 3 m dejarían sin ver justo la zona de parada.','Cuesta unos 96 € y tiene entrada para la boya.'],
+['Una tubería compartida','Las bombas nunca trabajan a la vez, así que una segunda subida al depósito no aporta caudal.','Una rotura del tramo común afecta a los dos pozos. La reserva da tiempo a repararla.'],
+['Órdenes que caducan','La bomba no recibe «enciende», sino «funciona 25 minutos». Si se pierde la comunicación, se detiene sin que nadie actúe.','A 2 m³/h entran como mucho unos 830 litros de más. Caben unos 3.000.'],
+['Bombear por la tarde, con la batería llena','Cuando la batería llega al 100 %, el inversor frena las placas. Ese sol sobrante es el mejor momento para bombear.','La decisión usa carga de batería, hora y potencia libre, no la producción visible.'],
+['Una bomba pequeña y sin prisa','Con 1,1 kW se puede llenar durante varias horas de sol y convivir con la casa en un inversor de 6 kW. Además, basta un cable más fino.','Hay que confirmar con la curva de la bomba que alcanza la altura.'],
+['Un modo manual en cada pozo','Si falla la electrónica, se bombea girando un selector. La protección en seco sigue activa.','En manual hay que vigilar el nivel, como hoy.'],
+['Analizar el agua antes de mezclarla','El Pozo 2 pasará al mismo depósito que usa la casa. Su agua se analiza antes de abrir la zanja.','Según el resultado puede hacer falta tratamiento.']];
+$('hall').innerHTML=H.map(h=>`<article class="f"><h3>${h[0]}</h3><p>${h[1]}</p><p class="fix"><b>A tener en cuenta.</b> ${h[2]}</p></article>`).join('');
+
+// Perfil: distancia acumulada / cota
+{const x=d=>70+d*2.55,y=z=>350-(z-600)*3.1,T=[[0,632.6],[124.3,640.4],[188.5,644.6],[359.4,686.2]];
+const tr=T.map(([d,z])=>x(d)+','+y(z)).join(' ');
+const lab=(d,z,t,u,a='middle',dx=0,dy=-46)=>`<circle cx="${x(d)}" cy="${y(z)}" r="7" fill="#0a3d4d" stroke="#fff" stroke-width="2"/><text x="${x(d)+dx}" y="${y(z)+dy}" text-anchor="${a}" font-size="17" font-weight="700" fill="#12262d">${t}<tspan x="${x(d)+dx}" dy="19" font-size="14" font-weight="400">${u}</tspan></text>`;
+$('perfil').innerHTML=`<polygon points="${x(0)-60},${y(631)} ${tr} ${x(359.4)+90},${y(687)} ${x(359.4)+90},400 ${x(0)-60},400" fill="#c9b79a"/>
+<rect x="${x(0)-6}" y="${y(632.6)}" width="12" height="88" fill="#fff"/><rect x="${x(0)-6}" y="${y(632.6)+58}" width="12" height="30" fill="${agua}"/>
+<polyline points="${T.slice(0,3).map(([d,z])=>x(d)+','+(y(z)+9)).join(' ')}" fill="none" stroke="${agua}" stroke-width="6" stroke-dasharray="12 8"/>
+<polyline points="${T.slice(2).map(([d,z])=>x(d)+','+(y(z)+9)).join(' ')}" fill="none" stroke="${agua}" stroke-width="7"/>
+<rect x="${x(359.4)-4}" y="${y(686.2)-34}" width="70" height="34" fill="#fff" stroke="#0a3d4d" stroke-width="3"/><rect x="${x(359.4)-2}" y="${y(686.2)-24}" width="66" height="23" fill="${agua}"/>
+${lab(0,632.6,'Pozo 2','633 m','start',14)}${lab(124.3,640.4,'Arqueta','640 m')}${lab(188.5,644.6,'Unión con Bomba 1','645 m')}
+<text x="${x(359.4)-16}" y="${y(686.2)-24}" text-anchor="end" font-size="17" font-weight="700" fill="#12262d">Depósito<tspan x="${x(359.4)-16}" dy="19" font-size="14" font-weight="400">686 m</tspan></text>
+<text x="${x(94)}" y="${y(620)}" text-anchor="middle" font-size="16" font-weight="700" fill="#12262d">Tubería nueva, 188 m</text>
+<text x="${x(300)}" y="${y(645)}" text-anchor="middle" font-size="16" font-weight="700" fill="#12262d">Tubería existente, unos 170 m</text>
+<text x="${x(300)}" y="${y(620)}" text-anchor="middle" font-size="14" fill="#12262d">Altura exagerada para que se aprecie. Profundidad del pozo ilustrativa.</text>`;}
+
+const uni=[['Zanja',399,240,20],['Tubería nueva',348,188,2.7]];
+const eur=[348*2.7+399*20,188*2.7+240*20];
+$('bars').innerHTML=[...uni.map(u=>[u[0],u[1],u[2],'m']),['Coste de zanja y tubo',Math.round(eur[0]/100)*100,Math.round(eur[1]/100)*100,'€']].map(([t,a,b,u])=>`<div class="bar"><strong>${t}</strong><div><u style="width:100%"></u><span>${nf(a)} ${u}</span></div><div class="m"><u style="width:${b/a*100}%"></u><span>${nf(b)} ${u}</span></div></div>`).join('')+'<p class="note">Gris: tubería independiente. Azul: tubería compartida, la opción elegida. Supone 20 €/m de zanja y 2,70 €/m de tubo.</p>';
+
+// Depósito
+{const y=p=>390-p*3.4,n=[[100,'Borde, 3 m','',0],[96,'Boya de nivel alto','36.200 L · avisa y para',-4],[92,'Parada normal','34.700 L',18],[75,'Arranque con sol','28.300 L',0],[30,'Aviso de reserva','11.300 L',0]];
+$('tanque').innerHTML=`<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3b9bd3"/><stop offset="1" stop-color="#0a4f80"/></linearGradient></defs><ellipse cx="150" cy="400" rx="140" ry="14" fill="#d3dcde"/><rect x="30" y="50" width="240" height="345" fill="#eef2f2" stroke="#5e6f74" stroke-width="5"/><rect x="33" y="${y(84)}" width="234" height="${392-y(84)}" fill="url(#ag)"/><path d="M150 50V360" stroke="#12262d" stroke-width="3"/><rect x="143" y="350" width="14" height="30" rx="4" fill="#12262d"/><rect x="132" y="26" width="36" height="24" rx="4" fill="#0a3d4d"/><text x="164" y="372" font-size="15" fill="#fff">Sonda a pilas</text>`+n.map(([p,t,u,d])=>`<path d="M30 ${y(p)}H270L300 ${y(p)+d}" fill="none" stroke="${p==96?luz:'#12262d'}" stroke-width="2" stroke-dasharray="6 4"/><text x="306" y="${y(p)+d+(p==100?-6:5)}" font-size="15" fill="#12262d"><tspan font-weight="700">${p} %</tspan> ${t}${p==100?'':`<tspan x="306" dy="${17}" font-size="13">${p==96?'':u}</tspan>`}</text>`).join('');}
+
+{const x=h=>50+(h-8)*49,y=k=>280-k*46,V=[[8,0],[9,0],[9.75,.5],[10.25,1.2],[10.75,2],[11.25,3.1],[11.75,4],[12.25,4.5],[13,4.75],[13.25,4.6],[13.5,3.3],[13.75,1.7],[14,.2],[16.5,.3],[18,0]],L=V.map(([h,k])=>x(h)+','+y(k)).join(' ');
+$('sol').innerHTML=`<text x="50" y="18" font-size="15" font-weight="700" fill="#12262d">Producción solar, 31 de diciembre (kW)</text>`+[0,2,4].map(k=>`<path d="M50 ${y(k)}H540" stroke="#d3dcde"/><text x="40" y="${y(k)+5}" text-anchor="end" font-size="14" fill="#4d6168">${k}</text>`).join('')+[8,10,12,14,16,18].map(h=>`<text x="${x(h)}" y="302" text-anchor="middle" font-size="14" fill="#4d6168">${h} h</text>`).join('')+`<rect x="${x(14)}" y="${y(4.75)}" width="${x(17)-x(14)}" height="${y(0)-y(4.75)}" fill="#fff0c9"/><polygon points="${x(8)},${y(0)} ${L}" fill="${agua}" opacity=".15"/><polyline points="${L}" fill="none" stroke="${agua}" stroke-width="3"/><text font-size="15" fill="#12262d" y="${y(3.6)}"><tspan x="${x(14)+10}" font-weight="700">Batería llena</tspan><tspan x="${x(14)+10}" dy="20">Sol sin usar:</tspan><tspan x="${x(14)+10}" dy="20">hora de bombear</tspan></text><text x="50" y="324" font-size="13" fill="#4d6168">Valores aproximados, leídos de la gráfica de Deye Cloud.</text>`;}
+
+// ---------- Animaciones ----------
+const AZ='#0b72b5',NA='#d9480f',TI='#12262d';
+// Terreno del esquema (x, y). Las tuberías lo siguen a distinta profundidad.
+const TR=[[0,412],[90,405],[270,395],[430,385],[580,352],[740,228],[800,205],[1000,200]];
+const yT=x=>{for(let i=1;i<TR.length;i++)if(x<=TR[i][0]){const[a,b]=TR[i-1],[c,d]=TR[i];return b+(d-b)*(x-a)/(c-a)}return 200};
+const via=(xs,h)=>xs.map(x=>x+','+(yT(x)+h)).join(' ');
+const CAM={ // recorridos del agua
+ b1:`580,${yT(580)+20} `+via([740],20)+` 785,${yT(785)+20} 785,62 830,62 830,84`,
+ p2:via([90,270,430,580],20),
+ casa:`875,205 875,${yT(875)+42} `+via([800,740,580,430,300],42)+' 300,392',
+ luz:via([255,430,580],9),luz2:via([90,255],9)};
+const RAD={dep:[900,66],b1:[628,262],p2:[142,318],ant:[262,262]};
+function Escena(id,nueva,pasos){
+ const el=$(id),S=7,uid=id;
+ const tx=(x,y,t,a='middle',s=22,w=700,c=TI)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${s}" font-weight="${w}" fill="${c}">${t}</text>`;
+ const pozo=(k,x)=>{const y=yT(x);return `<rect x="${x-17}" y="${y}" width="34" height="150" fill="#fff" stroke="#6d5b41" stroke-width="3"/><rect data-e="agua-${k}" x="${x-15}" y="${y+66}" width="30" height="82" fill="#5fb0dd"/><rect data-e="mot-${k}" x="${x-9}" y="${y+98}" width="18" height="40" rx="5" fill="#5e6f74"/><path d="M${x} ${y+98}V${y+20}" stroke="#5e6f74" stroke-width="5"/><g data-e="gira-${k}"><path d="M${x-7} ${y+118}h14M${x} ${y+111}v14" stroke="#fff" stroke-width="3"/></g><rect x="${x-24}" y="${y-8}" width="48" height="10" rx="3" fill="#8b7a5e"/>`};
+ const cuadro=(k,x,y)=>`<path d="M${x+24} ${y+58}V${yT(x)}" stroke="#5e6f74" stroke-width="5"/><rect x="${x}" y="${y}" width="50" height="58" rx="5" fill="#eef2f2" stroke="#0a3d4d" stroke-width="3"/><circle data-e="led-${k}" cx="${x+25}" cy="${y+19}" r="9" fill="#9aa9ae"/><path d="M${x+12} ${y+39}h26M${x+12} ${y+47}h26" stroke="#5e6f74" stroke-width="3"/><path d="M${x+42} ${y}V${y-22}" stroke="#0a3d4d" stroke-width="4"/>`;
+ const tubo=(p,c,w)=>`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+ const flujo=(e,p)=>`<polyline data-e="${e}" points="${p}" fill="none" stroke="#8fe0ff" stroke-width="5" stroke-dasharray="14 14" stroke-linejoin="round" visibility="hidden"/>`;
+ const arco=(a,b)=>`M${a[0]} ${a[1]}Q${(a[0]+b[0])/2} ${Math.min(a[1],b[1])-70} ${b[0]} ${b[1]}`;
+ let s=`<defs><linearGradient id="${uid}c" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a9d8ee"/><stop offset="1" stop-color="#eaf6f3"/></linearGradient><linearGradient id="${uid}a" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3b9bd3"/><stop offset="1" stop-color="#0a4f80"/></linearGradient></defs>
+ <rect width="1000" height="580" fill="url(#${uid}c)"/><g data-e="sol"><circle cx="90" cy="82" r="50" fill="#ffe9a6"/><circle cx="90" cy="82" r="34" fill="#ffc933"/></g>
+ <path d="M0 330Q180 240 380 300T760 150T1000 120V580H0Z" fill="#c7dcc0"/><path d="M0 370Q240 300 460 340T1000 170V580H0Z" fill="#abc9a0"/>
+ <polygon points="0,580 ${TR.map(p=>p.join()).join(' ')} 1000,580" fill="#c9b08a"/><polyline points="${TR.map(p=>p.join()).join(' ')}" fill="none" stroke="#6f9a5c" stroke-width="11"/>`;
+ s+=[[372,388,.9],[690,262,.9],[965,200,1]].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-4 0V-34H4V0Z" fill="#6d5236"/><path d="M-34-34Q-40-62-14-68Q4-86 22-66Q42-58 32-34Q0-24-34-34Z" fill="#527c4b"/><path d="M-34-34Q0-24 32-34Q34-46 30-52Q2-36-34-44Z" fill="#3f653b"/></g>`).join('');
+ // red
+ s+=tubo(CAM.casa,'#8b9aa0',11)+tubo(CAM.b1,'#0a4f80',12);
+ s+=tubo(CAM.luz,NA,4);
+ if(nueva)s+=tubo(CAM.p2,'#0a4f80',12)+tubo(CAM.luz2,NA,4);
+ s+=pozo('b1',580)+pozo('p2',90);
+ s+=flujo('f-casa',CAM.casa)+flujo('f-b1',CAM.b1)+(nueva?flujo('f-p2',CAM.p2+' '+CAM.b1):'');
+ s+=`<rect x="412" y="${yT(430)-3}" width="36" height="62" fill="#e6e1d6" fill-opacity=".55" stroke="#6d5b41" stroke-width="3"/>`;
+ // depósito
+ s+=`<rect x="812" y="84" width="150" height="120" fill="#eef2f2" stroke="#4d6168" stroke-width="5"/><rect data-e="nivel" x="815" y="150" width="144" height="52" fill="url(#${uid}a)"/><g data-e="rebosa" visibility="hidden"><path d="M962 92q20 4 20 34v70" fill="none" stroke="${AZ}" stroke-width="8" stroke-dasharray="14 8"/></g><text data-e="pct" x="${nueva?862:887}" y="185" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" stroke="#0a3d4d" stroke-width="4" paint-order="stroke"></text>`;
+ if(nueva)s+=`<path d="M922 84V186" stroke="${TI}" stroke-width="3"/><rect x="916" y="180" width="12" height="20" rx="3" fill="${TI}"/><rect x="884" y="62" width="44" height="22" rx="4" fill="#0a3d4d"/><path d="M900 62V44" stroke="#0a3d4d" stroke-width="4"/><circle cx="940" cy="93" r="7" fill="${NA}"/>`;
+ // casa
+ s+=`<rect x="205" y="322" width="110" height="74" fill="#fbf6ea"/><rect x="275" y="322" width="40" height="74" fill="#e3dac4"/><path d="M192 324L260 274L328 324Z" fill="#b9562f"/><path d="M260 274L328 324H275Z" fill="#96431f"/><path d="M212 312l36-27 12 9-36 27z" fill="#1d3f66" stroke="#dfe9f2" stroke-width="2"/><rect x="246" y="352" width="24" height="44" fill="#6d5236"/><rect x="217" y="342" width="20" height="20" fill="#8fc4dc"/>`;
+ if(nueva)s+=`<path d="M262 276V236" stroke="${TI}" stroke-width="4"/><path d="M252 236h20M255 246h14" stroke="${TI}" stroke-width="3"/><g><rect x="284" y="352" width="24" height="34" rx="3" fill="#fff" stroke="#0a3d4d" stroke-width="2"/><rect data-e="bat" x="287" y="360" width="18" height="23" fill="#1b7a43"/></g>`+cuadro('b1',604,284)+cuadro('p2',112,340);
+ else s+=`<rect x="604" y="300" width="34" height="40" rx="4" fill="#eef2f2" stroke="#4d6168" stroke-width="3"/><path data-e="palanca" d="M621 322L611 310" stroke="${NA}" stroke-width="6" stroke-linecap="round"/><path d="M621 340V350" stroke="#5e6f74" stroke-width="5"/><g data-e="gen"><rect x="118" y="366" width="62" height="34" rx="5" fill="#c43d2b"/><rect x="126" y="374" width="24" height="16" fill="#7e2418"/><circle cx="166" cy="382" r="8" fill="#2b2b2b"/></g><g data-e="humo" visibility="hidden" fill="#7d8b90"><circle cx="186" cy="356" r="8" opacity=".7"/><circle cx="196" cy="338" r="11" opacity=".45"/></g><path d="M90 ${yT(90)-6}H50V${yT(50)-34}" fill="none" stroke="#0a4f80" stroke-width="8"/><path data-e="suelto" d="M50 ${yT(50)-34}q-22 0-24 34" fill="none" stroke="#5fb0dd" stroke-width="7" stroke-dasharray="10 7" visibility="hidden"/><g data-e="per" fill="${TI}"><circle cx="0" cy="-46" r="9"/><path d="M-8-35h16l3 20h-6v15h-4V-14h-2V0h-4V-15h-6z"/></g>`;
+ // radio
+ if(nueva)s+=['dep','b1','p2'].map(k=>`<path data-e="r-${k}" d="${arco(RAD.ant,RAD[k])}" fill="none" stroke="${TI}" stroke-width="2.5" stroke-dasharray="3 8" visibility="hidden"/><circle data-e="pk-${k}" r="9" fill="${NA}" stroke="#fff" stroke-width="3" visibility="hidden"/>`).join('')+`<g data-e="corte" visibility="hidden"><circle cx="262" cy="222" r="24" fill="#fff" stroke="#c02626" stroke-width="5"/><path d="M250 210l24 24M274 210l-24 24" stroke="#c02626" stroke-width="5"/></g>`;
+ // rótulos
+ s+=tx(90,nueva?300:345,'Pozo 2')+tx(332,308,'Vivienda','start').replace('<text','<text class="tv"')+tx(456,434,'Arqueta','start',20)+tx(nueva?566:530,nueva?316:326,'Bomba 1','end')+tx(887,nueva?32:66,'Depósito');
+ s+=tx(985,565,'Esquema sin escala','end',18,400);
+ s+=`<g class="av" data-e="av" visibility="hidden"><rect x="340" y="20" width="430" height="52" rx="8" fill="#fff" stroke="#c02626" stroke-width="3"/><text data-e="avt" x="555" y="54" text-anchor="middle" font-size="24" font-weight="700" fill="#a01c1c"></text></g>`;
+ el.innerHTML=`<div class="scroll"><svg viewBox="0 0 1000 580" role="img" aria-label="${nueva?'Animación del sistema propuesto':'Animación del sistema actual'}">${s}</svg></div>
+ <div class="panel"><p class="avm" hidden></p><div class="est"></div><div class="exp"><h3></h3><p></p></div>
+ <div class="ctl"><button type="button" data-a="prev" aria-label="Paso anterior">Anterior</button><button type="button" data-a="play"></button><button type="button" data-a="next" aria-label="Paso siguiente">Siguiente</button></div>
+ <div class="pasos">${pasos.map((p,i)=>`<button type="button" data-i="${i}">${i+1}. ${p.n}</button>`).join('')}</div></div>`;
+ const E={};el.querySelectorAll('[data-e]').forEach(n=>E[n.dataset.e]=n);
+ const q=c=>el.querySelector(c),ver=(k,v)=>E[k]&&E[k].setAttribute('visibility',v?'visible':'hidden');
+ let t=0,run=false,last=0,raf=0,prev=-1;const T=pasos.length*S;
+ function pinta(){
+  const i=Math.min(pasos.length-1,Math.floor(t/S)),f=(t-i*S)/S,p=pasos[i],
+  v=typeof p.v==='function'?p.v(f):p,n=v.n0+(v.n1-v.n0)*f,off=-t*70;
+  E.nivel.setAttribute('height',n*1.14);E.nivel.setAttribute('y',201-n*1.14);E.pct.textContent=nueva||v.ve?Math.round(n)+' %':'¿?';
+  for(const k of['casa','b1','p2']){const on=k==='casa'?v.casa:k==='b1'?v.b1:v.p2;ver('f-'+k,on);if(E['f-'+k])E['f-'+k].setAttribute('stroke-dashoffset',off)}
+  for(const k of['b1','p2']){const on=v[k]||(k==='p2'&&v.gen)||(k==='b1'&&v.seco1&&!nueva);E['mot-'+k].setAttribute('fill',on?'#1b7a43':'#5e6f74');const x=k==='b1'?580:90;E['gira-'+k].setAttribute('transform',on?`rotate(${t*400%360} ${x} ${yT(x)+118})`:'');
+   const sec=v['seco'+(k==='b1'?1:2)],h=sec?14:82;E['agua-'+k].setAttribute('height',h);E['agua-'+k].setAttribute('y',yT(x)+148-h);
+   if(E['led-'+k])E['led-'+k].setAttribute('fill',sec?'#d92b2b':on?'#25b45b':'#9aa9ae')}
+  ver('rebosa',v.reb);ver('humo',v.gen);ver('suelto',v.gen);
+  if(E.palanca)E.palanca.setAttribute('d',v.b1||v.seco1?'M621 322L631 310':'M621 322L611 310');
+  if(E.per){const x=v.per===undefined?335:v.per;E.per.setAttribute('transform',`translate(${x} ${yT(Math.min(x,1000))-3})`)}
+  E.sol.setAttribute('opacity',v.noche?.25:1);
+  if(E.bat){const h=23*v.bat/100;E.bat.setAttribute('height',h);E.bat.setAttribute('y',383-h)}
+  if(nueva){ver('corte',v.corte);for(const k of['dep','b1','p2']){const d=v.rad&&v.rad[k];ver('r-'+k,d);ver('pk-'+k,d);if(d){const g=E['r-'+k],L=g.getTotalLength();let z=(t*.55)%1;if(d<0)z=1-z;const c=g.getPointAtLength(z*L);E['pk-'+k].setAttribute('cx',c.x);E['pk-'+k].setAttribute('cy',c.y)}}}
+  ver('av',v.av);q('.avm').hidden=!v.av;q('.avm').textContent=v.av||'';if(v.av)E.avt.textContent=v.av;
+  const m=k=>v['seco'+(k==='b1'?1:2)]?(nueva?'Sin agua: cortada':'En seco'):v[k]?'Bombeando':(k==='p2'&&v.gen)?'Con generador':k==='p2'?'Parado':'Parada';
+  const L=nueva?[['Nivel',Math.round(n)+' %'],['Batería',v.bat+' %'],['Casa',String(v.kw).replace('.',',')+' kW'],['Bomba 1',m('b1')],['Pozo 2',m('p2')]]:[['Nivel',v.ve?'Visto a pie':'Nadie lo sabe'],['Bomba 1',m('b1')],['Pozo 2',m('p2')]];
+  const h=L.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');if(q('.est').innerHTML!==h)q('.est').innerHTML=h;
+  if(i!==prev){prev=i;q('.exp h3').textContent=p.n;q('.exp p').textContent=p.x;el.querySelectorAll('.pasos button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
+ }
+ function bucle(a){if(!run)return;t=(t+Math.min(.1,(a-last)/1000))%T;last=a;pinta();raf=requestAnimationFrame(bucle)}
+ function pon(r){if(r===run)return;run=r;q('[data-a=play]').textContent=r?'Pausa':'Reproducir';cancelAnimationFrame(raf);if(r){last=performance.now();raf=requestAnimationFrame(bucle)}}
+ let manual=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const ir=i=>{manual=true;pon(false);t=((i+pasos.length)%pasos.length)*S+S*.6;pinta()};
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=Math.floor(t/S);if(b.dataset.i)ir(+b.dataset.i);else if(b.dataset.a==='play'){manual=run;pon(!run)}else ir(i+(b.dataset.a==='next'?1:-1))});
+ const io=new IntersectionObserver(r=>{const v=r[r.length-1].isIntersecting;if(!v)pon(false);else if(!manual)pon(true)},{threshold:.25});io.observe(el);
+ q('[data-a=play]').textContent='Reproducir';pinta();
+ return{T,ir,ver(x){manual=true;pon(false);t=x;pinta()}};
+}
+const hoy=Escena('anim-hoy',false,[
+ {n:'La casa gasta agua',x:'El agua baja del depósito por su propio peso, pasa por la arqueta y llega a la vivienda. No necesita electricidad.',v:()=>({n0:72,n1:48,casa:1})},
+ {n:'Hay que subir a mirar',x:'No hay medidor de nivel. Para saber cuánta agua queda, alguien tiene que ir hasta el depósito.',v:f=>({n0:48,n1:40,casa:1,per:335+Math.min(1,f*1.35)*445,ve:f>.74})},
+ {n:'Se enciende la Bomba 1',x:'La bomba sube el agua por 166 metros de tubería. Hay que encenderla y acordarse de apagarla.',v:()=>({n0:40,n1:92,b1:1,per:655})},
+ {n:'Si nadie la apaga, rebosa',x:'Sin parada automática, el depósito se desborda: se pierden agua y energía.',v:()=>({n0:97,n1:100,b1:1,reb:1,av:'Se desborda'})},
+ {n:'Si el pozo se seca',x:'La bomba no tiene protección. Si se queda sin agua y sigue girando, se puede quemar.',v:()=>({n0:60,n1:60,seco1:1,av:'Bomba trabajando en seco'})},
+ {n:'El Pozo 2 está aparte',x:'Depende de un generador de gasolina y su agua no llega al depósito.',v:()=>({n0:60,n1:52,casa:1,gen:1,per:205})}
+]);
+const nuevo=Escena('anim-nuevo',true,[
+ {n:'La sonda mide',x:'Cada 10 minutos la sonda a pilas envía el nivel por radio a la antena del tejado. No necesita enchufe.',v:()=>({n0:79,n1:74,casa:1,bat:86,kw:.5,rad:{dep:-1}})},
+ {n:'La casa decide',x:'El mini-PC comprueba que hay sol, la batería está alta y la casa gasta poco. Entonces envía la orden a la Bomba 1, válida solo 25 minutos.',v:()=>({n0:74,n1:74,bat:92,kw:.5,rad:{b1:1}})},
+ {n:'Llena la Bomba 1',x:'El controlador del cuadro, que hace de PLC, arranca la bomba y cuenta los litros. La orden se renueva mientras todo va bien.',v:()=>({n0:74,n1:92,b1:1,bat:94,kw:.5,rad:{b1:-1,dep:-1}})},
+ {n:'Para al 92 %',x:'Al llegar al nivel previsto, la casa ordena parar. Si fallara, quedan la caducidad de la orden, la boya y el rebosadero.',v:()=>({n0:92,n1:92,bat:96,kw:.5,rad:{b1:1}})},
+ {n:'Le toca al Pozo 2',x:'Otro día bombea el Pozo 2 por la misma tubería. Nunca funcionan los dos a la vez.',v:()=>({n0:74,n1:92,p2:1,bat:93,kw:.6,rad:{p2:-1,dep:-1}})},
+ {n:'Si un pozo se seca',x:'El propio cuadro lo detecta y corta la bomba en segundos. La casa avisa al móvil y pone en marcha el otro pozo.',v:f=>f<.5?{n0:74,n1:74,seco2:1,bat:91,kw:.6,rad:{p2:-1},av:'Pozo 2 sin agua: corte'}:{n0:64,n1:84,seco2:1,b1:1,bat:91,kw:.6,rad:{b1:1}}},
+ {n:'Si la casa gasta mucho',x:'Cuando el consumo total pasa de 5,3 kW, la bomba se detiene y deja la potencia a la casa. Después continúa.',v:f=>f<.55?{n0:80,n1:80,bat:90,kw:4.6,rad:{b1:1},av:'Pausa: prioridad a la casa'}:{n0:75.1,n1:84,b1:1,bat:90,kw:.7,rad:{b1:-1}}},
+ {n:'Si se pierde la radio',x:'Nadie renueva la orden, así que caduca y la bomba se para sola en 25 minutos como máximo. El agua sigue bajando a casa.',v:f=>f<.5?{n0:78,n1:82,b1:1,bat:90,kw:.5,corte:1,av:'Sin radio: orden a punto de caducar'}:{n0:81,n1:79,casa:1,bat:90,kw:.5,corte:1,av:'Orden caducada: bomba parada'}}
+]);
+window.escenas={hoy,nuevo};
+
+function calc(){
+ const pr=+$('prof').value,q=+$('q').value,r=+$('ren').value/100,c=+$('con').value;
+ $('o1').textContent=pr+' m';$('o2').textContent=nf(q,1)+' m³/h';$('o3').textContent=nf(r*100)+' %';$('o4').textContent=nf(c)+' L';
+ const hf=10.67*360*(q/3600)**1.852/(145**1.852*.0408**4.87),h=53.5+3+pr+hf+3,p=h*q*2.725/r,k=h*.002725/r,hr=c/1000/q,casa=5000-p,dv=2*185*p/(48*10*230)/230*100;
+ $('res').innerHTML=[[nf(h)+' m','altura que debe vencer la bomba'],[nf(p/1000,1)+' kW','consumo eléctrico de la bomba'],[nf(hr,1)+' h/día','de bombeo para reponer lo gastado'],[nf(c/1000*k,1)+' kWh/día','de energía solar'],[nf(37700/c)+' días','de agua con el depósito lleno'],[casa>0?nf(casa/1000,1)+' kW':'Sin margen','máximo en casa para poder arrancar']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')+`<div id="aviso"></div>`;
+ $('aviso').textContent=p>3000?'La bomba sería demasiado grande para convivir con la casa en 6 kW. Baja el caudal: tardará más, pero el depósito da margen.':dv>5?'El cable 3G10 se queda corto: habría que subir de sección.':hr>5?'Necesitas más de 5 horas al día: en invierno habría que repartir entre los dos pozos o subir el caudal.':`Encaja: cable 3G10 con una caída del ${nf(dv,1)} % y bombeo dentro de las horas de sol. Falta confirmar la curva de la bomba, el arranque y que el pozo dé ese caudal.`;
+}
+$('f').addEventListener('input',calc);$('f').addEventListener('submit',e=>e.preventDefault());calc();
+
+const F=[
+['Fase 0: medir','Antes de comprar',['Placas de las dos bombas','Ensayo de caudal del Pozo 2 y analítica','Diámetro y prueba de presión de la tubería'],'Sabes si vale la bomba del Pozo 2 y si puedes compartir la tubería.'],
+['Fase 1: automatizar lo que ya tienes','Sin zanjas',['Sonda y boya en el depósito','Cuadro nuevo en la Bomba 1','Antena, mini-PC y lectura del inversor'],'El depósito se llena solo con sol y avisa al móvil. Empiezas a medir tu consumo.'],
+['Decisión','Tras unas 4 a 8 semanas de datos',['¿Cuánta agua gastas?','¿Cuánta da la Bomba 1 sin secarse?'],'Confirmas si el Pozo 2 debe repartir la carga o basta como reserva, y el tamaño de su bomba.'],
+['Fase 2: conectar el Pozo 2','La obra',['240 m de zanja con agua, luz y tubo de reserva','Cuadro igual al de la Bomba 1','Unión con antirretorno y válvula de seguridad'],'Los dos pozos funcionan. Adiós al generador como fuente habitual.'],
+['Fase 3: reparto y pruebas','Puesta a punto',['Reparto por m³ y descansos','Simular pozo seco, radio caída y exceso de consumo','Entrega de esquemas y copia de seguridad'],'Cada fallo se ha provocado y la bomba ha parado sola.']];
+$('pasos').innerHTML=F.map(s=>`<article class="step"><div><h3>${s[0]}</h3><small>${s[1]}</small></div><ul style="margin:0">${s[2].map(x=>`<li>${x}</li>`).join('')}</ul><p><strong>Resultado.</strong> ${s[3]}</p></article>`).join('');
+
+const B=[
+['Fase 0',[['Analítica del agua del Pozo 2',100,250]]],
+['Fase 1',[['Antena LoRaWAN UG65',355,420],['Mini-PC y SAI',190,300],['Sonda PS-LB-I5 y boya',116,165],['Controlador UC300',176,200],['Cuadro Bomba 1: Vigilec, protecciones y selector',330,480],['Contador, filtro y válvulas',145,200],['Conversor RS485 aislado',15,35]]],
+['Fase 2, material',[['188 m de tubería PE100 Ø50 PN16',415,600],['Antirretorno, unión, seguridad y piezas',250,400],['185 m de cable RV-K 3G10',1000,1200],['Tubo eléctrico, cinta y tubo de reserva',250,380],['Cuadro Pozo 2 y protección en cabecera',380,560],['Controlador UC300',176,200],['Contador, filtro y válvulas',145,200]]],
+['Obra',[['240 m de zanja y tapado (14 a 25 €/m)',3360,6000],['Mano de obra y boletín eléctrico',1500,2800]]]];
+let a=0,b=0,h='<thead><tr><th>Partida</th><th class="n">Desde</th><th class="n">Hasta</th></tr></thead><tbody>';
+for(const[f,l]of B){const s=l.reduce((t,x)=>[t[0]+x[1],t[1]+x[2]],[0,0]);a+=s[0];b+=s[1];h+=l.map(x=>`<tr><td>${x[0]}</td><td class="n">${nf(x[1])} €</td><td class="n">${nf(x[2])} €</td></tr>`).join('')+`<tr class="t"><td>${f}</td><td class="n">${nf(s[0])} €</td><td class="n">${nf(s[1])} €</td></tr>`}
+$('pre').innerHTML=h+`<tr class="t"><td>Total del proyecto</td><td class="n">${nf(a)} €</td><td class="n">${nf(b)} €</td></tr><tr><td>Solo si la bomba del Pozo 2 no sirve: bomba nueva de 1,1 kW, sin variador</td><td class="n">+ 460 €</td><td class="n">+ 700 €</td></tr></tbody>`;
+
+const C=['Bomba 1: foto de la placa (tensión, kW, amperios) y profundidad','Pozo 2: foto de la placa, si es monofásica o trifásica y profundidad','Tubería de la Bomba 1: diámetro, material y presión marcados en el tubo','Prueba de presión de esa tubería, hecha por un fontanero','Ensayo del Pozo 2: caudal y nivel del agua durante varias horas','Analítica del Pozo 2, con los parámetros que pida el laboratorio para consumo','Depósito: medir altura y diámetro. Si los 2 m fueran diámetro y no radio, cabrían 9.400 L y no 37.700','Depósito: ver rebosadero, tapa y si hay condensación','Sección y recorrido del cable actual a la Bomba 1','Inversor: modelo exacto en la etiqueta y puertos RS485 libres','Tierra y unión de neutro en modo aislado, por el instalador','Situación legal de ambos pozos ante el organismo de cuenca','Permiso municipal o ambiental para la zanja','Recorrer a pie la zanja: rocas, encinas y tuberías enterradas'];
+let g={};try{g=JSON.parse(localStorage.getItem('campo-agua')||'{}')}catch{}
+$('chk').innerHTML=C.map((c,i)=>`<li><label><input type="checkbox" id="c${i}" ${g[i]?'checked':''}><span>${c}</span></label></li>`).join('');
+$('chk').addEventListener('change',e=>{g[e.target.id.slice(1)]=e.target.checked;try{localStorage.setItem('campo-agua',JSON.stringify(g))}catch{}});
+}
+</script>
+</body>
+</html>
