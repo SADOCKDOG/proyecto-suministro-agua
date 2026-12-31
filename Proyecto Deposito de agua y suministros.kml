@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2" xmlns:kml="http://www.opengis.net/kml/2.2" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:ex="http://earth.google.com/kml/ext">
+<Document id="document">
+	<ex:extension>base64;CooBCoEBCn8KAggBEnkKdwokCiAKAwjQDxoHCNLtZRD_ASEAAAAAAADwPykAAAAAAAAAABgAEg8KCAitgO8HEP8BEKAfGAAaGgoHCP___wcQQBIICK2A7wcQ_wEYoB8gACgAIgkIARIFCP___wcqFwgBEggI____BxD_ARkAAAAAAADwPyAAEgQIARAA</ex:extension>
+	<name>Proyecto Deposito de agua y suministros</name>
+	<gx:CascadingStyle kml:id="__managed_style_0BC7E3248B4402E6F00F_highlight">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<scale>1.2</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff2dc0fb</color>
+				<width>6</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>40ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+				<displayMode>hide</displayMode>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_0BC7E3248B4402E6F00F_normal">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff2dc0fb</color>
+				<width>4</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>40ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+				<displayMode>hide</displayMode>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<StyleMap id="__managed_style_0BC7E3248B4402E6F00F">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_0BC7E3248B4402E6F00F_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_0BC7E3248B4402E6F00F_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<Placemark id="0E93A1299B4402E9481C">
+		<name>Deposito de Agua (electricidad limitada)</name>
+		<LookAt>
+			<longitude>-6.454285632203485</longitude>
+			<latitude>38.02712217166383</latitude>
+			<altitude>641.3426409748639</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>757.7820155415247</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_0BC7E3248B4402E6F00F</styleUrl>
+		<Point>
+			<coordinates>-6.454741933204908,38.02559554107068,686.1819640163454</coordinates>
+		</Point>
+	</Placemark>
+	<Placemark id="0DC231BA1C4402EABE54">
+		<name>Bomba 1 - Suministro de llenado al Deposito (dispone de electricidad)</name>
+		<LookAt>
+			<longitude>-6.454285632203485</longitude>
+			<latitude>38.02712217166383</latitude>
+			<altitude>641.3426409748639</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>757.7820155415247</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_0BC7E3248B4402E6F00F</styleUrl>
+		<Point>
+			<coordinates>-6.453656195839075,38.02687425951082,644.5920862622654</coordinates>
+		</Point>
+	</Placemark>
+	<Placemark id="07C348BBFB4402EC247C">
+		<name>Pozo con Bomba para incorporar a suministro de llenado Deposito (Sin electricidad actual)</name>
+		<LookAt>
+			<longitude>-6.454285632203485</longitude>
+			<latitude>38.02712217166383</latitude>
+			<altitude>641.3426409748639</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>757.7820155415247</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_0BC7E3248B4402E6F00F</styleUrl>
+		<Point>
+			<coordinates>-6.454362804800788,38.0283249315873,632.6301880427645</coordinates>
+		</Point>
+	</Placemark>
+	<Placemark id="0627DC29294402EFA8EB">
+		<name>Linea PVC, sumistro de agua a la vivienda desde Deposito</name>
+		<LookAt>
+			<longitude>-6.454134666984909</longitude>
+			<latitude>38.02714639670188</latitude>
+			<altitude>640.9612482088082</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>758.1635188269865</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_0BC7E3248B4402E6F00F</styleUrl>
+		<LineString>
+			<coordinates>
+				-6.454766250923307,38.0256376524727,0 -6.453468970197545,38.02743867226312,0 -6.453254930864158,38.02748642770209,0 -6.453074279101019,38.02766306137215,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0D725CB1524402F2E3E0">
+		<name>Linea de bombeo actual a deposito de agua</name>
+		<LookAt>
+			<longitude>-6.45413466695817</longitude>
+			<latitude>38.0271463967732</latitude>
+			<altitude>640.9612482088082</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>758.1635188269865</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_0BC7E3248B4402E6F00F</styleUrl>
+		<LineString>
+			<coordinates>
+				-6.453646431207201,38.02686008673186,0 -6.454756103506741,38.02564949199781,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0688EAB08B4402F4C107">
+		<name>Propuesta 1 nueva linea de bombeo para llenado</name>
+		<LookAt>
+			<longitude>-6.454134666931432</longitude>
+			<latitude>38.02714639684453</latitude>
+			<altitude>640.9612482088082</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>758.1635188269865</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_0BC7E3248B4402E6F00F</styleUrl>
+		<LineString>
+			<coordinates>
+				-6.454355143090352,38.02832301589568,0 -6.454982828969235,38.02728432644563,0 -6.454756151478437,38.02565342295466,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="026FC4563A4402F5F271">
+		<name>Propuesta 2 nueva linea de bombeo llenado</name>
+		<LookAt>
+			<longitude>-6.454134666904682</longitude>
+			<latitude>38.02714639691585</latitude>
+			<altitude>640.9612482088082</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>758.1635188269865</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_0BC7E3248B4402E6F00F</styleUrl>
+		<LineString>
+			<coordinates>
+				-6.454388371060237,38.0282933315778,0 -6.453518190587868,38.02745580948884,0 -6.454756199343179,38.02565735458782,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0B877A86574402F68FF8">
+		<name>Arqueta registro suministro del agua a vivienda</name>
+		<LookAt>
+			<longitude>-6.454134666904682</longitude>
+			<latitude>38.02714639691585</latitude>
+			<altitude>640.9612482088082</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>758.1635188269865</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_0BC7E3248B4402E6F00F</styleUrl>
+		<Point>
+			<coordinates>-6.453496264687003,38.02743866699078,640.3918302462214</coordinates>
+		</Point>
+	</Placemark>
+	<Placemark id="0D98499BC94402F77D18">
+		<name>Entrada de suministro a vivienda</name>
+		<LookAt>
+			<longitude>-6.454134666904682</longitude>
+			<latitude>38.02714639691585</latitude>
+			<altitude>640.9612482088082</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>758.1635188269865</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_0BC7E3248B4402E6F00F</styleUrl>
+		<Point>
+			<coordinates>-6.453052649920532,38.02774043194094,639.2412341494461</coordinates>
+		</Point>
+	</Placemark>
+</Document>
+</kml>

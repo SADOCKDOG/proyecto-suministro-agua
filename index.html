@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proyecto Abastecimiento de Agua y Telecontrol — Cortijo Miracielo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    :root {
+      --background: #0b1120;
+      --content: #111827;
+      --card: #162033;
+      --border: #26354d;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #38bdf8;
+      --primary-foreground: #082f49;
+      --chart-1: #38bdf8;
+      --chart-4: #c084fc;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+    }
+    [data-theme="light"] {
+      --background: #f1f5f9;
+      --content: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --chart-1: #0284c7;
+      --chart-4: #9333ea;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    body { background: var(--background); color: var(--foreground); font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    .chip-tint-blue { background: color-mix(in srgb, var(--chart-1) 16%, transparent); border-color: color-mix(in srgb, var(--chart-1) 45%, transparent); }
+    .chip-tint-green { background: color-mix(in srgb, var(--success) 15%, transparent); border-color: color-mix(in srgb, var(--success) 45%, transparent); }
+    .chip-tint-amber { background: color-mix(in srgb, var(--warning) 16%, transparent); border-color: color-mix(in srgb, var(--warning) 45%, transparent); }
+    .chip-tint-purple { background: color-mix(in srgb, var(--chart-4) 16%, transparent); border-color: color-mix(in srgb, var(--chart-4) 45%, transparent); }
+    .chip-tint-red { background: color-mix(in srgb, var(--error) 15%, transparent); border-color: color-mix(in srgb, var(--error) 45%, transparent); }
+    .node-card-active { box-shadow: 0 0 0 2px var(--primary); }
+    svg text { user-select: none; }
+    .svg-node { cursor: pointer; transition: opacity 0.15s ease; }
+    .svg-node:hover { opacity: 0.9; }
+    #leaflet-map { height: 520px; width: 100%; border-radius: 0.5rem; z-index: 1; }
+    .leaflet-popup-content-wrapper { background: var(--card); color: var(--foreground); border: 1px solid var(--border); }
+    .leaflet-popup-tip { background: var(--card); }
+    .custom-label-tooltip {
+      background: rgba(15, 23, 42, 0.88) !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(148, 163, 184, 0.45) !important;
+      font-size: 11px !important;
+      font-weight: 600 !important;
+      padding: 2px 6px !important;
+      border-radius: 4px !important;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4) !important;
+    }
+    @keyframes pulseRing { 0% { opacity: 0.7; } 50% { opacity: 0.2; } 100% { opacity: 0.7; } }
+    .pulse-ring { animation: pulseRing 2.6s ease-in-out infinite; }
+  </style>
+</head>
+<body class="antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto p-3 sm:p-6 space-y-6 min-w-0">
+
+    <!-- CABECERA PRINCIPAL -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+        <div class="space-y-1.5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full border chip-tint-blue">Plano Satélite + CAD · KML Real</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full border chip-tint-amber">Deye 6 kW · 6 kWp · 32 kWh Litio (Aislada)</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full border chip-tint-green">Depósito ~37.700 L (r=2 m, h=3 m)</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold">Proyecto de Abastecimiento de Agua, Electrificación y Telecontrol</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Cortijo Miracielo (38,027°N · 6,454°W) — Alterna entre las 3 arquitecturas, navega sobre la vista satélite real de la finca y consulta las fichas técnicas, documentación oficial del fabricante y compra en Amazon.</p>
+        </div>
+
+        <div class="flex flex-col items-end gap-2 shrink-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="https://earth.google.com/web/search/Cortijo+Miracielo,+Arroyomolinos+de+Le%c3%b3n/@38.02691295,-6.45512523,647.71459899a,622.82001335d,35y,-121.28002767h,59.99894903t,0r/data=Cj4iJgokCcTO1wpAejZAEcPO1wpAejbAGdp3lRJTDkpAIUdvzgbmZErAKhAIARIKMjAyNC0wMi0yMBgAQgIIATIpCicKJQohMVh3R0NaSWN1WnVDZ1ZTS2lIMGlEbXJNa21meTg1QW1KIAE6AwoBMEICCABKCAi2mrzlAhAB" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-semibold border chip-tint-green hover:opacity-90 transition">
+              🌍 Abrir en Google Earth 3D ↗
+            </a>
+            <a href="Proyecto_Agua_Telecontrol_GoogleEarth.kml" download class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition">
+              📥 Descargar KML Enriquecido
+            </a>
+            <button id="theme-toggle" onclick="toggleTheme()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer transition">
+              ☀️ Modo Claro
+            </button>
+          </div>
+          <div id="kpi-bar" class="grid grid-cols-3 gap-2 w-full sm:w-auto"></div>
+        </div>
+      </div>
+
+      <!-- SELECTOR DE PROPUESTA + NAVEGACIÓN RÁPIDA -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-3 border-t border-[var(--border)]">
+        <div id="arch-tabs" class="flex overflow-x-auto whitespace-nowrap gap-2 pb-1 md:pb-0"></div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div id="sub-variant-wrap" class="flex items-center gap-2 text-xs"></div>
+          <div class="hidden xl:flex items-center gap-2 text-xs border-l border-[var(--border)] pl-3">
+            <a href="#sec-catalogo" class="text-[var(--primary)] hover:underline">Fichas</a>
+            <span class="text-[var(--muted-foreground)]">·</span>
+            <a href="#sec-docs" class="text-[var(--primary)] hover:underline">Docs Fabricante</a>
+            <span class="text-[var(--muted-foreground)]">·</span>
+            <a href="#sec-amazon" class="text-[var(--primary)] hover:underline">Compra Amazon</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- DATOS DE EJEMPLO DE BOMBAS -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold">Supuestos de Bombas de Ejemplo para el Dimensionamiento (pendiente de placa real)</h2>
+        <span class="text-xs text-[var(--muted-foreground)]">Enclavamiento obligatorio: nunca arrancan ambas bombas a la vez (inversor Deye 6 kW aislado)</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1">
+          <div class="font-semibold">Bomba 1 (Pozo actual · Cota 644,6 m)</div>
+          <div class="text-[var(--muted-foreground)]">Ejemplo: Sumergible <strong>1,5 CV (1,1 kW) · 230 V mono</strong> · ~7,5 A marcha / ~24 A pico arranque.</div>
+          <div class="text-[var(--muted-foreground)]">Desnivel <strong>+41,6 m</strong> + nivel dinámico (~20 m) + pérdidas ≈ <strong>65–70 m.c.a.</strong> · Caudal est. <strong>~2.800 L/h</strong>.</div>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1">
+          <div class="font-semibold">Pozo 2 (Nuevo pozo · Cota 632,6 m)</div>
+          <div class="text-[var(--muted-foreground)]">Ejemplo: Sumergible <strong>2,0 CV (1,5 kW) · 230 V mono</strong> · ~10 A marcha / ~35 A pico arranque.</div>
+          <div class="text-[var(--muted-foreground)]">Desnivel <strong>+53,5 m</strong> + nivel dinámico (~30 m) + pérdidas 348 m PE100 Ø50 ≈ <strong>95–105 m.c.a.</strong> · Caudal est. <strong>~2.500 L/h</strong>.</div>
+          <div class="text-[var(--muted-foreground)]">Acometida 150 m: <strong>RV-K 3G16 mm²</strong> (caída ~2,7%) + recomendable <strong>VFD / arranque suave</strong>.</div>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1">
+          <div class="font-semibold">Depósito (~37.700 L · Cota 686,2 m) + Solar</div>
+          <div class="text-[var(--muted-foreground)]">Cilíndrico r≈2 m, h≈3 m (125,7 L/cm). Rango sensor: <strong>0–4 m / 0–5 m</strong>.</div>
+          <div class="text-[var(--muted-foreground)]">Ciclo 60% → 95% (13.200 L): <strong>~4,7–5,3 h</strong> con 1 bomba (~6–8 kWh) → 100% cubierto por excedentes de tus <strong>6 kWp</strong>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILA PRINCIPAL: MAPA SATÉLITE REAL / PLANO CAD + INSPECCIÓN DEL PUNTO -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- MAPA SATÉLITE + PLANO CAD (7 cols) -->
+      <section class="xl:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 id="map-title" class="text-sm font-bold">Mapa Satélite Real y Enlaces</h2>
+            <p id="map-subtitle" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+          <!-- CONMUTADOR VISTA SATÉLITE vs PLANO CAD -->
+          <div class="flex items-center gap-1.5 text-xs shrink-0">
+            <button id="btn-view-sat" onclick="setMapView('satellite')" class="px-2.5 py-1.5 rounded-lg font-semibold border cursor-pointer transition bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]">🛰️ Satélite Real</button>
+            <button id="btn-view-cad" onclick="setMapView('cad')" class="px-2.5 py-1.5 rounded-lg font-semibold border cursor-pointer transition bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]">📐 Plano CAD</button>
+          </div>
+        </div>
+
+        <!-- CONTROLES DE CAPAS -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-1.5 px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] cursor-pointer">
+              <input id="layer-radio" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>Radio / Cobertura</span>
+            </label>
+            <label class="flex items-center gap-1.5 px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] cursor-pointer">
+              <input id="layer-water" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>Tuberías</span>
+            </label>
+            <label class="flex items-center gap-1.5 px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] cursor-pointer">
+              <input id="layer-power" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>Luz 230 V</span>
+            </label>
+            <label class="flex items-center gap-1.5 px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] cursor-pointer">
+              <input id="layer-p1" type="checkbox" class="accent-[var(--primary)]" />
+              <span>Prop. 1 (Oeste)</span>
+            </label>
+          </div>
+          <span class="text-[var(--muted-foreground)]">Nota: Google Earth Web bloquea iframes externos; aquí tienes el satélite real con tu KML + botón directo a Earth 3D.</span>
+        </div>
+
+        <!-- CONTENEDOR MAPA SATÉLITE LEAFLET -->
+        <div id="wrap-satellite" class="w-full rounded-lg border border-[var(--border)] overflow-hidden">
+          <div id="leaflet-map"></div>
+        </div>
+
+        <!-- CONTENEDOR PLANO CAD SVG -->
+        <div id="wrap-cad" class="hidden w-full overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--content)]">
+          <svg id="site-svg" viewBox="0 0 720 520" class="w-full min-w-[540px] h-auto block"></svg>
+        </div>
+
+        <!-- LEYENDA + PERFIL ALTIMÉTRICO -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-2 text-xs">
+            <div class="font-semibold">Leyenda del Plano</div>
+            <div id="map-legend" class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[var(--muted-foreground)]"></div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold">Perfil Altimétrico Real (KML)</span>
+              <span class="text-[var(--muted-foreground)]">Δ máx: +53,5 m</span>
+            </div>
+            <svg id="elev-svg" viewBox="0 0 360 95" class="w-full h-auto block"></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL LATERAL: INSPECCIÓN DEL PUNTO SELECCIONADO (5 cols) -->
+      <aside class="xl:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+          <div>
+            <span class="text-xs uppercase tracking-wide text-[var(--muted-foreground)]">Inspección de Punto</span>
+            <h2 id="panel-zone-title" class="text-base font-bold"></h2>
+          </div>
+          <span id="panel-zone-badge" class="text-xs font-mono px-2.5 py-1 rounded-full border chip-tint-blue"></span>
+        </div>
+
+        <div id="zone-pills" class="flex flex-wrap gap-1.5"></div>
+        <div id="panel-zone-summary" class="text-xs text-[var(--muted-foreground)] p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] leading-relaxed"></div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold">Equipos instalados en este punto</span>
+            <span id="panel-zone-subtotal" class="font-mono font-semibold text-[var(--primary)]"></span>
+          </div>
+          <div id="panel-zone-devices" class="space-y-2"></div>
+        </div>
+
+        <div id="panel-zone-wiring" class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs space-y-1.5"></div>
+      </aside>
+    </div>
+
+    <!-- PLANO VISUAL DE FICHAS TÉCNICAS DE DISPOSITIVOS -->
+    <section id="sec-catalogo" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
+        <div>
+          <h2 class="text-base font-bold">Plano Visual de Dispositivos — Modelo, Función, Especificación y Uso</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Cada ficha incluye acceso directo a la documentación técnica oficial del fabricante y enlace de búsqueda en Amazon.es.</p>
+        </div>
+        <div id="cat-filters" class="flex flex-wrap gap-1.5 text-xs"></div>
+      </div>
+      <div id="device-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- APARTADO DEDICADO: REFERENCIAS DE FABRICANTE Y DOCUMENTACIÓN TÉCNICA -->
+    <section id="sec-docs" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+        <div>
+          <h2 class="text-base font-bold">📘 Referencias por Fabricante y Documentación Técnica Oficial</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Catálogo completo de referencias exactas (Part Numbers) de todas las propuestas con enlace verificado al portal técnico de cada fabricante.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <button id="btn-docs-active" onclick="setDocsScope('active')" class="px-2.5 py-1.5 rounded-lg border cursor-pointer font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]">Solo propuesta activa</button>
+          <button id="btn-docs-all" onclick="setDocsScope('all')" class="px-2.5 py-1.5 rounded-lg border cursor-pointer font-semibold bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]">Todas las referencias</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse min-w-[760px]">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+              <th class="py-2.5 pr-3">Fabricante</th>
+              <th class="py-2.5 px-3">Referencia / Modelo Exacto</th>
+              <th class="py-2.5 px-3">Propuesta</th>
+              <th class="py-2.5 px-3">Función Principal</th>
+              <th class="py-2.5 pl-3 text-right">Documentación Oficial</th>
+            </tr>
+          </thead>
+          <tbody id="docs-table-body" class="divide-y divide-[var(--border)]"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- APARTADO DEDICADO: LISTA DE COMPRA EN AMAZON ESPAÑA -->
+    <section id="sec-amazon" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+        <div>
+          <h2 class="text-base font-bold">🛒 Lista de Compra en Amazon España (Sincronizada con la Propuesta Activa)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Enlaces directos a búsqueda exacta por referencia en <strong>amazon.es</strong> (evita enlaces rotos si cambia el vendedor o el stock). Incluye nota cuando conviene comparar también en distribuidor técnico (Landatel, tienda oficial UI, almacén eléctrico).</p>
+        </div>
+        <div id="amazon-total-badge" class="px-3 py-1.5 rounded-lg border chip-tint-amber font-mono text-xs font-bold shrink-0"></div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse min-w-[760px]">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+              <th class="py-2.5 pr-3">Uds.</th>
+              <th class="py-2.5 px-3">Artículo / Referencia</th>
+              <th class="py-2.5 px-3">Ubicación</th>
+              <th class="py-2.5 px-3">Est. Subtotal</th>
+              <th class="py-2.5 px-3">Consejo de compra</th>
+              <th class="py-2.5 pl-3 text-right">Amazon.es</th>
+            </tr>
+          </thead>
+          <tbody id="amazon-table-body" class="divide-y divide-[var(--border)]"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TABLA COMPARATIVA FINAL -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <div>
+        <h2 class="text-base font-bold">Comparativa Técnica y Económica Final (Proyecto Completo)</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">Precios orientativos de material IVA incluido en España (sin excavación ni mano de obra).</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse min-w-[680px]">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+              <th class="py-2.5 pr-3">Concepto</th>
+              <th class="py-2.5 px-3">Propuesta A: Ubiquiti + PLC LOGO!</th>
+              <th class="py-2.5 px-3">Propuesta B: LoRaWAN Todo-en-Uno</th>
+              <th class="py-2.5 pl-3">Propuesta C: Híbrida (Ubiquiti + LoRa)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">Comunicaciones + Control + Nivel</td>
+              <td class="py-2.5 px-3 font-mono">1.870 € <span class="text-[var(--muted-foreground)]">(Full LOGO!)</span> / 1.575 € <span class="text-[var(--muted-foreground)]">(Modbus)</span></td>
+              <td class="py-2.5 px-3 font-mono font-semibold text-[var(--success)]">1.175 € <span class="text-[var(--muted-foreground)]">(Milesight+DDS75)</span> / 760 € <span class="text-[var(--muted-foreground)]">(Dragino)</span></td>
+              <td class="py-2.5 pl-3 font-mono">1.255 € <span class="text-[var(--muted-foreground)]">(LOGO! pozos)</span> / 1.045 € <span class="text-[var(--muted-foreground)]">(Modbus)</span></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">Protección bombas (2× Vigilec) + 2× Caudalímetros + Boya</td>
+              <td class="py-2.5 px-3 font-mono">~790 €</td>
+              <td class="py-2.5 px-3 font-mono">~790 €</td>
+              <td class="py-2.5 pl-3 font-mono">~790 €</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">Hidráulica Pozo 2 (350 m PE100 Ø50) + Cable 230 V (150 m 3G16)</td>
+              <td class="py-2.5 px-3 font-mono">~2.250 €</td>
+              <td class="py-2.5 px-3 font-mono">~2.250 €</td>
+              <td class="py-2.5 pl-3 font-mono">~2.250 €</td>
+            </tr>
+            <tr class="bg-[var(--content)]">
+              <td class="py-2.5 pr-3 font-bold">TOTAL MATERIAL PROYECTO COMPLETO</td>
+              <td class="py-2.5 px-3 font-mono font-bold">~4.615 – 4.910 €</td>
+              <td class="py-2.5 px-3 font-mono font-bold text-[var(--success)]">~3.800 – 4.540 €</td>
+              <td class="py-2.5 pl-3 font-mono font-bold">~4.085 – 4.295 €</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">Depósito ("electricidad limitada")</td>
+              <td class="py-2.5 px-3">Kit solar 100 W + batería LiFePO4 (~260 € incl.)</td>
+              <td class="py-2.5 px-3 font-semibold text-[var(--success)]">0 W · Pila interna 5–10 años</td>
+              <td class="py-2.5 pl-3 font-semibold text-[var(--success)]">0 W · Pila interna 5–10 años</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">Consumo 24/7 en tu batería solar (32 kWh)</td>
+              <td class="py-2.5 px-3">~30–35 W (~0,80 kWh/día)</td>
+              <td class="py-2.5 px-3">~8–10 W (~0,22 kWh/día)</td>
+              <td class="py-2.5 pl-3">~22–26 W (~0,58 kWh/día)</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">Cámaras IP / WiFi futuro en los pozos</td>
+              <td class="py-2.5 px-3">Sí, en los 3 puntos</td>
+              <td class="py-2.5 px-3">No (solo telemetría y mando)</td>
+              <td class="py-2.5 pl-3">Sí, en Bomba 1 y Pozo 2</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-[var(--muted-foreground)] pb-6">
+      Proyecto Técnico de Abastecimiento de Agua — Cortijo Miracielo · Generado con datos reales del KML y sistema fotovoltaico Deye 6 kW
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // COORDENADAS GEODÉSICAS REALES DEL KML + PROYECCIÓN SVG (720 x 520)
+    // =========================================================================
+    const COORDS = {
+      vivienda: { lat: 38.02774043, lng: -6.45305265, x: 468.6, y: 148.5, cota: '639,2 m', dist: '0 m (Base)', az: '—', title: 'Vivienda (Centro de Control + Tejado)' },
+      bomba1:   { lat: 38.02687426, lng: -6.45365620, x: 400.7, y: 272.3, cota: '644,6 m', dist: '110 m', az: '208,8° (SSO)', title: 'Bomba 1 (Pozo Actual)' },
+      pozo2:    { lat: 38.02832493, lng: -6.45436280, x: 321.2, y: 65.0,  cota: '632,6 m', dist: '132 m', az: '299,5° (ONO)', title: 'Pozo 2 (Nuevo Pozo a Electrificar)' },
+      deposito: { lat: 38.02559554, lng: -6.45474193, x: 278.5, y: 455.0, cota: '686,2 m', dist: '281 m', az: '211,8° (SSO)', title: 'Depósito de Agua (~37.700 L)' },
+      arqueta:  { lat: 38.02743867, lng: -6.45349626, x: 418.7, y: 191.6, cota: '640,4 m', dist: '51 m',  az: '229,2° (SO)',  title: 'Arqueta Registro Suministro' },
+      p1_mid:   { lat: 38.02728433, lng: -6.45498283, x: 251.4, y: 213.7 }
+    };
+
+    const KML_PATHS = {
+      pvc:   [[38.02563765,-6.45476625],[38.02743867,-6.45346897],[38.02748643,-6.45325493],[38.02766306,-6.45307428]],
+      b1:    [[38.02686009,-6.45364643],[38.02564949,-6.45475610]],
+      prop1: [[38.02832302,-6.45435514],[38.02728433,-6.45498283],[38.02565342,-6.45475615]],
+      prop2: [[38.02829333,-6.45438837],[38.02745581,-6.45351819],[38.02565735,-6.45475620]],
+      power: [[38.02774043,-6.45305265],[38.02743867,-6.45349626],[38.02832493,-6.45436280]]
+    };
+
+    // =========================================================================
+    // ENLACES VERIFICADOS DE DOCUMENTACIÓN OFICIAL Y AMAZON.ES
+    // =========================================================================
+    const amz = (q) => `https://www.amazon.es/s?k=${encodeURIComponent(q)}`;
+
+    const MASTER_REFS = [
+      { key:'lap120', brand:'Ubiquiti Networks', ref:'LAP-120 (LiteAP AC)', arch:'A · C', role:'AP Sectorial 5 GHz 120° en tejado', doc:'https://eu.store.ui.com/eu/en/products/lap-120', docLabel:'Ficha Oficial UI', amzQ:'Ubiquiti LAP-120 LiteAP AC', note:'Disponible en Amazon.es y tienda oficial eu.store.ui.com' },
+      { key:'loco5ac', brand:'Ubiquiti Networks', ref:'Loco5AC (NanoStation 5AC Loco)', arch:'A · C', role:'CPE Cliente 5 GHz en pozos/depósito', doc:'https://dl.ui.com/datasheets/NanoStation_AC/NanoStation_AC_DS.pdf', docLabel:'Datasheet PDF', amzQ:'Ubiquiti NanoStation 5AC Loco', note:'Comprar aparte inyector POE-24-12W-G (no incluido en caja)' },
+      { key:'poe24', brand:'Ubiquiti Networks', ref:'POE-24-12W-G + ETH-SP-G2', arch:'A · C', role:'Inyector PoE 24 V + Protector rayos Ethernet', doc:'https://eu.store.ui.com/eu/en/products/ethernet-surge-protector', docLabel:'Ficha ETH-SP-G2', amzQ:'Ubiquiti ETH-SP-G2 POE-24-12W-G', note:'Imprescindible poner ETH-SP-G2 con tierra en el mástil del tejado' },
+      { key:'logo84', brand:'Siemens', ref:'6ED1052-1MD08-0BA2 (LOGO! 8.4 12/24RCE)', arch:'A · C', role:'PLC industrial Ethernet / Modbus TCP / MQTT', doc:'https://www.siemens.com/en-us/products/logo/', docLabel:'Portal Siemens LOGO!', amzQ:'Siemens LOGO 6ED1052-1MD08-0BA2', note:'Disponible en Amazon.es y almacenes eléctricos locales' },
+      { key:'waveshare', brand:'Waveshare', ref:'Modbus POE ETH Relay (B) 8-Ch', arch:'A · C', role:'Módulo E/S Ethernet Modbus TCP económico', doc:'https://www.waveshare.com/wiki/Modbus_POE_ETH_Relay', docLabel:'Wiki Técnica Waveshare', amzQ:'Waveshare Modbus POE ETH Relay B', note:'Envío rápido en Amazon.es (verificar versión B con entradas DI)' },
+      { key:'ug65', brand:'Milesight IoT', ref:'UG65-868M (Gateway LoRaWAN IP65)', arch:'B', role:'Gateway exterior 868 MHz + Node-RED embebido', doc:'https://www.milesight.com/iot/product/lorawan-gateway/ug65', docLabel:'Ficha Milesight UG65', amzQ:'Milesight UG65 LoRaWAN 868', note:'Stock variable en Amazon; alternativa segura: Landatel / IpCenter' },
+      { key:'uc300', brand:'Milesight IoT', ref:'UC300-868M (Controlador I/O LoRaWAN)', arch:'B', role:'Mini-PLC + Radio Clase C con reglas IF-THEN', doc:'https://www.milesight.com/iot/product/iot-controller/uc300', docLabel:'Ficha Milesight UC300', amzQ:'Milesight UC300 LoRaWAN 868', note:'Pedir versión EU868 (868 MHz) para España' },
+      { key:'em500', brand:'Milesight IoT', ref:'EM500-SWL-L005 (Sonda Sumergible 0–5 m)', arch:'B · C', role:'Sonda presión sumergible LoRaWAN a pila 10 años', doc:'https://www.milesight.com/iot/product/lorawan-sensor/em500-swl', docLabel:'Ficha EM500-SWL', amzQ:'Milesight EM500-SWL LoRaWAN', note:'Elegir rango 0–5 m (depósito de 3 m) y banda EU868' },
+      { key:'rak', brand:'RAKwireless / Dragino', ref:'RAK7268V2 / Dragino LPS8v2 (EU868)', arch:'B · C', role:'Gateway LoRaWAN local económico + antena 868 MHz', doc:'https://store.rakwireless.com/products/rak7268-8-channel-indoor-lorawan-gateway', docLabel:'Ficha RAK7268V2', amzQ:'Dragino LPS8v2 LoRaWAN 868', note:'Verificar siempre frecuencia EU868; añadir antena ext. 5 dBi para tejado' },
+      { key:'lt22222', brand:'Dragino', ref:'LT-22222-L-EU868 (I/O Controller)', arch:'B', role:'Controlador radio + relés + entradas económicas', doc:'https://docs.dragino.com/', docLabel:'Docs Oficial Dragino', amzQ:'Dragino LT-22222-L EU868', note:'También disponible en distribuidores europeos IoT (iot-shop.de)' },
+      { key:'dds75', brand:'Dragino', ref:'DDS75-LB-EU868 (Ultrasónico a pila)', arch:'B · C', role:'Sensor nivel ultrasónico 0–7,5 m a pila 5+ años', doc:'https://docs.dragino.com/', docLabel:'Docs Oficial Dragino', amzQ:'Dragino DDS75-LB LoRaWAN 868', note:'Excelente relación calidad/precio (~115 €) para el depósito' },
+      { key:'vigilec', brand:'Toscano', ref:'Vigilec V1M (Mono 18A) / V1N (Multi)', arch:'A · B · C', role:'Protección local contra trabajo en vacío sin sondas', doc:'https://toscano.es/vigilec/', docLabel:'Gama Vigilec Toscano', amzQ:'Toscano Vigilec V1M V1N proteccion bomba', note:'Fabricante español; amplio stock en Amazon.es y almacenes de riego' },
+      { key:'flow', brand:'B Meters / Zenner', ref:'Contador Chorro Múltiple DN32/40 + Emisor Pulsos', arch:'A · B · C', role:'Medición de caudal instantáneo y m³ por pozo', doc:'https://www.bmeters.com/', docLabel:'Web B Meters', amzQ:'contador agua emisor pulsos DN32 DN40', note:'Elegir relación 1 pulso/1 L o 1 pulso/10 L + filtro malla Y previo' },
+      { key:'sonda420', brand:'Genérico Industrial', ref:'Sonda Nivel Hidrostática 4–20 mA (0–5 m, 24V)', arch:'A', role:'Sensor sumergible 4–20 mA para PLC en depósito', doc:'https://www.siemens.com/en-us/products/logo/', docLabel:'Integración 4–20 mA', amzQ:'sensor nivel agua hidrostatico 4-20mA 5m 24V', note:'Asegurar cable con tubo capilar ventilado de al menos 6–10 m' },
+      { key:'solar24', brand:'Victron / Genérico', ref:'Kit Solar 100 Wp + MPPT + LiFePO4 24 V 20 Ah', arch:'A', role:'Alimentación autónoma 24 VDC del Depósito (Ubiquiti)', doc:'https://www.victronenergy.com/solar-charge-controllers', docLabel:'Reguladores MPPT', amzQ:'bateria LiFePO4 24V 20Ah panel solar 100W MPPT', note:'Solo necesario en Propuesta A (Ubiquiti en depósito)' },
+      { key:'minipc', brand:'Beelink / Salicru', ref:'Mini-PC N100 (Home Assistant) + SAI 800 VA', arch:'A · B · C', role:'Cerebro local + Integración Deye 6 kW + Respaldo', doc:'https://www.home-assistant.io/', docLabel:'Home Assistant Docs', amzQ:'Mini PC Intel N100 SAI 800VA Salicru', note:'Stock inmediato en Amazon.es (~130 € Mini-PC + ~60 € SAI)' },
+      { key:'deye', brand:'Deye', ref:'SUN-6K-SG03LP1-EU (Existente en vivienda)', arch:'Existente', role:'Inversor híbrido 6 kW · Integración local Solarman', doc:'https://www.deyeinverter.com/', docLabel:'Portal Deye Inverter', amzQ:'adaptador USB RS485 industrial modbus', note:'Ya instalado; opcional adaptador USB-RS485 (~12 €) si no se usa WiFi local' }
+    ];
+
+    // =========================================================================
+    // ICONOS SVG ESQUEMÁTICOS DE DISPOSITIVOS
+    // =========================================================================
+    function deviceSvg(kind) {
+      const c1 = 'var(--chart-1)', c2 = 'var(--success)', c3 = 'var(--warning)', c4 = 'var(--chart-4)', fg = 'var(--foreground)', mu = 'var(--muted-foreground)';
+      const svgs = {
+        lap120: `<svg viewBox="0 0 120 68" class="w-full h-16"><line x1="28" y1="10" x2="28" y2="62" stroke="${mu}" stroke-width="3"/><rect x="34" y="12" width="16" height="44" rx="4" fill="none" stroke="${c1}" stroke-width="2.5"/><line x1="42" y1="16" x2="42" y2="52" stroke="${c1}" stroke-width="1.5" stroke-dasharray="3 2"/><path d="M56 22 Q74 34 56 46" fill="none" stroke="${c1}" stroke-width="2"/><path d="M66 15 Q90 34 66 53" fill="none" stroke="${c1}" stroke-width="1.8" opacity="0.75"/><path d="M77 9 Q106 34 77 59" fill="none" stroke="${c1}" stroke-width="1.5" opacity="0.45"/><text x="92" y="64" font-size="12" fill="${mu}" text-anchor="middle">120°</text></svg>`,
+        loco5ac: `<svg viewBox="0 0 120 68" class="w-full h-16"><line x1="36" y1="12" x2="36" y2="60" stroke="${mu}" stroke-width="3"/><rect x="42" y="16" width="24" height="34" rx="5" fill="none" stroke="${c1}" stroke-width="2.5"/><circle cx="54" cy="43" r="2.2" fill="${c2}"/><path d="M72 25 Q84 33 72 41" fill="none" stroke="${c1}" stroke-width="2"/><path d="M80 20 Q96 33 80 46" fill="none" stroke="${c1}" stroke-width="1.6" opacity="0.6"/><text x="94" y="62" font-size="12" fill="${mu}" text-anchor="middle">5 GHz</text></svg>`,
+        gateway: `<svg viewBox="0 0 120 68" class="w-full h-16"><line x1="28" y1="6" x2="28" y2="24" stroke="${c4}" stroke-width="2.5"/><circle cx="28" cy="6" r="3" fill="${c4}"/><rect x="20" y="24" width="44" height="32" rx="4" fill="none" stroke="${c4}" stroke-width="2.2"/><circle cx="30" cy="34" r="2.2" fill="${c2}"/><circle cx="38" cy="34" r="2.2" fill="${c1}"/><rect x="28" y="42" width="28" height="7" rx="1.5" fill="none" stroke="${mu}" stroke-width="1.2"/><path d="M72 16 Q88 32 72 48" fill="none" stroke="${c4}" stroke-width="2"/><path d="M82 10 Q104 32 82 54" fill="none" stroke="${c4}" stroke-width="1.6" opacity="0.6"/><text x="92" y="64" font-size="12" fill="${mu}" text-anchor="middle">868 MHz</text></svg>`,
+        logo: `<svg viewBox="0 0 120 68" class="w-full h-16"><rect x="18" y="10" width="84" height="48" rx="4" fill="none" stroke="${c1}" stroke-width="2.2"/><rect x="25" y="17" width="38" height="20" rx="2" fill="none" stroke="${c2}" stroke-width="1.8"/><text x="44" y="31" font-size="12" fill="${fg}" text-anchor="middle" font-family="monospace">PLC</text><rect x="70" y="18" width="24" height="18" rx="2" fill="none" stroke="${mu}" stroke-width="1.4"/><circle cx="76" cy="24" r="1.8" fill="${fg}"/><circle cx="88" cy="24" r="1.8" fill="${fg}"/><circle cx="76" cy="31" r="1.8" fill="${fg}"/><circle cx="88" cy="31" r="1.8" fill="${fg}"/><line x1="25" y1="48" x2="95" y2="48" stroke="${mu}" stroke-width="2" stroke-dasharray="5 3"/></svg>`,
+        modbus: `<svg viewBox="0 0 120 68" class="w-full h-16"><rect x="16" y="14" width="88" height="40" rx="4" fill="none" stroke="${c1}" stroke-width="2.2"/><rect x="23" y="22" width="16" height="14" rx="2" fill="none" stroke="${c2}" stroke-width="1.6"/><circle cx="50" cy="26" r="3" fill="${c2}"/><circle cx="62" cy="26" r="3" fill="${c2}"/><circle cx="74" cy="26" r="3" fill="${c3}"/><circle cx="86" cy="26" r="3" fill="${c1}"/><text x="68" y="46" font-size="12" fill="${mu}" text-anchor="middle" font-family="monospace">TCP I/O</text></svg>`,
+        lora_io: `<svg viewBox="0 0 120 68" class="w-full h-16"><line x1="26" y1="8" x2="26" y2="22" stroke="${c4}" stroke-width="2.5"/><rect x="18" y="22" width="82" height="36" rx="4" fill="none" stroke="${c4}" stroke-width="2.2"/><rect x="26" y="30" width="22" height="18" rx="2" fill="none" stroke="${c2}" stroke-width="1.5"/><text x="37" y="43" font-size="12" fill="${fg}" text-anchor="middle" font-family="monospace">RLY</text><text x="74" y="38" font-size="12" fill="${fg}" text-anchor="middle" font-family="monospace">DI/AI</text><text x="74" y="52" font-size="12" fill="${mu}" text-anchor="middle">Clase C</text></svg>`,
+        level_bat: `<svg viewBox="0 0 120 68" class="w-full h-16"><rect x="16" y="20" width="46" height="38" rx="3" fill="none" stroke="${mu}" stroke-width="1.8"/><path d="M18 40 Q29 36 39 40 T60 40 L60 56 L18 56 Z" fill="color-mix(in srgb, var(--chart-1) 30%, transparent)"/><rect x="30" y="10" width="18" height="12" rx="2" fill="none" stroke="${c4}" stroke-width="2"/><line x1="39" y1="22" x2="39" y2="38" stroke="${c4}" stroke-width="1.8" stroke-dasharray="3 2"/><rect x="74" y="20" width="32" height="18" rx="3" fill="none" stroke="${c2}" stroke-width="2"/><rect x="106" y="25" width="4" height="8" fill="${c2}"/><text x="90" y="33" font-size="12" fill="${c2}" text-anchor="middle">5-10a</text><text x="90" y="54" font-size="12" fill="${mu}" text-anchor="middle">0 W red</text></svg>`,
+        level_420: `<svg viewBox="0 0 120 68" class="w-full h-16"><rect x="18" y="14" width="52" height="44" rx="3" fill="none" stroke="${mu}" stroke-width="1.8"/><path d="M20 38 Q33 34 44 38 T68 38 L68 56 L20 56 Z" fill="color-mix(in srgb, var(--chart-1) 30%, transparent)"/><line x1="44" y1="10" x2="44" y2="48" stroke="${c1}" stroke-width="2"/><rect x="40" y="46" width="8" height="9" rx="2" fill="${c1}"/><text x="94" y="32" font-size="12" fill="${fg}" text-anchor="middle" font-family="monospace">4-20</text><text x="94" y="47" font-size="12" fill="${mu}" text-anchor="middle">mA</text></svg>`,
+        solar_kit: `<svg viewBox="0 0 120 68" class="w-full h-16"><polygon points="18,42 46,16 74,16 46,42" fill="none" stroke="${c3}" stroke-width="2"/><line x1="32" y1="29" x2="60" y2="29" stroke="${c3}" stroke-width="1.2"/><line x1="46" y1="16" x2="32" y2="42" stroke="${c3}" stroke-width="1.2"/><rect x="74" y="24" width="34" height="28" rx="3" fill="none" stroke="${c2}" stroke-width="2"/><text x="91" y="42" font-size="12" fill="${fg}" text-anchor="middle">24V</text><text x="38" y="58" font-size="12" fill="${mu}" text-anchor="middle">100 Wp</text></svg>`,
+        vigilec: `<svg viewBox="0 0 120 68" class="w-full h-16"><rect x="24" y="8" width="72" height="52" rx="4" fill="none" stroke="${c3}" stroke-width="2.2"/><rect x="34" y="15" width="52" height="16" rx="2" fill="none" stroke="${c2}" stroke-width="1.5"/><text x="60" y="27" font-size="12" fill="${fg}" text-anchor="middle" font-family="monospace">cos φ</text><circle cx="42" cy="44" r="4" fill="${c2}"/><circle cx="60" cy="44" r="4" fill="${c3}"/><circle cx="78" cy="44" r="4" fill="var(--error)"/></svg>`,
+        flow: `<svg viewBox="0 0 120 68" class="w-full h-16"><line x1="12" y1="36" x2="40" y2="36" stroke="${c1}" stroke-width="5"/><line x1="80" y1="36" x2="108" y2="36" stroke="${c1}" stroke-width="5"/><circle cx="60" cy="36" r="19" fill="none" stroke="${c1}" stroke-width="2.5"/><text x="60" y="40" font-size="12" fill="${fg}" text-anchor="middle" font-family="monospace">L/m</text><path d="M60 17 L60 8 L92 8" fill="none" stroke="${c4}" stroke-width="1.8" stroke-dasharray="3 2"/></svg>`,
+        minipc: `<svg viewBox="0 0 120 68" class="w-full h-16"><rect x="14" y="16" width="52" height="36" rx="4" fill="none" stroke="${c1}" stroke-width="2.2"/><text x="40" y="38" font-size="12" fill="${fg}" text-anchor="middle" font-family="monospace">HA+NR</text><rect x="74" y="12" width="32" height="44" rx="3" fill="none" stroke="${c2}" stroke-width="2"/><text x="90" y="38" font-size="12" fill="${c2}" text-anchor="middle">SAI</text></svg>`,
+        deye: `<svg viewBox="0 0 120 68" class="w-full h-16"><rect x="20" y="10" width="80" height="48" rx="5" fill="none" stroke="${c3}" stroke-width="2.2"/><rect x="30" y="18" width="36" height="18" rx="2" fill="none" stroke="${c1}" stroke-width="1.6"/><text x="48" y="31" font-size="12" fill="${fg}" text-anchor="middle">6 kW</text><text x="82" y="31" font-size="12" fill="${c2}" text-anchor="middle">95%</text><text x="60" y="51" font-size="12" fill="${mu}" text-anchor="middle">Solarman Local</text></svg>`,
+        spd: `<svg viewBox="0 0 120 68" class="w-full h-16"><rect x="34" y="12" width="52" height="34" rx="4" fill="none" stroke="${c3}" stroke-width="2.2"/><polygon points="62,17 52,30 60,30 56,42 69,27 61,27" fill="${c3}"/><line x1="60" y1="46" x2="60" y2="56" stroke="${mu}" stroke-width="2"/><line x1="48" y1="56" x2="72" y2="56" stroke="${mu}" stroke-width="2"/><line x1="53" y1="60" x2="67" y2="60" stroke="${mu}" stroke-width="1.5"/></svg>`
+      };
+      return svgs[kind] || svgs.logo;
+    }
+
+    // =========================================================================
+    // BASE DE DATOS DE DISPOSITIVOS (CON REF FABRICANTE, DOC Y AMAZON)
+    // =========================================================================
+    const COMMON_DEVICES = {
+      deye: {
+        id:'deye', refKey:'deye', zone:'vivienda', cat:'Energía (Existente)', icon:'deye', price:0, watts:0,
+        model:'Inversor Deye Híbrido LV 6 kW + Logger Solarman (Existente)',
+        role:'Alimentación aislada 230 V y fuente de datos solares en tiempo real.',
+        specs:'6 kW nominal (230 V mono) · 6 kWp PV · Litio 48 V / 628 Ah (~32 kWh) · Puerto local Solarman / RS485.',
+        usage:'El controlador lee cada 5 s PV (W), batería (%) y carga UPS (W) para llenar con excedentes diurnos y pausar la bomba si la casa supera 3,8 kW.',
+        docUrl:'https://www.deyeinverter.com/', amzQuery:'adaptador USB RS485 industrial modbus', buyNote:'Ya instalado (solo opcional cable USB-RS485)'
+      },
+      vigilec1: {
+        id:'vigilec1', refKey:'vigilec', zone:'bomba1', cat:'Protección', icon:'vigilec', price:210, watts:2,
+        model:'Cuadro Toscano Vigilec V1M / V1N (Monofásico 230 V hasta 18 A)',
+        role:'Protección local contra trabajo en vacío y mando de potencia de Bomba 1.',
+        specs:'230 V mono · Detección de vacío sin sondas por cos φ / bajacarga · Rearme temporizado · Mando remoto + salida alarma.',
+        usage:'Corta la bomba por hardware aunque caiga la radio y avisa al PLC para conmutar automáticamente al Pozo 2.',
+        docUrl:'https://toscano.es/vigilec/', amzQuery:'Toscano Vigilec V1M proteccion bomba', buyNote:'Disponible en Amazon.es y almacenes de riego/electricidad'
+      },
+      flow1: {
+        id:'flow1', refKey:'flow', zone:'bomba1', cat:'Instrumentación', icon:'flow', price:145, watts:0,
+        model:'Caudalímetro Chorro Múltiple DN32/40 + Emisor Pulsos + Antirretorno',
+        role:'Medición exacta de caudal (L/min) y volumen acumulado (m³) de Bomba 1.',
+        specs:'PN16 · Salida reed libre de potencial (1 pulso / 1 L ó 10 L) · Filtro malla "Y" previo + manómetro glicerina.',
+        usage:'Permite el balanceo real por litros entre pozos y detecta bomba descebada o tubería rota.',
+        docUrl:'https://www.bmeters.com/', amzQuery:'contador agua emisor pulsos DN32 DN40', buyNote:'Confirmar diámetro exacto de tubería antes de pedir'
+      },
+      vigilec2: {
+        id:'vigilec2', refKey:'vigilec', zone:'pozo2', cat:'Protección', icon:'vigilec', price:245, watts:2,
+        model:'Cuadro Toscano Vigilec V1N (o Variador VFD 2,2 kW con detección vacío)',
+        role:'Protección en vacío, sobrecarga y arranque protegido del Pozo 2 (150 m).',
+        specs:'230 V mono · Diferencial 30 mA superinmunizado (A-SI) + SPD Tipo 2 + pica tierra · Opcional VFD (+180 €).',
+        usage:'Protege la bomba ante pozo seco; con VFD elimina el pico de arranque sobre tu Deye de 6 kW y el golpe de ariete en 348 m.',
+        docUrl:'https://toscano.es/vigilec/', amzQuery:'Toscano Vigilec V1N proteccion bomba', buyNote:'O buscar "variador frecuencia monofasico 2.2kW bomba agua"'
+      },
+      flow2: {
+        id:'flow2', refKey:'flow', zone:'pozo2', cat:'Instrumentación', icon:'flow', price:145, watts:0,
+        model:'Caudalímetro DN32/40 + Emisor Pulsos + Antirretorno + Ventosa',
+        role:'Medición de caudal y volumen aportado por el Pozo 2.',
+        specs:'PN16 · 1 pulso / 1 L ó 10 L · Válvula antirretorno reforzada (columna +53,5 m) + ventosa.',
+        usage:'Idéntico al de Bomba 1 para estandarizar repuestos y balancear m³ entre ambos pozos.',
+        docUrl:'https://www.bmeters.com/', amzQuery:'contador agua emisor pulsos DN32 DN40', buyNote:'Añadir válvula antirretorno de latón/inox y ventosa 1"'
+      },
+      boya_dep: {
+        id:'boya_dep', refKey:'boya', zone:'deposito', cat:'Protección', icon:'spd', price:45, watts:0,
+        model:'Boya de Seguridad "Nivel Muy Alto" + Rebosadero Mecánico',
+        role:'Corte físico redundante anti-desbordamiento en el depósito de 37.700 L.',
+        specs:'Interruptor flotador IP68 cable neopreno (NC/NA) ajustado a 2,85 m.',
+        usage:'Segunda barrera independiente de la sonda principal si el agua supera el 96%.',
+        docUrl:'https://toscano.es/vigilec/', amzQuery:'interruptor boya nivel agua cable neopreno 5m', buyNote:'Stock inmediato en Amazon.es (~18–45 € según cable)'
+      },
+      arqueta_opt: {
+        id:'arqueta_opt', refKey:'flow', zone:'arqueta', cat:'Instrumentación', icon:'flow', price:135, watts:0,
+        model:'Contador Pulsos Salida Vivienda (Opcional — Detector de Fugas)',
+        role:'Supervisión del consumo real que baja por la línea PVC desde el depósito.',
+        specs:'DN25/32 PN16 · Emisor de pulsos (a 51 m de vivienda).',
+        usage:'Detecta fugas ocultas en los 275 m de PVC comparando nivel perdido vs litros consumidos en casa.',
+        docUrl:'https://www.bmeters.com/', amzQuery:'contador agua emisor pulsos DN25', buyNote:'Mejora opcional (no incluida en el total principal)'
+      }
+    };
+
+    const ARCHITECTURES = {
+      A: {
+        id:'A', name:'Propuesta A: Ubiquiti + PLC',
+        mapTitle:'Propuesta A — Red IP Ubiquiti airMAX (5 GHz PtMP) + PLC Siemens LOGO! 8.4',
+        mapSubtitle:'Antena sectorial LAP-120 en tejado (azimut 254°, apertura 120°) cubriendo los 90,8° entre Bomba 1, Depósito y Pozo 2.',
+        radioMode:'ubiquiti_all',
+        variants:[
+          { id:'A1', label:'1A: Full Siemens LOGO! 8.4 (4 PLCs)' },
+          { id:'A2', label:'1B: 1 LOGO! Maestro + Modbus TCP' }
+        ],
+        defaultVariant:'A1',
+        getDevices(variant) {
+          const isFull = variant === 'A1';
+          return [
+            COMMON_DEVICES.deye,
+            {
+              id:'a_lap120', refKey:'lap120', zone:'vivienda', cat:'Comunicaciones', icon:'lap120', price:125, watts:7,
+              model:'Ubiquiti LiteAP AC (LAP-120) + Protector Rayos ETH-SP-G2',
+              role:'Punto de acceso central PtMP en el brazo metálico del tejado.',
+              specs:'5 GHz airMAX AC · 16 dBi · Haz horizontal 120° · PoE 24 V (7 W) incluido · Protección rayos ETH-SP-G2.',
+              usage:'Orientada al azimut 254° (OSO) cubre en un solo equipo Bomba 1 (209°), Depósito (212°) y Pozo 2 (300°).',
+              docUrl:'https://eu.store.ui.com/eu/en/products/lap-120', amzQuery:'Ubiquiti LAP-120 LiteAP AC', buyNote:'Añadir 1× ETH-SP-G2 + cable FTP exterior apantallado'
+            },
+            {
+              id:'a_logo0', refKey:'logo84', zone:'vivienda', cat:'PLC / Control', icon:'logo', price:205, watts:4,
+              model:'Siemens LOGO! 8.4 12/24RCE (6ED1052-1MD08-0BA2) + Fuente 24 V + Switch',
+              role:'PLC Maestro: gobierna llenado, balanceo, enclavamiento de 6 kW y watchdogs.',
+              specs:'24 VDC · 8 DI / 4 AI / 4 Relés · Ethernet Modbus TCP / S7 / MQTT · Web embebida · Carril DIN.',
+              usage:'Ejecuta la lógica crítica en hardware industrial sin depender de PC ni de Internet satélite.',
+              docUrl:'https://www.siemens.com/en-us/products/logo/', amzQuery:'Siemens LOGO 6ED1052-1MD08-0BA2', buyNote:'Añadir fuente Mean Well HDR-30-24 (24V DIN)'
+            },
+            {
+              id:'a_ha', refKey:'minipc', zone:'vivienda', cat:'PLC / Control', icon:'minipc', price:190, watts:8,
+              model:'Mini-PC (Home Assistant) + SAI 800 VA',
+              role:'Pasarela inteligente Deye ↔ LOGO! + App móvil remota (Tailscale bajo CGNAT).',
+              specs:'Mini-PC N100 (~8 W) · VPN Tailscale · SAI 800 VA (router + LAP-120 + LOGO!).',
+              usage:'Lee los excedentes solares de tu Deye y da permiso de bombeo al LOGO! por Modbus TCP.',
+              docUrl:'https://www.home-assistant.io/', amzQuery:'Mini PC Intel N100 SAI 800VA', buyNote:'Stock inmediato en Amazon.es'
+            },
+            {
+              id:'a_loco1', refKey:'loco5ac', zone:'bomba1', cat:'Comunicaciones', icon:'loco5ac', price:100, watts:7,
+              model:'Ubiquiti NanoStation 5AC Loco (Loco5AC) + PoE 24V + ETH-SP-G2',
+              role:'Enlace IP cliente desde Bomba 1 hasta el tejado (110 m).',
+              specs:'5 GHz airMAX AC · 13 dBi · 7 W · Requiere inyector POE-24-12W-G aparte.',
+              usage:'Puente Ethernet transparente de alta velocidad desde Bomba 1 a la vivienda.',
+              docUrl:'https://dl.ui.com/datasheets/NanoStation_AC/NanoStation_AC_DS.pdf', amzQuery:'Ubiquiti NanoStation 5AC Loco POE-24-12W-G', buyNote:'Confirmar que incluye o añadir inyector PoE 24V'
+            },
+            isFull ? {
+              id:'a_plc1', refKey:'logo84', zone:'bomba1', cat:'PLC / Control', icon:'logo', price:235, watts:3,
+              model:'Siemens LOGO! 8.4 12/24RCE + Fuente 24 V + Caja IP65',
+              role:'PLC remoto en Bomba 1 (pulsos, alarma Vigilec, arranque y watchdog).',
+              specs:'24 VDC · Entradas rápidas contaje · 4 Relés · Modbus TCP / S7.',
+              usage:'Cuenta litros del caudalímetro y apaga la bomba automáticamente si cae la red >60 s.',
+              docUrl:'https://www.siemens.com/en-us/products/logo/', amzQuery:'Siemens LOGO 6ED1052-1MD08-0BA2', buyNote:'Añadir caja estanca IP65 + fuente 24V DIN'
+            } : {
+              id:'a_plc1', refKey:'waveshare', zone:'bomba1', cat:'PLC / Control', icon:'modbus', price:130, watts:2,
+              model:'Waveshare Modbus PoE ETH Relay (B) + Fuente 24 V + Caja IP65',
+              role:'Módulo industrial E/S Ethernet Modbus TCP en Bomba 1.',
+              specs:'8 DI optoaisladas + 8 Relés · Modbus TCP · Watchdog integrado · Carril DIN.',
+              usage:'Brazo ejecutor remoto del LOGO! maestro ahorrando ~105 € por punto.',
+              docUrl:'https://www.waveshare.com/wiki/Modbus_POE_ETH_Relay', amzQuery:'Waveshare Modbus POE ETH Relay B', buyNote:'Elegir siempre versión (B) con entradas digitales'
+            },
+            COMMON_DEVICES.vigilec1, COMMON_DEVICES.flow1,
+            {
+              id:'a_loco2', refKey:'loco5ac', zone:'pozo2', cat:'Comunicaciones', icon:'loco5ac', price:100, watts:7,
+              model:'Ubiquiti NanoStation 5AC Loco (Loco5AC) + PoE 24V + ETH-SP-G2',
+              role:'Enlace IP cliente desde Pozo 2 hasta el tejado (132 m).',
+              specs:'5 GHz airMAX AC · 13 dBi · 7 W · Mástil auxiliar 2,5 m.',
+              usage:'Integra el nuevo Pozo 2 a la red IP con visibilidad directa al tejado.',
+              docUrl:'https://dl.ui.com/datasheets/NanoStation_AC/NanoStation_AC_DS.pdf', amzQuery:'Ubiquiti NanoStation 5AC Loco POE-24-12W-G', buyNote:'Añadir inyector PoE 24V + protector ETH-SP-G2'
+            },
+            isFull ? {
+              id:'a_plc2', refKey:'logo84', zone:'pozo2', cat:'PLC / Control', icon:'logo', price:235, watts:3,
+              model:'Siemens LOGO! 8.4 12/24RCE + Fuente 24 V + Caja IP65',
+              role:'PLC remoto en Pozo 2 (mismo programa estandarizado que Bomba 1).',
+              specs:'24 VDC · Contaje de pulsos + alarma vacío + mando Vigilec/VFD + watchdog.',
+              usage:'Permite balancear litros entre ambos pozos con corte fail-safe local.',
+              docUrl:'https://www.siemens.com/en-us/products/logo/', amzQuery:'Siemens LOGO 6ED1052-1MD08-0BA2', buyNote:'Añadir caja estanca IP65 + fuente 24V DIN'
+            } : {
+              id:'a_plc2', refKey:'waveshare', zone:'pozo2', cat:'PLC / Control', icon:'modbus', price:130, watts:2,
+              model:'Waveshare Modbus PoE ETH Relay (B) + Fuente 24 V + Caja IP65',
+              role:'Módulo industrial E/S Ethernet Modbus TCP en Pozo 2.',
+              specs:'8 DI + 8 Relés · Modbus TCP · Watchdog configurable.',
+              usage:'Misma función remota que Bomba 1 a coste reducido.',
+              docUrl:'https://www.waveshare.com/wiki/Modbus_POE_ETH_Relay', amzQuery:'Waveshare Modbus POE ETH Relay B', buyNote:'Elegir versión (B) con entradas digitales'
+            },
+            COMMON_DEVICES.vigilec2, COMMON_DEVICES.flow2,
+            {
+              id:'a_loco3', refKey:'loco5ac', zone:'deposito', cat:'Comunicaciones', icon:'loco5ac', price:100, watts:7,
+              model:'Ubiquiti NanoStation 5AC Loco (Loco5AC) + PoE 24V + ETH-SP-G2',
+              role:'Enlace IP desde el Depósito (281 m, cota 686 m) hasta el tejado.',
+              specs:'5 GHz airMAX AC · 7 W continuos (requiere alimentación 24 VDC estable).',
+              usage:'Envía nivel en tiempo real al maestro; permite cámara IP en el depósito.',
+              docUrl:'https://dl.ui.com/datasheets/NanoStation_AC/NanoStation_AC_DS.pdf', amzQuery:'Ubiquiti NanoStation 5AC Loco', buyNote:'Se alimenta directo a 24 VDC desde el kit solar'
+            },
+            isFull ? {
+              id:'a_plc3', refKey:'logo84', zone:'deposito', cat:'PLC / Control', icon:'logo', price:210, watts:3,
+              model:'Siemens LOGO! 8.4 12/24RCE + Caja IP65 (Alimentado a 24 VDC)',
+              role:'Lee la sonda hidrostática 4–20 mA (0–3 m) y la boya de seguridad.',
+              specs:'24 VDC · Entrada analógica + DI boya · Modbus TCP.',
+              usage:'Convierte presión de columna de agua en porcentaje (0–100%) y litros (0–37.700 L).',
+              docUrl:'https://www.siemens.com/en-us/products/logo/', amzQuery:'Siemens LOGO 6ED1052-1MD08-0BA2', buyNote:'Resistencias de 500 Ω 0,1% o módulo AM2 para 4–20 mA'
+            } : {
+              id:'a_plc3', refKey:'waveshare', zone:'deposito', cat:'PLC / Control', icon:'modbus', price:125, watts:2,
+              model:'Módulo Analógico Modbus TCP (4–20 mA + DI) + Caja IP65',
+              role:'Digitaliza la sonda 4–20 mA y la boya alta sobre Ethernet.',
+              specs:'Entradas 4–20 mA + DI · 12–24 VDC · Modbus TCP.',
+              usage:'Envía el nivel exacto directamente al LOGO! maestro en vivienda.',
+              docUrl:'https://www.waveshare.com/wiki/Modbus_POE_ETH_Relay', amzQuery:'modulo entrada analogica 4-20mA Modbus TCP', buyNote:'Verificar alimentación 24 VDC directa'
+            },
+            {
+              id:'a_sonda', refKey:'sonda420', zone:'deposito', cat:'Instrumentación', icon:'level_420', price:110, watts:1,
+              model:'Sonda Hidrostática Sumergible 4–20 mA (Rango 0–5 m, IP68)',
+              role:'Medición continua y precisa de los 0–300 cm de agua en el depósito.',
+              specs:'Acero inox 316 · 24 VDC · Salida 4–20 mA · Cable ventilado 10 m.',
+              usage:'Se sumerge al fondo del depósito; inmune a condensación o espuma.',
+              docUrl:'https://www.siemens.com/en-us/products/logo/', amzQuery:'sensor nivel agua hidrostatico 4-20mA 5m 24V', buyNote:'Pedir rango 0–5 m con al menos 6–10 m de cable'
+            },
+            {
+              id:'a_solar', refKey:'solar24', zone:'deposito', cat:'Energía', icon:'solar_kit', price:260, watts:0,
+              model:'Kit Solar Autónomo 24 V (Panel 100 Wp + MPPT + LiFePO4 24 V 20 Ah)',
+              role:'Resuelve la "electricidad limitada" del depósito para sostener ~12 W 24/7.',
+              specs:'~480 Wh útiles · Alimenta directo a 24 VDC Loco5AC + PLC sin inversor.',
+              usage:'Necesario en Propuesta A para garantizar funcionamiento en invierno.',
+              docUrl:'https://www.victronenergy.com/solar-charge-controllers', amzQuery:'bateria LiFePO4 24V 20Ah panel solar 100W MPPT', buyNote:'Stock amplio en Amazon.es'
+            },
+            COMMON_DEVICES.boya_dep, COMMON_DEVICES.arqueta_opt
+          ];
+        }
+      },
+
+      B: {
+        id:'B', name:'Propuesta B: LoRaWAN Todo-en-Uno',
+        mapTitle:'Propuesta B — Telecontrol LoRaWAN 868 MHz "Todo-en-Uno" (Comunicaciones + Control integrados)',
+        mapSubtitle:'Antena omnidireccional 360° en el tejado: atraviesa encinas, 0 W en el depósito (pila 5–10 años) e integración nativa con tu Deye 6 kW.',
+        radioMode:'lorawan_all',
+        variants:[
+          { id:'B1', label:'2A: Industrial Milesight + Sensor DDS75' },
+          { id:'B2', label:'2B: Económica Dragino + RAK' },
+          { id:'B3', label:'2C: Full Milesight (Sonda Sumergible)' }
+        ],
+        defaultVariant:'B1',
+        getDevices(variant) {
+          const isEco = variant === 'B2';
+          const isSub = variant === 'B3';
+          return [
+            COMMON_DEVICES.deye,
+            isEco ? {
+              id:'b_gw', refKey:'rak', zone:'vivienda', cat:'Comunicaciones', icon:'gateway', price:195, watts:4,
+              model:'Gateway LoRaWAN RAK7268V2 / Dragino LPS8v2 + Antena Exterior 868 MHz',
+              role:'Estación base LoRaWAN local (cubre 360° a >3 km atravesando encinas).',
+              specs:'EU868 · 8 canales · Ethernet/PoE (~4 W) · Antena fibra exterior en brazo tejado.',
+              usage:'Opera 100% en red local (ChirpStack / Built-in Server) sin depender de Internet satélite.',
+              docUrl:'https://store.rakwireless.com/products/rak7268-8-channel-indoor-lorawan-gateway', amzQuery:'Dragino LPS8v2 LoRaWAN 868', buyNote:'Elegir versión EU868 + kit antena exterior 5 dBi'
+            } : {
+              id:'b_gw', refKey:'ug65', zone:'vivienda', cat:'Comunicaciones', icon:'gateway', price:340, watts:5,
+              model:'Gateway Industrial Exterior Milesight UG65 (IP65 · PoE · Node-RED embebido)',
+              role:'Gateway profesional montado directamente en el brazo del tejado.',
+              specs:'EU868 · IP65 · Network Server + Node-RED integrados · 5 W.',
+              usage:'Un solo equipo estanco exterior con máxima sensibilidad de recepción en toda la finca.',
+              docUrl:'https://www.milesight.com/iot/product/lorawan-gateway/ug65', amzQuery:'Milesight UG65 LoRaWAN 868', buyNote:'Comparar Amazon.es con Landatel / IpCenter (distribuidor ES)'
+            },
+            {
+              id:'b_ha', refKey:'minipc', zone:'vivienda', cat:'PLC / Control', icon:'minipc', price:190, watts:8,
+              model:'Mini-PC (Home Assistant + Node-RED + ChirpStack) + SAI 800 VA',
+              role:'Cerebro unificado: une Deye 6 kW + Depósito + Bomba 1 + Pozo 2.',
+              specs:'100% local · Gráficas de litros/caudal · Balanceo automático · VPN Tailscale.',
+              usage:'Llena el depósito con excedentes solares del Deye y envía alertas al móvil al instante.',
+              docUrl:'https://www.home-assistant.io/', amzQuery:'Mini PC Intel N100 SAI 800VA', buyNote:'Stock inmediato en Amazon.es'
+            },
+            isEco ? {
+              id:'b_io1', refKey:'lt22222', zone:'bomba1', cat:'PLC / Control', icon:'lora_io', price:130, watts:1.5,
+              model:'Dragino LT-22222-L (Radio LoRaWAN + I/O) + Fuente + Caja IP65 + Antena',
+              role:'Radio + controlador en una sola cajita compacta en Bomba 1.',
+              specs:'EU868 Clase C (<1 s) · 2 Relés + 2 DI + 2 AI · Temporizador watchdog.',
+              usage:'Cuenta pulsos del caudalímetro, lee fallo Vigilec y manda arranque con auto-apagado fail-safe.',
+              docUrl:'https://docs.dragino.com/', amzQuery:'Dragino LT-22222-L EU868', buyNote:'Pedir banda EU868; alternativa EU: iot-shop.de'
+            } : {
+              id:'b_io1', refKey:'uc300', zone:'bomba1', cat:'PLC / Control', icon:'lora_io', price:265, watts:2,
+              model:'Milesight UC300 (Controlador Industrial LoRaWAN I/O) + Fuente + Caja IP65',
+              role:'Mini-PLC + Radio LoRaWAN industrial todo-en-uno en Bomba 1.',
+              specs:'EU868 Clase C (<1 s) · 4 DI pulsos + 2 Relés + 2 AI + RS485 · Reglas locales IF-THEN.',
+              usage:'Ejecuta reglas locales autónomas y se configura con el móvil por NFC (Milesight ToolBox).',
+              docUrl:'https://www.milesight.com/iot/product/iot-controller/uc300', amzQuery:'Milesight UC300 LoRaWAN 868', buyNote:'Pedir versión EU868; comparar con Landatel'
+            },
+            COMMON_DEVICES.vigilec1, COMMON_DEVICES.flow1,
+            isEco ? {
+              id:'b_io2', refKey:'lt22222', zone:'pozo2', cat:'PLC / Control', icon:'lora_io', price:130, watts:1.5,
+              model:'Dragino LT-22222-L (Radio LoRaWAN + I/O) + Fuente + Caja IP65 + Antena',
+              role:'Controlador + Radio todo-en-uno en Pozo 2 (estandarizado con Bomba 1).',
+              specs:'EU868 Clase C (<1 s) · 2 Relés + 2 DI + watchdog por temporizador.',
+              usage:'Gobierna el nuevo Pozo 2 y reporta caudal real y estado de marcha en seco.',
+              docUrl:'https://docs.dragino.com/', amzQuery:'Dragino LT-22222-L EU868', buyNote:'Pedir banda EU868'
+            } : {
+              id:'b_io2', refKey:'uc300', zone:'pozo2', cat:'PLC / Control', icon:'lora_io', price:265, watts:2,
+              model:'Milesight UC300 (Controlador Industrial LoRaWAN I/O) + Fuente + Caja IP65',
+              role:'Mini-PLC + Radio LoRaWAN industrial todo-en-uno en Pozo 2.',
+              specs:'EU868 Clase C (<1 s) · 4 DI pulsos + 2 Relés + RS485 (compatible con VFD).',
+              usage:'Idéntico a Bomba 1; su puerto RS485 puede leer incluso datos de un variador VFD.',
+              docUrl:'https://www.milesight.com/iot/product/iot-controller/uc300', amzQuery:'Milesight UC300 LoRaWAN 868', buyNote:'Pedir versión EU868'
+            },
+            COMMON_DEVICES.vigilec2, COMMON_DEVICES.flow2,
+            isSub ? {
+              id:'b_lvl', refKey:'em500', zone:'deposito', cat:'Instrumentación', icon:'level_bat', price:440, watts:0,
+              model:'Milesight EM500-SWL (Sonda Sumergible LoRaWAN a Pila 5–10 años)',
+              role:'Nivel + Radio todo-en-uno de 0 W para el depósito de 37.700 L.',
+              specs:'IP67/IP68 · Sonda inox 0–5 m · Pila litio 19.000 mAh (5–10 años) · Clase A.',
+              usage:'Instalación en 15 min sin tocar electricidad ni placa solar; envía altura y litros cada 2–5 min.',
+              docUrl:'https://www.milesight.com/iot/product/lorawan-sensor/em500-swl', amzQuery:'Milesight EM500-SWL LoRaWAN', buyNote:'Elegir rango 0–5 m y banda EU868'
+            } : {
+              id:'b_lvl', refKey:'dds75', zone:'deposito', cat:'Instrumentación', icon:'level_bat', price:115, watts:0,
+              model:'Dragino DDS75-LB (Sensor Ultrasónico LoRaWAN a Pila 5+ años)',
+              role:'Nivel sin contacto + Radio todo-en-uno de 0 W en la tapa del depósito.',
+              specs:'IP66 · Rango 0,28–7,5 m · Resolución 1 mm (±1 cm ≈ 125 L) · Pila 8.500 mAh.',
+              usage:'Resuelve la electricidad limitada del depósito por ~115 € sin meter cables en el agua.',
+              docUrl:'https://docs.dragino.com/', amzQuery:'Dragino DDS75-LB LoRaWAN 868', buyNote:'Pedir versión LB (batería 8500 mAh) EU868'
+            },
+            COMMON_DEVICES.boya_dep, COMMON_DEVICES.arqueta_opt
+          ];
+        }
+      },
+
+      C: {
+        id:'C', name:'Propuesta C: Híbrida Recomendada',
+        mapTitle:'Propuesta C — Híbrida: Ubiquiti + PLC en Pozos (230 V) + Sensor LoRaWAN a Pila en Depósito (0 W)',
+        mapSubtitle:'Red IP Ubiquiti hacia Bomba 1 y Pozo 2 (listo para cámaras/WiFi donde hay 230 V) y cero complicaciones solares en el Depósito.',
+        radioMode:'hybrid',
+        variants:[
+          { id:'C1', label:'H1: Ubiquiti + LOGO! Pozos + LoRa Depósito' },
+          { id:'C2', label:'H2: Ubiquiti + Modbus TCP Pozos + LoRa Depósito' }
+        ],
+        defaultVariant:'C1',
+        getDevices(variant) {
+          const isLogo = variant === 'C1';
+          return [
+            COMMON_DEVICES.deye,
+            {
+              id:'c_lap120', refKey:'lap120', zone:'vivienda', cat:'Comunicaciones', icon:'lap120', price:125, watts:7,
+              model:'Ubiquiti LiteAP AC (LAP-120) + Protector Rayos ETH-SP-G2',
+              role:'Enlace IP 5 GHz desde el tejado hacia Bomba 1 (209°) y Pozo 2 (300°).',
+              specs:'5 GHz airMAX AC · Sectorial 120° (orientada a 254°) · 7 W.',
+              usage:'Lleva red Ethernet de alta velocidad (y futuras cámaras IP) exclusivamente a los dos pozos con 230 V.',
+              docUrl:'https://eu.store.ui.com/eu/en/products/lap-120', amzQuery:'Ubiquiti LAP-120 LiteAP AC', buyNote:'Añadir ETH-SP-G2 + cable FTP exterior'
+            },
+            {
+              id:'c_gw', refKey:'rak', zone:'vivienda', cat:'Comunicaciones', icon:'gateway', price:155, watts:3,
+              model:'Mini-Gateway LoRaWAN (Dragino LPS8v2 / RAK7268) en vivienda',
+              role:'Recibe el sensor a pilas del depósito (281 m con visión directa).',
+              specs:'EU868 · 3 W · Servidor local embebido.',
+              usage:'Ahorra ~550 € en equipos + kit solar arriba en el depósito y abre la finca a sensores a pilas.',
+              docUrl:'https://docs.dragino.com/', amzQuery:'Dragino LPS8v2 LoRaWAN 868', buyNote:'Elegir versión EU868'
+            },
+            {
+              id:'c_ha', refKey:'minipc', zone:'vivienda', cat:'PLC / Control', icon:'minipc', price:190, watts:8,
+              model:'Mini-PC (Home Assistant + Node-RED) + SAI 800 VA + Switch',
+              role:'Cerebro integrador: une Deye 6 kW + Sensor LoRa Depósito + PLCs de los pozos.',
+              specs:'100% local · Excedentes solares · Balanceo automático · VPN Tailscale.',
+              usage:'Traduce el nivel LoRa a los PLCs de los pozos y coordina toda la finca desde una sola app.',
+              docUrl:'https://www.home-assistant.io/', amzQuery:'Mini PC Intel N100 SAI 800VA', buyNote:'Stock inmediato en Amazon.es'
+            },
+            {
+              id:'c_loco1', refKey:'loco5ac', zone:'bomba1', cat:'Comunicaciones', icon:'loco5ac', price:100, watts:7,
+              model:'Ubiquiti NanoStation 5AC Loco (Loco5AC) + PoE 24V + ETH-SP-G2',
+              role:'Enlace Ethernet 5 GHz desde Bomba 1 (110 m).',
+              specs:'5 GHz · 7 W · Permite conectar además cámara IP de vigilancia.',
+              usage:'Conecta Bomba 1 a tu red doméstica con latencia <2 ms.',
+              docUrl:'https://dl.ui.com/datasheets/NanoStation_AC/NanoStation_AC_DS.pdf', amzQuery:'Ubiquiti NanoStation 5AC Loco POE-24-12W-G', buyNote:'Añadir inyector PoE 24V'
+            },
+            isLogo ? {
+              id:'c_plc1', refKey:'logo84', zone:'bomba1', cat:'PLC / Control', icon:'logo', price:235, watts:3,
+              model:'Siemens LOGO! 8.4 12/24RCE + Fuente 24 V + Caja IP65',
+              role:'PLC industrial local en Bomba 1 (pulsos, Vigilec, arranque y watchdog).',
+              specs:'24 VDC · Modbus TCP · Estándar eléctrico industrial.',
+              usage:'Fiabilidad Siemens con mantenimiento sencillo por cualquier electricista.',
+              docUrl:'https://www.siemens.com/en-us/products/logo/', amzQuery:'Siemens LOGO 6ED1052-1MD08-0BA2', buyNote:'Añadir fuente 24V DIN + caja IP65'
+            } : {
+              id:'c_plc1', refKey:'waveshare', zone:'bomba1', cat:'PLC / Control', icon:'modbus', price:130, watts:2,
+              model:'Waveshare Modbus PoE ETH Relay (B) + Fuente 24 V + Caja IP65',
+              role:'Módulo E/S Ethernet Modbus TCP en Bomba 1.',
+              specs:'8 DI + 8 Relés · Modbus TCP · Watchdog integrado.',
+              usage:'Mantiene la red IP Ubiquiti a menor coste que un LOGO!.',
+              docUrl:'https://www.waveshare.com/wiki/Modbus_POE_ETH_Relay', amzQuery:'Waveshare Modbus POE ETH Relay B', buyNote:'Pedir versión (B) con entradas digitales'
+            },
+            COMMON_DEVICES.vigilec1, COMMON_DEVICES.flow1,
+            {
+              id:'c_loco2', refKey:'loco5ac', zone:'pozo2', cat:'Comunicaciones', icon:'loco5ac', price:100, watts:7,
+              model:'Ubiquiti NanoStation 5AC Loco (Loco5AC) + PoE 24V + ETH-SP-G2',
+              role:'Enlace Ethernet 5 GHz desde Pozo 2 (132 m).',
+              specs:'5 GHz · 7 W · Red IP lista para cámara junto al camino de acceso norte.',
+              usage:'Ideal si quieres aprovechar la luz del Pozo 2 para vigilar el acceso a la finca.',
+              docUrl:'https://dl.ui.com/datasheets/NanoStation_AC/NanoStation_AC_DS.pdf', amzQuery:'Ubiquiti NanoStation 5AC Loco POE-24-12W-G', buyNote:'Añadir inyector PoE 24V'
+            },
+            isLogo ? {
+              id:'c_plc2', refKey:'logo84', zone:'pozo2', cat:'PLC / Control', icon:'logo', price:235, watts:3,
+              model:'Siemens LOGO! 8.4 12/24RCE + Fuente 24 V + Caja IP65',
+              role:'PLC industrial local en Pozo 2 (estandarizado con Bomba 1).',
+              specs:'24 VDC · Modbus TCP · Pulsos y watchdog de seguridad.',
+              usage:'Gobierna el Pozo 2 exactamente igual que Bomba 1.',
+              docUrl:'https://www.siemens.com/en-us/products/logo/', amzQuery:'Siemens LOGO 6ED1052-1MD08-0BA2', buyNote:'Añadir fuente 24V DIN + caja IP65'
+            } : {
+              id:'c_plc2', refKey:'waveshare', zone:'pozo2', cat:'PLC / Control', icon:'modbus', price:130, watts:2,
+              model:'Waveshare Modbus PoE ETH Relay (B) + Fuente 24 V + Caja IP65',
+              role:'Módulo E/S Ethernet Modbus TCP en Pozo 2.',
+              specs:'8 DI + 8 Relés · Modbus TCP · Watchdog integrado.',
+              usage:'Gobierna el Pozo 2 sobre la red Ubiquiti a coste contenido.',
+              docUrl:'https://www.waveshare.com/wiki/Modbus_POE_ETH_Relay', amzQuery:'Waveshare Modbus POE ETH Relay B', buyNote:'Pedir versión (B) con entradas digitales'
+            },
+            COMMON_DEVICES.vigilec2, COMMON_DEVICES.flow2,
+            {
+              id:'c_lvl', refKey:'dds75', zone:'deposito', cat:'Instrumentación', icon:'level_bat', price:115, watts:0,
+              model:'Dragino DDS75-LB (Ultrasónico LoRaWAN a Pila) — o Milesight EM500-SWL',
+              role:'Mide el nivel del depósito de 37.700 L sin consumir electricidad ni placa solar.',
+              specs:'EU868 Clase A · IP66 · Pila interna 5+ años · Resolución 1 mm (±1 cm ≈ 125 L).',
+              usage:'Elimina el talón de Aquiles de Ubiquiti en el depósito: 0 W, 0 cables, instalación en 15 min.',
+              docUrl:'https://docs.dragino.com/', amzQuery:'Dragino DDS75-LB LoRaWAN 868', buyNote:'O Milesight EM500-SWL si prefieres sonda sumergible'
+            },
+            COMMON_DEVICES.boya_dep, COMMON_DEVICES.arqueta_opt
+          ];
+        }
+      }
+    };
+
+    const ZONE_META = {
+      vivienda: {
+        summary:'Punto central (cota 639,2 m). Aloja el inversor Deye 6 kW + 32 kWh, el Internet por satélite, el cerebro de control con SAI y la antena principal en el brazo metálico del tejado con visión directa a los 3 puntos remotos.',
+        wiring: {
+          A:['Inversor Deye (Solarman) → LAN → Mini-PC Home Assistant ↔ Modbus TCP ↔ LOGO! Maestro','Switch → ETH-SP-G2 (tierra) → Cable FTP exterior → Ubiquiti LAP-120 en tejado','SAI 800 VA alimenta Router Satélite + Switch + LAP-120 + LOGO! + Mini-PC'],
+          B:['Inversor Deye (Solarman) → LAN → Mini-PC (Home Assistant + Node-RED + ChirpStack)','Mini-PC → Cable Ethernet PoE → Gateway LoRaWAN 868 MHz en brazo del tejado','SAI 800 VA mantiene todo el control operativo ante cualquier corte'],
+          C:['Inversor Deye (Solarman) → LAN → Mini-PC Home Assistant + Switch','Switch → ETH-SP-G2 → Ubiquiti LAP-120 (hacia Pozos 1 y 2)','Switch → Mini-Gateway LoRaWAN 868 MHz (escucha sensor a pilas del Depósito)']
+        }
+      },
+      bomba1: {
+        summary:'Pozo actual en servicio (cota 644,6 m · 110 m de vivienda · azimut 209°). Dispone de 230 V garantizados e impulsión de 166 m (+41,6 m de desnivel) hasta el depósito.',
+        wiring: {
+          A:['230 V → Diferencial 30 mA A-SI + SPD → Cuadro Toscano Vigilec → Bomba 1','Caudalímetro (pulsos) + Alarma Vigilec → DI PLC/Modbus → Relé salida → Mando remoto Vigilec','PLC/Modbus → Ethernet → Ubiquiti Loco5AC'],
+          B:['230 V → Diferencial 30 mA A-SI + SPD → Cuadro Toscano Vigilec → Bomba 1','Caudalímetro + Alarma Vigilec → DI Controlador LoRaWAN (UC300 / LT-22222)','Relé salida LoRaWAN (con temporizador watchdog) → Mando remoto Vigilec'],
+          C:['230 V → Diferencial 30 mA A-SI + SPD → Cuadro Toscano Vigilec → Bomba 1','Caudalímetro + Alarma Vigilec → DI PLC/Modbus → Relé salida → Mando remoto Vigilec','PLC/Modbus → Ethernet → Ubiquiti Loco5AC (red IP libre para cámara)']
+        }
+      },
+      pozo2: {
+        summary:'Pozo nuevo a incorporar (cota 632,6 m · 132 m de vivienda · azimut 300°). Recibirá acometida subterránea 230 V (~150 m RV-K 3G16 mm²) compartiendo zanja inicial con la nueva impulsión PE100 Ø50 mm (Propuesta 2: 348 m, +53,5 m desnivel).',
+        wiring: {
+          A:['Acometida 230 V (RV-K 3G16 mm²) → Cuadro IP65 (A-SI + SPD + Tierra) → Vigilec/VFD → Bomba 2','Caudalímetro + Alarma vacío → PLC/Modbus → Relé salida → Mando remoto Vigilec/VFD','PLC/Modbus → Ethernet → Ubiquiti Loco5AC en mástil 2,5 m'],
+          B:['Acometida 230 V (RV-K 3G16 mm²) → Cuadro IP65 (A-SI + SPD + Tierra) → Vigilec/VFD → Bomba 2','Caudalímetro + Alarma vacío → Controlador LoRaWAN (UC300 / LT-22222) → Vigilec/VFD','Opcional: puerto RS485 del UC300 lee corriente y fallos del variador VFD'],
+          C:['Acometida 230 V (RV-K 3G16 mm²) → Cuadro IP65 (A-SI + SPD + Tierra) → Vigilec/VFD → Bomba 2','Caudalímetro + Alarma vacío → PLC/Modbus → Relé salida → Mando remoto Vigilec/VFD','PLC/Modbus → Ethernet → Ubiquiti Loco5AC (red IP lista para cámara junto al camino)']
+        }
+      },
+      deposito: {
+        summary:'Depósito cilíndrico ~37.700 L (r=2 m, h=3 m · cota 686,2 m · 281 m de vivienda · azimut 212°). Electricidad limitada: punto decisivo entre Ubiquiti (requiere kit solar 24 V) y LoRaWAN (0 W con pila interna 5–10 años).',
+        wiring: {
+          A:['Panel 100 Wp → Regulador MPPT → Batería LiFePO4 24 V 20 Ah → Bus 24 VDC','Sonda hidrostática 4–20 mA (0–5 m) + Boya Muy Alto → Entradas PLC/Modbus 24 V','PLC/Modbus → Ethernet → Ubiquiti Loco5AC (24 V PoE pasivo)'],
+          B:['0 W de red: sensor LoRaWAN a pila de litio (5–10 años) en tapa o sumergido','Envío periódico cada 2–5 min por radio 868 MHz al Gateway del tejado','Boya mecánica / rebosadero como seguridad física anti-desbordamiento'],
+          C:['Igual que Propuesta B: 0 W en el depósito mediante sensor LoRaWAN a pilas','Elimina kit solar, cuadro eléctrico y antena Ubiquiti en la loma alta','Boya mecánica / rebosadero como seguridad física anti-desbordamiento']
+        }
+      },
+      arqueta: {
+        summary:'Arqueta de registro existente (cota 640,4 m · 51 m de la vivienda). Paso de la línea PVC de gravedad y encuentro de la zanja compartida de la Propuesta 2.',
+        wiring: {
+          A:['Opcional: contador de pulsos DN25/32 para detectar fugas en la bajada PVC de 275 m.'],
+          B:['Opcional: contador de pulsos + emisor LoRaWAN a pila (ej. Milesight EM300-DI) para detector de fugas.'],
+          C:['Opcional: contador de pulsos + emisor LoRaWAN a pila aprovechando el mini-gateway de vivienda.']
+        }
+      }
+    };
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    let state = {
+      arch: 'B',
+      variant: 'B1',
+      zone: 'vivienda',
+      catFilter: 'Todos',
+      mapView: 'satellite',
+      docsScope: 'active',
+      layers: { radio: true, water: true, power: true, p1: false }
+    };
+
+    let lMap = null;
+    let lOverlayGroup = null;
+
+    function getActiveDevices() {
+      return ARCHITECTURES[state.arch].getDevices(state.variant);
+    }
+
+    // =========================================================================
+    // MAPA SATÉLITE INTERACTIVO (LEAFLET + ESRI / GOOGLE SATELLITE)
+    // =========================================================================
+    function initLeaflet() {
+      if (lMap) return;
+      lMap = L.map('leaflet-map', { zoomControl: true, maxZoom: 19 }).setView([38.02705, -6.45395], 17);
+
+      const esriSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Satélite © Esri · Coordenadas KML reales'
+      });
+      const googleSat = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+        maxZoom: 20,
+        attribution: 'Satélite © Google · Coordenadas KML reales'
+      });
+      const osmMap = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap'
+      });
+
+      googleSat.addTo(lMap);
+      L.control.layers({ 'Google Satélite': googleSat, 'Esri Satélite': esriSat, 'Mapa Calles (OSM)': osmMap }, {}, { position: 'topright' }).addTo(lMap);
+      lOverlayGroup = L.layerGroup().addTo(lMap);
+    }
+
+    function destLatLng(lat, lng, bearingDeg, distM) {
+      const R = 6371000;
+      const br = bearingDeg * Math.PI / 180;
+      const phi1 = lat * Math.PI / 180;
+      const lam1 = lng * Math.PI / 180;
+      const phi2 = Math.asin(Math.sin(phi1)*Math.cos(distM/R) + Math.cos(phi1)*Math.sin(distM/R)*Math.cos(br));
+      const lam2 = lam1 + Math.atan2(Math.sin(br)*Math.sin(distM/R)*Math.cos(phi1), Math.cos(distM/R) - Math.sin(phi1)*Math.sin(phi2));
+      return [phi2 * 180 / Math.PI, lam2 * 180 / Math.PI];
+    }
+
+    function renderLeafletOverlays() {
+      initLeaflet();
+      lOverlayGroup.clearLayers();
+      const archObj = ARCHITECTURES[state.arch];
+      const V = COORDS.vivienda, B1 = COORDS.bomba1, P2 = COORDS.pozo2, D = COORDS.deposito;
+
+      // 1. CAPA RADIO / COBERTURA
+      if (state.layers.radio) {
+        if (archObj.radioMode === 'ubiquiti_all' || archObj.radioMode === 'hybrid') {
+          // Cono sectorial real de 120° centrado en 254° (194° a 314°), radio 310 m
+          const polyPts = [[V.lat, V.lng]];
+          for (let az = 194; az <= 314; az += 4) polyPts.push(destLatLng(V.lat, V.lng, az, 315));
+          L.polygon(polyPts, { color:'#38bdf8', weight:1.5, dashArray:'6 4', fillColor:'#38bdf8', fillOpacity:0.14 }).addTo(lOverlayGroup);
+
+          L.polyline([[V.lat, V.lng], [B1.lat, B1.lng]], { color:'#38bdf8', weight:2.5, dashArray:'6 4' }).bindTooltip('Ubiquiti 5 GHz · 110 m', { sticky:true }).addTo(lOverlayGroup);
+          L.polyline([[V.lat, V.lng], [P2.lat, P2.lng]], { color:'#38bdf8', weight:2.5, dashArray:'6 4' }).bindTooltip('Ubiquiti 5 GHz · 132 m', { sticky:true }).addTo(lOverlayGroup);
+
+          if (archObj.radioMode === 'ubiquiti_all') {
+            L.polyline([[V.lat, V.lng], [D.lat, D.lng]], { color:'#38bdf8', weight:2.5, dashArray:'6 4' }).bindTooltip('Ubiquiti 5 GHz · 281 m', { sticky:true }).addTo(lOverlayGroup);
+          } else {
+            L.polyline([[V.lat, V.lng], [D.lat, D.lng]], { color:'#c084fc', weight:2.8, dashArray:'3 5' }).bindTooltip('LoRaWAN 868 MHz (Pila 0 W) · 281 m', { sticky:true }).addTo(lOverlayGroup);
+          }
+        } else {
+          // LoRaWAN 360°
+          L.circle([V.lat, V.lng], { radius:150, color:'#c084fc', weight:1.3, dashArray:'5 5', fillColor:'#c084fc', fillOpacity:0.08 }).addTo(lOverlayGroup);
+          L.circle([V.lat, V.lng], { radius:300, color:'#c084fc', weight:1.3, dashArray:'5 5', fillColor:'#c084fc', fillOpacity:0.05 }).addTo(lOverlayGroup);
+          L.polyline([[V.lat, V.lng], [B1.lat, B1.lng]], { color:'#c084fc', weight:2.5, dashArray:'4 4' }).bindTooltip('LoRa Clase C (<1 s) · 110 m', { sticky:true }).addTo(lOverlayGroup);
+          L.polyline([[V.lat, V.lng], [P2.lat, P2.lng]], { color:'#c084fc', weight:2.5, dashArray:'4 4' }).bindTooltip('LoRa Clase C (<1 s) · 132 m', { sticky:true }).addTo(lOverlayGroup);
+          L.polyline([[V.lat, V.lng], [D.lat, D.lng]], { color:'#c084fc', weight:2.5, dashArray:'2 5' }).bindTooltip('LoRa Clase A (Pila 5-10 años) · 281 m', { sticky:true }).addTo(lOverlayGroup);
+        }
+      }
+
+      // 2. CAPA TUBERÍAS
+      if (state.layers.water) {
+        L.polyline(KML_PATHS.pvc, { color:'#e2e8f0', weight:2.8, dashArray:'2 5', opacity:0.9 }).bindTooltip('Bajada PVC Vivienda (275 m · -46,9 m)', { sticky:true }).addTo(lOverlayGroup);
+        L.polyline(KML_PATHS.b1, { color:'#34d399', weight:3.8 }).bindTooltip('Impulsión Bomba 1 actual (166 m · +41,6 m)', { sticky:true }).addTo(lOverlayGroup);
+        L.polyline(KML_PATHS.prop2, { color:'#10b981', weight:3.4, dashArray:'10 5' }).bindTooltip('Propuesta 2 Recomendada: Pozo 2 → Depósito (348 m PE100 Ø50 · +53,5 m)', { sticky:true }).addTo(lOverlayGroup);
+      }
+
+      if (state.layers.p1) {
+        L.polyline(KML_PATHS.prop1, { color:'#fbbf24', weight:2.8, dashArray:'7 5' }).bindTooltip('Propuesta 1 Alternativa: Borde Oeste (310 m)', { sticky:true }).addTo(lOverlayGroup);
+      }
+
+      // 3. CAPA LUZ 230 V
+      if (state.layers.power) {
+        L.polyline(KML_PATHS.power, { color:'#f59e0b', weight:3.2 }).bindTooltip('Nueva Acometida 230 V: Vivienda → Pozo 2 (~150 m RV-K 3G16 mm²)', { sticky:true }).addTo(lOverlayGroup);
+      }
+
+      // 4. MARCADORES CLICABLES DE LOS 5 PUNTOS
+      const nodeColors = { vivienda:'#f59e0b', bomba1:'#10b981', pozo2:'#22c55e', deposito:'#38bdf8', arqueta:'#94a3b8' };
+      const shortNames = {
+        vivienda:'Vivienda (639 m)',
+        bomba1:'Bomba 1 (645 m)',
+        pozo2:'Pozo 2 (633 m)',
+        deposito:'Depósito 37.700 L (686 m)',
+        arqueta:'Arqueta (640 m)'
+      };
+      ['vivienda','bomba1','pozo2','deposito','arqueta'].forEach(k => {
+        const pt = COORDS[k];
+        const isSel = state.zone === k;
+        const m = L.circleMarker([pt.lat, pt.lng], {
+          radius: isSel ? 11 : (k === 'arqueta' ? 7 : 9),
+          color: isSel ? '#ffffff' : '#0f172a',
+          weight: isSel ? 3 : 2,
+          fillColor: nodeColors[k],
+          fillOpacity: 0.95
+        }).addTo(lOverlayGroup);
+        m.bindTooltip(shortNames[k], { permanent: k !== 'arqueta', direction: k === 'pozo2' ? 'top' : (k === 'vivienda' ? 'right' : 'bottom'), offset:[0,0], className:'custom-label-tooltip' });
+        m.on('click', () => selectZone(k));
+      });
+    }
+
+    // =========================================================================
+    // RENDERIZADO CAD SVG + CABECERA + PANEL + CATÁLOGO + DOCS + AMAZON
+    // =========================================================================
+    function renderHeader() {
+      const archObj = ARCHITECTURES[state.arch];
+      const devs = getActiveDevices().filter(d => d.id !== 'arqueta_opt');
+      const comsCtrlCost = devs.filter(d => ['Comunicaciones','PLC / Control','Energía'].includes(d.cat) || (d.zone === 'deposito' && d.cat === 'Instrumentación')).reduce((a,b) => a + b.price, 0);
+      const totalEqCost = devs.reduce((a,b) => a + b.price, 0);
+      const totalWatts = devs.reduce((a,b) => a + (b.watts || 0), 0);
+
+      document.getElementById('kpi-bar').innerHTML = `
+        <div class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+          <div class="text-xs text-[var(--muted-foreground)]">Coms + PLC + Nivel</div>
+          <div class="text-sm sm:text-base font-bold font-mono text-[var(--primary)]">~${comsCtrlCost.toLocaleString('es-ES')} €</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+          <div class="text-xs text-[var(--muted-foreground)]">+ Protec. y Caudal</div>
+          <div class="text-sm sm:text-base font-bold font-mono">~${totalEqCost.toLocaleString('es-ES')} €</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+          <div class="text-xs text-[var(--muted-foreground)]">Consumo 24/7</div>
+          <div class="text-sm sm:text-base font-bold font-mono ${totalWatts <= 18 ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${totalWatts.toFixed(0)} W</div>
+        </div>
+      `;
+
+      document.getElementById('arch-tabs').innerHTML = Object.values(ARCHITECTURES).map(a => {
+        const active = a.id === state.arch;
+        return `<button onclick="selectArch('${a.id}')" class="px-3.5 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+          active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+                 : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]'
+        }">${a.name}</button>`;
+      }).join('');
+
+      document.getElementById('sub-variant-wrap').innerHTML = `
+        <span class="text-[var(--muted-foreground)]">Variante:</span>
+        <select onchange="selectVariant(this.value)" class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] text-xs cursor-pointer">
+          ${archObj.variants.map(v => `<option value="${v.id}" ${v.id === state.variant ? 'selected' : ''}>${v.label}</option>`).join('')}
+        </select>
+      `;
+
+      document.getElementById('map-title').textContent = archObj.mapTitle;
+      document.getElementById('map-subtitle').textContent = archObj.mapSubtitle;
+    }
+
+    function renderSiteSvg() {
+      const svg = document.getElementById('site-svg');
+      const archObj = ARCHITECTURES[state.arch];
+      const V = COORDS.vivienda, B1 = COORDS.bomba1, P2 = COORDS.pozo2, D = COORDS.deposito, A = COORDS.arqueta, M1 = COORDS.p1_mid;
+
+      function polarPoint(origin, azDeg, distPx) {
+        const rad = (azDeg - 90) * Math.PI / 180;
+        return { x: origin.x + Math.cos(rad) * distPx, y: origin.y + Math.sin(rad) * distPx };
+      }
+      const coneStart = polarPoint(V, 194, 395);
+      const coneEnd = polarPoint(V, 314, 395);
+      const sectorPath = `M ${V.x} ${V.y} L ${coneStart.x.toFixed(1)} ${coneStart.y.toFixed(1)} A 395 395 0 0 1 ${coneEnd.x.toFixed(1)} ${coneEnd.y.toFixed(1)} Z`;
+
+      let radioLayer = '';
+      if (state.layers.radio) {
+        if (archObj.radioMode === 'ubiquiti_all') {
+          radioLayer = `
+            <path d="${sectorPath}" fill="color-mix(in srgb, var(--chart-1) 12%, transparent)" stroke="color-mix(in srgb, var(--chart-1) 45%, transparent)" stroke-width="1.4" stroke-dasharray="6 4"/>
+            <text x="155" y="198" font-size="12" fill="var(--chart-1)" font-weight="600">Haz LAP-120 (120° · Az 254°)</text>
+            <line x1="${V.x}" y1="${V.y}" x2="${B1.x}" y2="${B1.y}" stroke="var(--chart-1)" stroke-width="2.2" stroke-dasharray="6 3"/>
+            <line x1="${V.x}" y1="${V.y}" x2="${P2.x}" y2="${P2.y}" stroke="var(--chart-1)" stroke-width="2.2" stroke-dasharray="6 3"/>
+            <line x1="${V.x}" y1="${V.y}" x2="${D.x}" y2="${D.y}" stroke="var(--chart-1)" stroke-width="2.2" stroke-dasharray="6 3"/>`;
+        } else if (archObj.radioMode === 'lorawan_all') {
+          radioLayer = `
+            <circle cx="${V.x}" cy="${V.y}" r="185" fill="color-mix(in srgb, var(--chart-4) 7%, transparent)" stroke="color-mix(in srgb, var(--chart-4) 35%, transparent)" stroke-width="1.2" stroke-dasharray="5 5"/>
+            <circle cx="${V.x}" cy="${V.y}" r="360" fill="color-mix(in srgb, var(--chart-4) 5%, transparent)" stroke="color-mix(in srgb, var(--chart-4) 28%, transparent)" stroke-width="1.2" stroke-dasharray="5 5"/>
+            <text x="112" y="135" font-size="12" fill="var(--chart-4)" font-weight="600">Cobertura LoRa 868 MHz (360°)</text>
+            <line x1="${V.x}" y1="${V.y}" x2="${B1.x}" y2="${B1.y}" stroke="var(--chart-4)" stroke-width="2.2" stroke-dasharray="4 3"/>
+            <line x1="${V.x}" y1="${V.y}" x2="${P2.x}" y2="${P2.y}" stroke="var(--chart-4)" stroke-width="2.2" stroke-dasharray="4 3"/>
+            <line x1="${V.x}" y1="${V.y}" x2="${D.x}" y2="${D.y}" stroke="var(--chart-4)" stroke-width="2.2" stroke-dasharray="2 4"/>`;
+        } else {
+          radioLayer = `
+            <path d="${sectorPath}" fill="color-mix(in srgb, var(--chart-1) 9%, transparent)" stroke="color-mix(in srgb, var(--chart-1) 40%, transparent)" stroke-width="1.2" stroke-dasharray="6 4"/>
+            <line x1="${V.x}" y1="${V.y}" x2="${B1.x}" y2="${B1.y}" stroke="var(--chart-1)" stroke-width="2.4" stroke-dasharray="6 3"/>
+            <line x1="${V.x}" y1="${V.y}" x2="${P2.x}" y2="${P2.y}" stroke="var(--chart-1)" stroke-width="2.4" stroke-dasharray="6 3"/>
+            <line x1="${V.x}" y1="${V.y}" x2="${D.x}" y2="${D.y}" stroke="var(--chart-4)" stroke-width="2.4" stroke-dasharray="3 4"/>`;
+        }
+      }
+
+      const waterLayer = state.layers.water ? `
+        <polyline points="${D.x},${D.y} ${A.x},${A.y} ${V.x},${V.y}" fill="none" stroke="var(--muted-foreground)" stroke-width="2.4" stroke-dasharray="2 3" opacity="0.75"/>
+        <line x1="${B1.x}" y1="${B1.y}" x2="${D.x}" y2="${D.y}" stroke="var(--success)" stroke-width="3.2"/>
+        <polyline points="${P2.x},${P2.y} ${A.x - 5},${A.y - 3} ${D.x - 5},${D.y - 2}" fill="none" stroke="var(--success)" stroke-width="2.8" stroke-dasharray="10 4"/>` : '';
+
+      const p1Layer = state.layers.p1 ? `<polyline points="${P2.x},${P2.y} ${M1.x},${M1.y} ${D.x},${D.y}" fill="none" stroke="var(--warning)" stroke-width="2.2" stroke-dasharray="7 5"/>` : '';
+      const powerLayer = state.layers.power ? `<polyline points="${V.x - 4},${V.y + 4} ${A.x + 5},${A.y - 7} ${P2.x + 6},${P2.y + 4}" fill="none" stroke="var(--warning)" stroke-width="2.6"/>` : '';
+
+      const nodeLabels = {
+        A:{ vivienda:'LAP-120 + LOGO! + HA', bomba1:'Loco5AC + PLC + Vigilec', pozo2:'Loco5AC + PLC + Vigilec/VFD', deposito:'Loco5AC + Sonda + Solar 24V', arqueta:'Registro' },
+        B:{ vivienda:'Gateway 868 + HA/NR', bomba1:'UC300/LT22 + Vigilec', pozo2:'UC300/LT22 + Vigilec/VFD', deposito:'Sensor LoRa Pila (0 W)', arqueta:'Registro' },
+        C:{ vivienda:'LAP-120 + GW LoRa + HA', bomba1:'Loco5AC + PLC + Vigilec', pozo2:'Loco5AC + PLC + Vigilec/VFD', deposito:'Sensor LoRa Pila (0 W)', arqueta:'Registro' }
+      }[state.arch];
+
+      function drawNode(key, pos) {
+        const pt = COORDS[key];
+        const sel = state.zone === key;
+        const fillCol = key === 'vivienda' ? 'var(--warning)' : key === 'deposito' ? 'var(--chart-1)' : key === 'arqueta' ? 'var(--muted-foreground)' : 'var(--success)';
+        const r = key === 'arqueta' ? 9 : 13;
+        return `<g class="svg-node" onclick="selectZone('${key}')">
+          ${sel ? `<circle cx="${pt.x}" cy="${pt.y}" r="${r + 9}" fill="none" stroke="var(--primary)" stroke-width="2.5" class="pulse-ring"/>` : ''}
+          <circle cx="${pt.x}" cy="${pt.y}" r="${r}" fill="${fillCol}" stroke="var(--background)" stroke-width="2.5"/>
+          <text x="${pt.x + pos.dx}" y="${pt.y + pos.dy}" font-size="13" font-weight="700" fill="var(--foreground)" text-anchor="${pos.anchor}">${
+            key==='vivienda'?'VIVIENDA (639 m)':key==='bomba1'?'BOMBA 1 (645 m)':key==='pozo2'?'POZO 2 (633 m)':key==='deposito'?'DEPÓSITO 37.700 L (686 m)':'ARQUETA (640 m)'
+          }</text>
+          <text x="${pt.x + pos.dx}" y="${pt.y + pos.dy + 15}" font-size="12" fill="var(--muted-foreground)" text-anchor="${pos.anchor}">${nodeLabels[key]}</text>
+        </g>`;
+      }
+
+      svg.innerHTML = `
+        <defs><pattern id="grid50" width="64.2" height="64.2" patternUnits="userSpaceOnUse"><path d="M 64.2 0 L 0 0 0 64.2" fill="none" stroke="var(--border)" stroke-width="0.7" opacity="0.55"/></pattern></defs>
+        <rect width="720" height="520" fill="url(#grid50)"/>
+        <g transform="translate(650,48)"><circle cx="0" cy="0" r="20" fill="var(--card)" stroke="var(--border)"/><polygon points="0,-14 4,0 0,-3 -4,0" fill="var(--primary)"/><polygon points="0,14 4,0 0,3 -4,0" fill="var(--muted-foreground)"/><text x="0" y="-23" font-size="12" font-weight="700" fill="var(--foreground)" text-anchor="middle">N</text></g>
+        <g transform="translate(24,488)"><line x1="0" y1="0" x2="128.4" y2="0" stroke="var(--foreground)" stroke-width="2.5"/><line x1="0" y1="-5" x2="0" y2="5" stroke="var(--foreground)" stroke-width="2"/><line x1="128.4" y1="-5" x2="128.4" y2="5" stroke="var(--foreground)" stroke-width="2"/><text x="0" y="-9" font-size="12" fill="var(--muted-foreground)">0</text><text x="128" y="-9" font-size="12" fill="var(--muted-foreground)" text-anchor="middle">100 m</text></g>
+        ${radioLayer}${waterLayer}${p1Layer}${powerLayer}
+        ${drawNode('arqueta',{dx:-16,dy:-4,anchor:'end'})}
+        ${drawNode('vivienda',{dx:18,dy:-2,anchor:'start'})}
+        ${drawNode('pozo2',{dx:-18,dy:-2,anchor:'end'})}
+        ${drawNode('bomba1',{dx:18,dy:4,anchor:'start'})}
+        ${drawNode('deposito',{dx:18,dy:2,anchor:'start'})}
+      `;
+
+      const radioLegend = archObj.radioMode === 'ubiquiti_all'
+        ? `<span class="flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block" style="border-top:2.5px dashed var(--chart-1)"></span>Radio Ubiquiti 5 GHz</span>`
+        : archObj.radioMode === 'lorawan_all'
+        ? `<span class="flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block" style="border-top:2.5px dashed var(--chart-4)"></span>Radio LoRaWAN 868 MHz</span>`
+        : `<span class="flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block" style="border-top:2.5px dashed var(--chart-1)"></span>Ubiquiti 5 GHz (Pozos)</span><span class="flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block" style="border-top:2.5px dotted var(--chart-4)"></span>LoRa Pila (Depósito)</span>`;
+
+      document.getElementById('map-legend').innerHTML = `
+        ${radioLegend}
+        <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block" style="background:var(--success)"></span>Impulsión Bomba 1 (166 m)</span>
+        <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block" style="border-top:2.5px dashed var(--success)"></span>Nueva Imp. Pozo 2 (348 m)</span>
+        <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block" style="background:var(--warning)"></span>Acometida 230 V (150 m)</span>
+        <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block" style="border-top:2px dotted var(--muted-foreground)"></span>Bajada PVC casa (275 m)</span>`;
+    }
+
+    function renderElevation() {
+      const pts = [
+        { name:'Pozo 2', z:632.6, x:38, y:74, col:'var(--success)' },
+        { name:'Vivienda', z:639.2, x:132, y:66, col:'var(--warning)' },
+        { name:'Bomba 1', z:644.6, x:222, y:59, col:'var(--success)' },
+        { name:'Depósito', z:686.2, x:320, y:20, col:'var(--chart-1)' }
+      ];
+      document.getElementById('elev-svg').innerHTML = `
+        <polygon points="${pts[0].x},85 ${pts.map(p=>`${p.x},${p.y}`).join(' ')} ${pts[3].x},85" fill="color-mix(in srgb, var(--chart-1) 14%, transparent)"/>
+        <polyline points="${pts.map(p=>`${p.x},${p.y}`).join(' ')}" fill="none" stroke="var(--chart-1)" stroke-width="2"/>
+        ${pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4" fill="${p.col}" stroke="var(--background)" stroke-width="1.5"/><text x="${p.x}" y="${p.y-7}" font-size="12" fill="var(--foreground)" text-anchor="middle" font-weight="600">${Math.round(p.z)}m</text><text x="${p.x}" y="93" font-size="12" fill="var(--muted-foreground)" text-anchor="middle">${p.name}</text>`).join('')}
+      `;
+    }
+
+    function renderZonePanel() {
+      const z = COORDS[state.zone];
+      const meta = ZONE_META[state.zone];
+      const zoneDevs = getActiveDevices().filter(d => d.zone === state.zone);
+      const sub = zoneDevs.reduce((a,b) => a + b.price, 0);
+
+      document.getElementById('panel-zone-title').textContent = z.title;
+      document.getElementById('panel-zone-badge').textContent = `${z.cota} · ${z.dist}`;
+
+      document.getElementById('zone-pills').innerHTML = ['vivienda','bomba1','pozo2','deposito','arqueta'].map(k => {
+        const active = k === state.zone;
+        const lbl = k==='vivienda'?'Vivienda':k==='bomba1'?'Bomba 1':k==='pozo2'?'Pozo 2':k==='deposito'?'Depósito':'Arqueta';
+        return `<button onclick="selectZone('${k}')" class="px-2.5 py-1 rounded-md text-xs font-medium border cursor-pointer transition ${
+          active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+                 : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]'
+        }">${lbl}</button>`;
+      }).join('');
+
+      document.getElementById('panel-zone-summary').textContent = meta.summary;
+      document.getElementById('panel-zone-subtotal').textContent = `Subtotal punto: ~${sub.toLocaleString('es-ES')} €`;
+
+      document.getElementById('panel-zone-devices').innerHTML = zoneDevs.map(d => `
+        <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-start justify-between gap-2 text-xs">
+          <div class="space-y-0.5 min-w-0">
+            <div class="font-semibold">${d.model}</div>
+            <div class="text-[var(--muted-foreground)]">${d.role}</div>
+          </div>
+          <span class="font-mono font-semibold shrink-0 px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">${d.price === 0 ? 'Exist.' : d.price + ' €'}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('panel-zone-wiring').innerHTML = `
+        <div class="font-semibold">Esquema de conexión interna en este punto:</div>
+        <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+          ${(meta.wiring[state.arch] || []).map(l => `<li>${l}</li>`).join('')}
+        </ul>
+      `;
+    }
+
+    function renderDeviceCatalog() {
+      const devs = getActiveDevices();
+      const cats = ['Todos','Comunicaciones','PLC / Control','Protección','Instrumentación','Energía'];
+
+      document.getElementById('cat-filters').innerHTML = cats.map(c => {
+        const active = c === state.catFilter;
+        return `<button onclick="selectCat('${c}')" class="px-2.5 py-1 rounded-md border cursor-pointer transition ${
+          active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold'
+                 : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]'
+        }">${c}</button>`;
+      }).join('');
+
+      const filtered = state.catFilter === 'Todos' ? devs : devs.filter(d => d.cat.startsWith(state.catFilter));
+      const catChip = (cat) => cat.startsWith('Comunicaciones')?'chip-tint-blue':cat.startsWith('PLC')?'chip-tint-purple':cat.startsWith('Protección')?'chip-tint-amber':cat.startsWith('Instrumentación')?'chip-tint-green':'chip-tint-red';
+      const zoneName = { vivienda:'Vivienda', bomba1:'Bomba 1', pozo2:'Pozo 2', deposito:'Depósito', arqueta:'Arqueta' };
+
+      document.getElementById('device-grid').innerHTML = filtered.map(d => `
+        <article onclick="selectZone('${d.zone}')" class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3.5 space-y-2.5 flex flex-col justify-between cursor-pointer transition hover:border-[var(--primary)] ${d.zone === state.zone ? 'node-card-active' : ''}">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="px-2 py-0.5 rounded-full border font-medium ${catChip(d.cat)}">${d.cat}</span>
+              <span class="font-semibold text-[var(--muted-foreground)]">${zoneName[d.zone]}</span>
+            </div>
+            <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-2 flex items-center justify-center">${deviceSvg(d.icon)}</div>
+            <div class="space-y-1">
+              <h3 class="text-sm font-bold leading-snug">${d.model}</h3>
+              <p class="text-xs"><strong>Función:</strong> ${d.role}</p>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] space-y-1.5 pt-1 border-t border-[var(--border)]">
+              <div><strong class="text-[var(--foreground)]">Especificación:</strong> ${d.specs}</div>
+              <div><strong class="text-[var(--foreground)]">Aplicación:</strong> ${d.usage}</div>
+            </div>
+          </div>
+          <div class="space-y-2 pt-2 border-t border-[var(--border)]">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="text-[var(--muted-foreground)]">Consumo: ${d.watts > 0 ? d.watts + ' W' : '0 W'}</span>
+              <span class="font-bold text-[var(--primary)]">${d.price === 0 ? 'Ya instalado' : '~' + d.price + ' € IVA incl.'}</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs" onclick="event.stopPropagation()">
+              <a href="${d.docUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-1.5 px-2 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition">📘 Doc. Técnica ↗</a>
+              <a href="${amz(d.amzQuery)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-1.5 px-2 rounded-md border chip-tint-amber font-semibold hover:opacity-90 transition">🛒 Amazon.es ↗</a>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderDocsTable() {
+      const activeKeys = new Set(getActiveDevices().map(d => d.refKey));
+      if (state.arch === 'A' || state.arch === 'C') activeKeys.add('poe24');
+      const rows = state.docsScope === 'all' ? MASTER_REFS : MASTER_REFS.filter(r => activeKeys.has(r.key));
+
+      document.getElementById('docs-table-body').innerHTML = rows.map(r => `
+        <tr>
+          <td class="py-2.5 pr-3 font-semibold">${r.brand}</td>
+          <td class="py-2.5 px-3 font-mono text-[var(--primary)]">${r.ref}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)]">${r.arch}</span></td>
+          <td class="py-2.5 px-3 text-[var(--muted-foreground)]">${r.role}</td>
+          <td class="py-2.5 pl-3 text-right">
+            <a href="${r.doc}" target="_blank" rel="noopener noreferrer" class="inline-block px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] font-semibold transition">📘 ${r.docLabel} ↗</a>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAmazonTable() {
+      const devs = getActiveDevices().filter(d => d.price > 0 && d.id !== 'arqueta_opt');
+      const zoneName = { vivienda:'Vivienda', bomba1:'Bomba 1', pozo2:'Pozo 2', deposito:'Depósito', arqueta:'Arqueta' };
+
+      // Agrupar por modelo exacto para mostrar unidades limpias
+      const grouped = [];
+      devs.forEach(d => {
+        const existing = grouped.find(g => g.model === d.model);
+        if (existing) {
+          existing.qty += 1;
+          existing.subtotal += d.price;
+          if (!existing.zones.includes(zoneName[d.zone])) existing.zones.push(zoneName[d.zone]);
+        } else {
+          grouped.push({ qty:1, model:d.model, zones:[zoneName[d.zone]], subtotal:d.price, amzQuery:d.amzQuery, buyNote:d.buyNote });
+        }
+      });
+
+      const total = grouped.reduce((a,b) => a + b.subtotal, 0);
+      document.getElementById('amazon-total-badge').textContent = `Total equipos propuesta activa: ~${total.toLocaleString('es-ES')} €`;
+
+      document.getElementById('amazon-table-body').innerHTML = grouped.map(g => `
+        <tr>
+          <td class="py-2.5 pr-3 font-mono font-bold text-center">${g.qty}×</td>
+          <td class="py-2.5 px-3 font-semibold">${g.model}</td>
+          <td class="py-2.5 px-3 text-[var(--muted-foreground)]">${g.zones.join(' + ')}</td>
+          <td class="py-2.5 px-3 font-mono font-semibold text-[var(--primary)]">~${g.subtotal.toLocaleString('es-ES')} €</td>
+          <td class="py-2.5 px-3 text-[var(--muted-foreground)]">${g.buyNote}</td>
+          <td class="py-2.5 pl-3 text-right">
+            <a href="${amz(g.amzQuery)}" target="_blank" rel="noopener noreferrer" class="inline-block px-3 py-1 rounded-md border chip-tint-amber font-semibold hover:opacity-90 transition">🛒 Ver en Amazon.es ↗</a>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // ACCIONES DE INTERFAZ
+    // =========================================================================
+    function selectArch(id) { state.arch = id; state.variant = ARCHITECTURES[id].defaultVariant; renderAll(); }
+    function selectVariant(v) { state.variant = v; renderAll(); }
+    function selectZone(z) { state.zone = z; renderLeafletOverlays(); renderSiteSvg(); renderZonePanel(); renderDeviceCatalog(); }
+    function selectCat(c) { state.catFilter = c; renderDeviceCatalog(); }
+
+    function setMapView(view) {
+      state.mapView = view;
+      const isSat = view === 'satellite';
+      document.getElementById('wrap-satellite').classList.toggle('hidden', !isSat);
+      document.getElementById('wrap-cad').classList.toggle('hidden', isSat);
+      document.getElementById('btn-view-sat').className = `px-2.5 py-1.5 rounded-lg font-semibold border cursor-pointer transition ${isSat ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]'}`;
+      document.getElementById('btn-view-cad').className = `px-2.5 py-1.5 rounded-lg font-semibold border cursor-pointer transition ${!isSat ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]'}`;
+      if (isSat && lMap) setTimeout(() => lMap.invalidateSize(), 60);
+    }
+
+    function setDocsScope(scope) {
+      state.docsScope = scope;
+      const isAct = scope === 'active';
+      document.getElementById('btn-docs-active').className = `px-2.5 py-1.5 rounded-lg border cursor-pointer font-semibold ${isAct ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]'}`;
+      document.getElementById('btn-docs-all').className = `px-2.5 py-1.5 rounded-lg border cursor-pointer font-semibold ${!isAct ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]'}`;
+      renderDocsTable();
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('theme-toggle').textContent = next === 'dark' ? '☀️ Modo Claro' : '🌙 Modo Oscuro';
+    }
+
+    ['radio','water','power','p1'].forEach(k => {
+      document.getElementById('layer-' + k).addEventListener('change', e => {
+        state.layers[k] = e.target.checked;
+        renderLeafletOverlays();
+        renderSiteSvg();
+      });
+    });
+
+    function renderAll() {
+      renderHeader();
+      renderLeafletOverlays();
+      renderSiteSvg();
+      renderElevation();
+      renderZonePanel();
+      renderDeviceCatalog();
+      renderDocsTable();
+      renderAmazonTable();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
