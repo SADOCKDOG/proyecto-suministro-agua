@@ -101,6 +101,8 @@
         <div class="flex flex-wrap items-center gap-3">
           <div id="sub-variant-wrap" class="flex items-center gap-2 text-xs"></div>
           <div class="hidden xl:flex items-center gap-2 text-xs border-l border-[var(--border)] pl-3">
+            <a href="#sec-alcance" class="text-[var(--primary)] hover:underline">Alcance</a>
+            <span class="text-[var(--muted-foreground)]">·</span>
             <a href="#sec-deye" class="text-[var(--primary)] hover:underline">Lógica Deye</a>
             <span class="text-[var(--muted-foreground)]">·</span>
             <a href="#sec-catalogo" class="text-[var(--primary)] hover:underline">Fichas</a>
@@ -112,6 +114,81 @@
         </div>
       </div>
     </header>
+
+    <!-- SECCIÓN: ALCANCE DETALLADO DE LA PROPUESTA (PARTIENDO DE LO EXISTENTE) -->
+    <section id="sec-alcance" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+        <div>
+          <h2 class="text-base font-bold">📋 Alcance Detallado de la Propuesta (Partiendo del Estado Actual)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Qué infraestructura existente se conserva y aprovecha, qué actuaciones concretas incluye el proyecto por especialidad y orden recomendado de ejecución sin cortar el agua de la vivienda.</p>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-full border chip-tint-blue font-semibold shrink-0">Estado Actual → Estado Final</span>
+      </div>
+
+      <!-- 1. ESTADO ACTUAL (LO QUE YA EXISTE Y SE APROVECHA) -->
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">1. Infraestructura Existente que se Aprovecha (Punto de Partida)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1">
+            <div class="flex items-center justify-between"><strong class="text-[var(--foreground)]">Vivienda</strong><span class="px-1.5 py-0.5 rounded border chip-tint-green">Reutilizado</span></div>
+            <p class="text-[var(--muted-foreground)]">Inversor aislado <strong>Deye 6 kW</strong> + <strong>6 kWp PV</strong> + <strong>32 kWh Litio</strong> (Solarman/RS485), Internet satélite + WiFi y <strong>brazo metálico en tejado</strong> con visión directa a los 3 puntos.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1">
+            <div class="flex items-center justify-between"><strong class="text-[var(--foreground)]">Bomba 1 (Pozo actual)</strong><span class="px-1.5 py-0.5 rounded border chip-tint-green">Reutilizado</span></div>
+            <p class="text-[var(--muted-foreground)]">Pozo en servicio, bomba sumergible, <strong>suministro 230 V ya tendido</strong> e <strong>impulsión actual de 166 m</strong> al depósito. <em>(Hoy sin protección en vacío ni control remoto).</em></p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1">
+            <div class="flex items-center justify-between"><strong class="text-[var(--foreground)]">Pozo 2 (Grupo gasolina)</strong><span class="px-1.5 py-0.5 rounded border chip-tint-amber">A verificar</span></div>
+            <p class="text-[var(--muted-foreground)]">Pozo perforado con bomba actual <em>(se reutiliza si su placa confirma 230 V y altura ≥ 95–105 m.c.a.)</em>. Hoy sin acometida eléctrica ni tubería al depósito.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1">
+            <div class="flex items-center justify-between"><strong class="text-[var(--foreground)]">Depósito y Bajada</strong><span class="px-1.5 py-0.5 rounded border chip-tint-green">Reutilizado</span></div>
+            <p class="text-[var(--muted-foreground)]">Depósito cilíndrico de <strong>~37.700 L</strong> en cota 686,2 m, línea de bajada <strong>PVC de 275 m</strong> por gravedad (~4,7 bar) y <strong>arqueta de registro</strong> a 51 m de casa.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. ALCANCE DE ACTUACIONES POR ESPECIALIDAD (DINÁMICO CON FINALISTA ACTIVA) -->
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">2. Actuaciones Incluidas en el Alcance del Proyecto</h3>
+        <div id="scope-pillars" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+      </div>
+
+      <!-- 3. HOJA DE RUTA POR FASES + EXCLUSIONES -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-1">
+        <div class="lg:col-span-8 p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5 text-xs">
+          <div class="font-bold text-[var(--foreground)]">3. Plan de Ejecución en 4 Fases (Sin cortar el abastecimiento actual de la vivienda)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+              <div class="font-semibold text-[var(--primary)]">Fase 1 · Toma de Datos en Campo</div>
+              <div class="text-[var(--muted-foreground)]">Confirmar placa de Bomba 1 y Pozo 2 (kW, A, H-Q), diámetro real de tubería Bomba 1 y confirmar Finalista 1 vs Finalista 2 para cerrar pedido.</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+              <div class="font-semibold text-[var(--success)]">Fase 2 · Zanja, Hidráulica y 230 V Pozo 2</div>
+              <div class="text-[var(--muted-foreground)]">Zanja compartida Propuesta 2, tendido PE100 Ø50 (348 m) + cable 230 V RV-K 3G16 (150 m), caudalímetros y cuadros Vigilec en ambos pozos.</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+              <div class="font-semibold text-[var(--chart-4)]">Fase 3 · Radio, Depósito e Integración Deye</div>
+              <div class="text-[var(--muted-foreground)]">Instalación de antena en brazo tejado, sensor a pila 0 W en depósito (15 min), conexión USB-RS485 al Deye 6 kW + Mini-PC Home Assistant y nodos en pozos.</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+              <div class="font-semibold text-[var(--warning)]">Fase 4 · Programación y Pruebas Fail-Safe</div>
+              <div class="text-[var(--muted-foreground)]">Calibración 0–37.700 L, reglas solares Deye, balanceo de pozos, simulacro de pozo seco + corte de radio + sobrecarga &gt;3,8 kW y alta app móvil VPN.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2 text-xs">
+          <div class="font-bold text-[var(--foreground)]">4. Exclusiones / Partidas Condicionadas</div>
+          <ul class="list-disc pl-4 space-y-1.5 text-[var(--muted-foreground)]">
+            <li><strong class="text-[var(--foreground)]">Excavación y tapado de zanja:</strong> (~360 m totales) a presupuestar con retroexcavadora/zanjadora local.</li>
+            <li><strong class="text-[var(--foreground)]">Sustitución bomba Pozo 2:</strong> solo si al revisar su placa actual no fuera 230 V monofásica o no alcanzase ~95–105 m.c.a.</li>
+            <li><strong class="text-[var(--foreground)]">Mano de obra / boletín eléctrico:</strong> instalación en campo y legalización según normativa REBT.</li>
+            <li><strong class="text-[var(--foreground)]">Opcionales no sumados:</strong> contador detector de fugas en Arqueta (~135 €) y cámaras IP (solo en Finalista 2).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
 
     <!-- SECCIÓN DE CRIBADO E INTEGRACIÓN DIRECTA CON DEYE 6 kW -->
     <section id="sec-deye" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
@@ -1108,8 +1185,51 @@
       document.getElementById('layer-' + k).addEventListener('change', e => { state.layers[k] = e.target.checked; renderLeafletOverlays(); renderSiteSvg(); });
     });
 
+    function renderScopePillars() {
+      const isF1 = state.arch === 'F1';
+      const comsText = isF1
+        ? 'Montaje de <strong>Gateway LoRaWAN 868 MHz</strong> en brazo del tejado, <strong>2 controladores Clase C</strong> (Milesight UC300 o Dragino LT-22222-L) en los pozos y <strong>sensor LoRaWAN a pila (0 W)</strong> en el depósito.'
+        : 'Montaje de <strong>Ubiquiti LAP-120</strong> (azimut 254°) + <strong>Mini-Gateway LoRaWAN</strong> en vivienda, <strong>2× Loco5AC + Waveshare Modbus TCP</strong> en los pozos (listo para cámaras IP) y <strong>sensor LoRaWAN a pila (0 W)</strong> en el depósito.';
+
+      document.getElementById('scope-pillars').innerHTML = `
+        <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+          <div class="font-bold text-[var(--success)]">A. Obra Hidráulica (Pozo 2 + Instrumentación ambos pozos)</div>
+          <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+            <li>Nueva impulsión independiente <strong>PE100 Ø50 mm PN10/16</strong> (348 m, trazado Propuesta 2 vía Arqueta) desde Pozo 2 al Depósito (sin conectar jamás al PVC de bajada).</li>
+            <li>En boca de <strong>Bomba 1 y Pozo 2</strong>: válvula antirretorno reforzada, filtro malla "Y", manómetro glicerina, ventosa/purgador y <strong>caudalímetro DN32/40 con emisor de pulsos</strong>.</li>
+            <li>En <strong>Depósito</strong>: instalación de <strong>boya física "Nivel Muy Alto"</strong> y verificación de rebosadero mecánico.</li>
+          </ul>
+        </div>
+        <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+          <div class="font-bold text-[var(--warning)]">B. Electrificación Pozo 2 y Protección en Vacío (230 V)</div>
+          <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+            <li>Acometida subterránea nueva (~150 m) desde vivienda a Pozo 2: cable <strong>RV-K 0,6/1 kV 3G16 mm²</strong> en tubo corrugado rojo Ø63–75 mm (compartiendo ~125 m de zanja con la tubería).</li>
+            <li>En <strong>Bomba 1 y Pozo 2</strong>: cuadro IP65 con diferencial superinmunizado 30 mA (A-SI), SPD Tipo 2, tierra local y <strong>Toscano Vigilec</strong> (protección hardware en vacío sin sondas; opción VFD en Pozo 2).</li>
+            <li>En <strong>Depósito</strong>: <strong>0 actuaciones eléctricas</strong> (se respeta su electricidad limitada al funcionar el sensor con pila interna de 5–10 años).</li>
+          </ul>
+        </div>
+        <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+          <div class="font-bold text-[var(--chart-1)]">C. Comunicaciones y Telecontrol (${isF1 ? 'Finalista 1 · LoRaWAN' : 'Finalista 2 · Híbrida'})</div>
+          <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+            <li>${comsText}</li>
+            <li><strong>Mini-PC (Home Assistant + Node-RED) + SAI 800 VA</strong> en vivienda, operando 100% en local y con acceso remoto seguro desde el móvil vía <strong>VPN Tailscale</strong> (compatible con CGNAT satélite).</li>
+            <li><strong>Seguridad fail-safe:</strong> watchdog de radio en cada pozo (paro automático si se pierde comunicación &gt;60–120 s) + corte en vacío independiente por Vigilec.</li>
+          </ul>
+        </div>
+        <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+          <div class="font-bold text-[var(--chart-4)]">D. Integración Nativa con Inversor Deye 6 kW y Lógica</div>
+          <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+            <li>Conexión física <strong>USB-to-RS485 aislado</strong> (o Solarman WiFi local) para leer cada segundo PV1+PV2, batería 32 kWh (SoC %) y carga UPS (W).</li>
+            <li><strong>Llenado automático inteligente:</strong> prioriza horas de sol / batería ≥ 88%, bloquea arranque simultáneo de bombas y pausa el bombeo si la casa supera 3,8 kW.</li>
+            <li><strong>Balanceo y alarmas:</strong> reparto configurable de ciclos/litros entre Pozo 1 y Pozo 2, conmutación automática ante pozo seco y alertas instantáneas a Telegram/móvil.</li>
+          </ul>
+        </div>
+      `;
+    }
+
     function renderAll() {
       renderHeader();
+      renderScopePillars();
       renderLeafletOverlays();
       renderSiteSvg();
       renderElevation();
