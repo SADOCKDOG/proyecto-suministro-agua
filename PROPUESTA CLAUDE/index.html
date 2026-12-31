@@ -78,7 +78,7 @@ label{display:grid;gap:4px;font-size:16px;margin-bottom:14px}label output{font-w
  </div>
 </div></header>
 
-<nav aria-label="Secciones"><a href="#hoy">Hoy</a><a href="#asi">Cómo funcionará</a><a href="#solucion">Solución</a><a href="#control">Control</a><a href="#calculo">Calculadora</a><a href="#fases">Fases</a><a href="#dinero">Presupuesto</a><a href="#porque">Decisiones</a><a href="#campo">Hoja de campo</a><a href="#fuentes">Fuentes</a></nav>
+<nav aria-label="Secciones"><a href="#hoy">Hoy</a><a href="#asi">Cómo funcionará</a><a href="equipos.html">Equipos</a><a href="#solucion">Solución</a><a href="#control">Control</a><a href="#calculo">Calculadora</a><a href="#fases">Fases</a><a href="#dinero">Presupuesto</a><a href="#porque">Decisiones</a><a href="#campo">Hoja de campo</a><a href="#fuentes">Fuentes</a></nav>
 
 <section class="band" id="hoy"><div class="in">
  <h2>Así funciona hoy</h2>
@@ -115,6 +115,7 @@ label{display:grid;gap:4px;font-size:16px;margin-bottom:14px}label output{font-w
   </div>
  </div>
  <h3>Qué se instala en cada sitio</h3>
+ <p><a href="equipos.html"><strong>Ver el diagrama animado con todos los equipos, sus modelos y lo que hace cada uno</strong></a></p>
  <div class="cols">
   <div><strong>Depósito, sin electricidad</strong><ul><li>Sonda sumergible Dragino PS-LB-I5 a pilas</li><li>Boya de nivel alto cableada a la entrada digital de la propia sonda</li><li>Rebosadero revisado y conducido</li></ul></div>
   <div><strong>Cada pozo, mismo cuadro</strong><ul><li>Toscano Vigilec: corta si el pozo se seca</li><li>Milesight UC300: radio, contador y mando temporizado</li><li>Selector manual / 0 / automático</li><li>Contador de pulsos, filtro, antirretorno y manómetro</li><li>Diferencial y protección contra sobretensiones</li></ul></div>
@@ -206,6 +207,7 @@ label{display:grid;gap:4px;font-size:16px;margin-bottom:14px}label output{font-w
  <div class="two">
   <div><h3>Tus documentos</h3><ul>
    <li>KML original: coordenadas, cotas y trazados. Las cotas de Google Earth pueden desviarse varios metros.</li>
+   <li>SIGPAC y Catastro: parcelas, pendiente y arbolado del trazado.</li>
    <li>Documento de alcance: objetivos y descripción de la instalación.</li>
    <li>Captura del inversor del 31/12/2026: híbrido monofásico de 6 kW y 48 V, 15,30 kWh producidos ese día, batería al 95 % y 466 W de consumo a las 21:39. </li>
    <li>Deye Cloud, consultado solo en lectura: gráfica del 31/12 y totales de diciembre. No muestra el modelo exacto del inversor.</li>
@@ -408,14 +410,14 @@ $('pasos').innerHTML=F.map(s=>`<article class="step"><div><h3>${s[0]}</h3><small
 
 const B=[
 ['Fase 0',[['Analítica del agua del Pozo 2',100,250]]],
-['Fase 1',[['Antena LoRaWAN UG65',355,420],['Mini-PC y SAI',190,300],['Sonda PS-LB-I5 y boya',116,165],['Controlador UC300',176,200],['Cuadro Bomba 1: Vigilec, protecciones y selector',330,480],['Contador, filtro y válvulas',145,200],['Conversor RS485 aislado',15,35]]],
-['Fase 2, material',[['188 m de tubería PE100 Ø50 PN16',415,600],['Antirretorno, unión, seguridad y piezas',250,400],['185 m de cable RV-K 3G10',1000,1200],['Tubo eléctrico, cinta y tubo de reserva',250,380],['Cuadro Pozo 2 y protección en cabecera',380,560],['Controlador UC300',176,200],['Contador, filtro y válvulas',145,200]]],
+['Fase 1',[['Antena LoRaWAN UG65, protector e inyector',395,480],['Mini-PC y SAI',330,540],['Sonda PS-LB-I5 y boya',142,185],['Controlador UC300',176,200],['Cuadro Bomba 1: Vigilec, protecciones y selector',450,620],['Contador, filtro y válvulas',150,260],['Conversor RS485 aislado',15,35]]],
+['Fase 2, material',[['188 m de tubería PE100 Ø50 PN16',415,600],['Antirretorno, unión, seguridad y piezas',250,400],['185 m de cable RV-K 3G10',1000,1200],['Tubo eléctrico, cinta y tubo de reserva',250,380],['Cuadro Pozo 2 y protección en cabecera',560,780],['Controlador UC300',176,200],['Contador, filtro y válvulas',150,260]]],
 ['Obra',[['240 m de zanja y tapado (14 a 25 €/m)',3360,6000],['Mano de obra y boletín eléctrico',1500,2800]]]];
 let a=0,b=0,h='<thead><tr><th>Partida</th><th class="n">Desde</th><th class="n">Hasta</th></tr></thead><tbody>';
 for(const[f,l]of B){const s=l.reduce((t,x)=>[t[0]+x[1],t[1]+x[2]],[0,0]);a+=s[0];b+=s[1];h+=l.map(x=>`<tr><td>${x[0]}</td><td class="n">${nf(x[1])} €</td><td class="n">${nf(x[2])} €</td></tr>`).join('')+`<tr class="t"><td>${f}</td><td class="n">${nf(s[0])} €</td><td class="n">${nf(s[1])} €</td></tr>`}
 $('pre').innerHTML=h+`<tr class="t"><td>Total del proyecto</td><td class="n">${nf(a)} €</td><td class="n">${nf(b)} €</td></tr><tr><td>Solo si la bomba del Pozo 2 no sirve: bomba nueva de 1,1 kW, sin variador</td><td class="n">+ 460 €</td><td class="n">+ 700 €</td></tr></tbody>`;
 
-const C=['Bomba 1: foto de la placa (tensión, kW, amperios) y profundidad','Pozo 2: foto de la placa, si es monofásica o trifásica y profundidad','Tubería de la Bomba 1: diámetro, material y presión marcados en el tubo','Prueba de presión de esa tubería, hecha por un fontanero','Ensayo del Pozo 2: caudal y nivel del agua durante varias horas','Analítica del Pozo 2, con los parámetros que pida el laboratorio para consumo','Depósito: medir altura y diámetro. Si los 2 m fueran diámetro y no radio, cabrían 9.400 L y no 37.700','Depósito: ver rebosadero, tapa y si hay condensación','Sección y recorrido del cable actual a la Bomba 1','Inversor: modelo exacto en la etiqueta y puertos RS485 libres','Tierra y unión de neutro en modo aislado, por el instalador','Situación legal de ambos pozos ante el organismo de cuenca','Permiso municipal o ambiental para la zanja','Recorrer a pie la zanja: rocas, encinas y tuberías enterradas'];
+const C=['Bomba 1: foto de la placa (tensión, kW, amperios) y profundidad','Pozo 2: foto de la placa, si es monofásica o trifásica y profundidad','Tubería de la Bomba 1: diámetro, material y presión marcados en el tubo','Prueba de presión de esa tubería, hecha por un fontanero','Ensayo del Pozo 2: caudal y nivel del agua durante varias horas','Analítica del Pozo 2, con los parámetros que pida el laboratorio para consumo','Depósito: medir altura y diámetro. Si los 2 m fueran diámetro y no radio, cabrían 9.400 L y no 37.700','Depósito: ver rebosadero, tapa y si hay condensación','Sección y recorrido del cable actual a la Bomba 1','Inversor: modelo exacto en la etiqueta y puertos RS485 libres','Tierra y unión de neutro en modo aislado, por el instalador','Situación legal de ambos pozos ante el organismo de cuenca','Permiso municipal o ambiental para la zanja: la parcela tiene encinas y alcornoques','Titularidad o permiso de paso: la zanja cae en una sola parcela, pero el depósito y la casa están en otras dos','Marcar a pie la zanja, lejos de troncos y raíces, y localizar rocas y tuberías enterradas'];
 let g={};try{g=JSON.parse(localStorage.getItem('campo-agua')||'{}')}catch{}
 $('chk').innerHTML=C.map((c,i)=>`<li><label><input type="checkbox" id="c${i}" ${g[i]?'checked':''}><span>${c}</span></label></li>`).join('');
 $('chk').addEventListener('change',e=>{g[e.target.id.slice(1)]=e.target.checked;try{localStorage.setItem('campo-agua',JSON.stringify(g))}catch{}});

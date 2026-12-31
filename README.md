@@ -28,15 +28,19 @@ La Bomba 1 sube el agua al depósito y desde allí baja a casa por gravedad. No 
 - **Las órdenes caducan a los 25 minutos.** Si se pierde la radio, la bomba se para sola.
 - **La casa tiene prioridad.** Si el consumo total supera 5,3 kW, el bombeo se detiene.
 
+### ▶ [Diagrama animado de equipos](https://sadockdog.github.io/proyecto-suministro-agua/PROPUESTA%20CLAUDE/equipos.html)
+
+Todos los elementos de cada ubicación, con su modelo y lo que hace cada uno.
+
 ## Fases y coste
 
 | Fase | Qué se hace | Material y obra, con IVA |
 | :--- | :--- | ---: |
 | 0. Medir | Placas de las bombas, prueba de la tubería y analítica del Pozo 2 | 100 – 250 € |
-| 1. Automatizar | Depósito, Bomba 1 y vivienda, sin abrir zanjas | 1.300 – 1.800 € |
-| 2. Conectar el Pozo 2 | 240 m de zanja, 188 m de tubería, cable, cuadro, mano de obra y boletín | 7.500 – 12.340 € |
+| 1. Automatizar | Depósito, Bomba 1 y vivienda, sin abrir zanjas | 1.650 – 2.300 € |
+| 2. Conectar el Pozo 2 | 240 m de zanja, 188 m de tubería, cable, cuadro, mano de obra y boletín | 7.650 – 12.600 € |
 | 3. Reparto y pruebas | Turnos entre pozos y simulacros de fallo | Sin material nuevo |
-| | **Total aproximado** | **8.900 – 14.400 €** |
+| | **Total aproximado** | **9.400 – 15.200 €** |
 
 > Es una estimación para decidir, no una oferta. Faltan datos de campo, y compartir la tubería depende de que supere una prueba de presión. La parte eléctrica debe validarla un instalador autorizado.
 

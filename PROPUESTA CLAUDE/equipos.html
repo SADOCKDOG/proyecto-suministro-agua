@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Equipos del agua</title>
+<meta name="description" content="Diagrama animado de los equipos que se instalan en el depósito, los dos pozos, la vivienda y la zanja, con modelo y función.">
+<style>
+:root{color-scheme:light;--deep:#0a3d4d;--agua:#0b72b5;--luz:#d9480f;--ink:#12262d;--mut:#4d6168;--line:#d3dcde;--soft:#f1f5f4;--tit:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 "Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--tit);line-height:1.1;margin:0;text-wrap:balance}h1{font-size:clamp(32px,4.4vw,50px)}h2{font-size:clamp(26px,3.2vw,38px)}h3{font-size:22px}
+p{margin:0;max-width:70ch}a{color:var(--agua)}
+.band{padding:clamp(30px,4vw,60px) max(5vw,18px)}.in{max-width:1240px;margin:auto;display:grid;gap:24px}
+.dark{background:var(--deep);color:#fff}.dark a{color:#9fdcf2}.soft{background:var(--soft)}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+.mapa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px;color:var(--ink)}
+.caja{background:#fff;border-radius:10px;padding:16px}.caja h3{margin-bottom:4px}.caja small{color:var(--mut);font-size:15px}
+.caja ul{list-style:none;margin:10px 0 0;padding:0}.caja.l ul{columns:3;column-gap:24px}.caja li{break-inside:avoid}
+.caja li button{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:6px 4px;font-size:15px;line-height:1.3;min-height:40px}.caja li button:hover{background:var(--soft)}
+.caja li span{color:var(--mut);display:block;font-size:14px}
+.n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--deep);color:#fff;font-size:14px;font-weight:700}
+.ancha{grid-column:1/4}.lz{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;font-size:15px;text-align:center;color:#fff}
+.lz i{width:6px;height:38px;background:repeating-linear-gradient(var(--c) 0 9px,transparent 9px 19px);background-size:6px 19px;animation:baja 1s linear infinite}
+.lz i.s{animation-direction:reverse}@keyframes baja{to{background-position:0 19px}}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}.tabs button,.ctl button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:7px;background:#fff;font-weight:600;font-size:16px}
+[aria-pressed=true]{background:var(--deep)!important;color:#fff!important;border-color:var(--deep)!important}
+.ver{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ver svg{display:block;width:100%;height:auto;background:#eaf3f4}.ver svg text{font-family:"Segoe UI",Roboto,sans-serif}
+.ficha{padding:22px;display:grid;gap:14px;align-content:start}.ficha .mod{font-size:19px;font-weight:700;color:var(--agua)}.ficha dl{margin:0;display:grid;gap:10px}.ficha dt{font-size:15px;color:var(--mut)}.ficha dd{margin:0;font-size:16px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}.ctl [data-a=p]{background:var(--agua);color:#fff;border-color:var(--agua);min-width:120px}
+.num{cursor:pointer}.num circle{fill:var(--deep);stroke:#fff;stroke-width:2.5}.num text{fill:#fff;font-size:16px;font-weight:700;text-anchor:middle}.num.on circle{fill:var(--luz)}
+.a{animation:fa 6s linear infinite}.b{animation:fb 6s linear infinite}
+@keyframes fa{0%,49%{opacity:1}50%,100%{opacity:0}}@keyframes fb{0%,49%{opacity:0}50%,100%{opacity:1}}
+.fl{animation:fl .7s linear infinite}@keyframes fl{from{stroke-dashoffset:32}to{stroke-dashoffset:0}}.gi{animation:gi 1s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes gi{to{transform:rotate(360deg)}}
+.pu{animation:pu 1s ease-in-out infinite alternate}@keyframes pu{from{opacity:.25}to{opacity:1}}
+.quieto *{animation-play-state:paused!important}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}td:first-child{width:36px}tr.g td{font:700 20px var(--tit);padding-top:22px}
+.note{font-size:15px;color:var(--mut)}.dark .note{color:#c7dde3}
+@media(max-width:900px){.mapa{grid-template-columns:minmax(0,1fr);gap:0}.ancha{grid-column:1}.caja.l ul{columns:1}.ver{grid-template-columns:minmax(0,1fr)}.ficha{min-height:430px}}
+@media(max-width:600px){.ver svg .cp{font-size:27px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:34px minmax(0,1fr);padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;grid-column:2}.stack td:first-child{grid-column:1;grid-row:1/5}.stack tr.g td{grid-column:1/3}}
+@media(prefers-reduced-motion:reduce){.fl,.gi,.pu,.lz i,.a,.b{animation:none}.b{opacity:0}}
+@media print{.tabs,.ctl{display:none}}
+</style>
+</head>
+<body>
+<header class="band dark"><div class="in">
+ <p><a href="./">Volver a la propuesta</a></p>
+ <h1>Qué se instala en cada sitio y qué hace cada equipo</h1>
+ <p>Pulsa cualquier elemento para verlo funcionando. Los que ya tienes (bombas, inversor, router, tubería actual y depósito) aparecen en gris en los dibujos.</p>
+ <div class="mapa" id="mapa"></div>
+ <p class="note">Antes de comprar falta confirmar placas de las bombas, diámetros y calibres. Las referencias eléctricas son orientativas: el instalador puede usar equivalentes.</p>
+</div></header>
+
+<section class="band" id="ver"><div class="in">
+ <h2 id="titulo"></h2>
+ <div class="tabs" id="tabs"></div>
+ <div class="ver"><svg id="dib" viewBox="0 0 760 660" role="img"></svg><div class="ficha"><div id="ficha" aria-live="polite"></div><div class="ctl"><button type="button" data-a="-1">Anterior</button><button type="button" data-a="p">Pausa</button><button type="button" data-a="1">Siguiente</button></div></div></div>
+</div></section>
+
+<section class="band soft"><div class="in">
+ <h2>Lista completa de material</h2>
+ <div class="scroll"><table class="stack" id="lista"><thead><tr><th></th><th>Elemento</th><th>Modelo elegido</th><th>Cantidad</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="in">
+ <h2>Qué queda por confirmar</h2>
+ <ul>
+  <li><strong>Boya con la sonda.</strong> El contacto de la boya es para 10 A y la entrada de la sonda trabaja con muy poca corriente. Hay que probar juntos los dos equipos; si falla, se usa una boya de contacto dorado o tipo reed.</li>
+  <li><strong>Contador.</strong> Pedir la salida de 1 o 10 litros por pulso. Algunos vienen de fábrica con 100 litros, demasiado para detectar un corte de caudal rápido.</li>
+  <li><strong>Diferencial A9R61225.</strong> Una ficha consultada lo daba por retirado en algún mercado. Vale cualquier 2P, 25 A, 30 mA superinmunizado.</li>
+  <li><strong>Bomba del Pozo 2.</strong> No se compra ninguna hasta leer la placa actual y comprobar la curva a unos 92 metros de altura.</li>
+  <li><strong>Vigilec.</strong> El ajuste de intensidad mínima se hace con la bomba en marcha.</li>
+  <li><strong>Zanja.</strong> Según el Catastro, la parcela tiene encinas y alcornoques. Hay que marcar el trazado lejos de troncos y raíces y consultar permisos antes de cavar.</li>
+  <li><strong>Inversor.</strong> Falta identificar el puerto RS485 libre en tu modelo exacto.</li>
+ </ul>
+ <p class="note">Características contrastadas en las fichas de <a href="https://wiki.dragino.com/docs/LoRaWAN-End-Node/flow-pressure-weight-sensors/ps-lb-ps-ls/">Dragino</a>, <a href="https://resource.milesight.com/milesight/iot/document/uc300-lora-user-guide-en.pdf">Milesight UC300</a>, <a href="https://lora-alliance.org/wp-content/uploads/2024/05/UG65-Datasheet-V2.5.pdf">Milesight UG65</a>, <a href="https://medias.descours-cabaud.com/d180001/medias/docus/73/ITM-VIGILEC-V1M-V1N-V.2019-ED1.19-FR-A6%20%281%29.pdf">Toscano</a>, <a href="https://cdn.findernet.com/app/uploads/2020/09/10234708/ADV72A1EN-1.pdf">Finder</a>, <a href="https://www.se.com/es/es/product/A9R61225/iid-2p-25a-30ma-a-si">Schneider iID</a>, <a href="https://www.buerklin.com/en/p/schneider-electric/overvoltage-protection/a9l16292/01P7940">iQuick PRD</a>, <a href="https://www.buerklin.com/en/p/mean-well/din-rail-power-supplies/hdr-30-24/62C1519">Mean Well</a>, <a href="https://loewener.dk/wp-content/uploads/2018/06/GMDM-I_2018_ver1.3.pdf">B Meters</a>, <a href="https://www.waveshare.com/product/usb-to-rs232-485-b.htm">Waveshare</a>, <a href="https://www.pccomponentes.com/salicru-sps900one-sai-900va-480w">Salicru</a> y <a href="https://www.bee-link.com/es/products/beelink-eq14-n150">Beelink</a>. El protector Ethernet, el inyector PoE y las piezas de fontanería son elección mía sin contrastar en ficha.</p>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i),A='#0b72b5',L='#d9480f',T='#12262d',G='#9aa9ae',R='#c02626',V='#1b7a43',S='#6b3fb5';
+// ayudas de dibujo
+const t=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||17}" font-weight="${o.w||400}" text-anchor="${o.a||'middle'}" fill="${o.c||T}">${s}</text>`;
+const r=(x,y,w,h,f='#fff',c='#4d6168',q=4,g=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}" stroke="${c}" stroke-width="${g}"/>`;
+const l=(d,c=G,w=4,e='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${e}/>`;
+const fl=(d,c=L,w=6)=>l(d,c,w,'class="fl" stroke-dasharray="16 16"');
+const da=(d,c=S)=>l(d,c,10,'class="fl" stroke-dasharray="0.1 32" stroke-linecap="round"');
+const X=(x,y)=>`<circle cx="${x}" cy="${y}" r="20" fill="#fff" stroke="${R}" stroke-width="5"/>`+l(`M${x-9} ${y-9}l18 18M${x+9} ${y-9}l-18 18`,R,5);
+const lz=(x,y,w,h,c=L)=>`<rect class="pu" x="${x-6}" y="${y-6}" width="${w+12}" height="${h+12}" rx="8" fill="none" stroke="${c}" stroke-width="6"/>`;
+const cap=(s,c=T)=>`<rect x="14" y="12" width="732" height="42" rx="7" fill="#fff" stroke="${c}" stroke-width="2.5"/>`+t(380,40,s,{s:21,w:700,c}).replace('<text','<text class="cp"');
+const fx=(c1,m1,c2,m2,mal=1)=>`<g class="a">${cap(c1)}${m1}</g><g class="b">${cap(c2,mal?R:V)}${m2}</g>`;
+
+/* ---- Cuadro y tuberías de un pozo ---- */
+const pz=dos=>{
+ const W={in:'M20 130H78',s1:'M118 130H148',s2:'M188 130H372V190',pt:'M208 175V212H40V395',f:'M188 150V160H292V170',sig:'M560 520V440H112V355',ord:'M192 290H262',ord2:'M322 290H440',al:'M440 330H380V385H170V355',bom:'M520 370V410H700V470H80V500',ag:'M80 590V520H745'};
+ const base=`<rect y="470" width="760" height="190" fill="#c9b08a"/><rect y="462" width="760" height="10" fill="#6f9a5c"/>
+ ${r(40,72,350,345,'#fdfefe','#4d6168',10,5)}${l('M56 130H374M56 290H374','#d3dcde',10)}
+ ${l(W.in+' M118 130H148 M188 130H372V190H480V210',G,4)}${l(W.f,G,3)}${l('M322 130V190',G,3)}${l('M168 165V212H48V470',V,3)}
+ ${l(W.sig,'#b9a9da',3)}${l(W.ord,'#b9a9da',3)}${l(W.ord2,'#b9a9da',3)}${l(W.al,'#b9a9da',3)}
+ ${l('M520 370V446H24V640H66',G,4)}
+ ${r(78,95,40,70)}${r(90,110,16,22,T,T,2,0)}${r(148,95,46,70)}${r(158,112,26,20,V,V,2,0)}
+ ${r(212,95,56,70)}${r(222,112,14,20,T,T,2,0)}${r(244,112,14,12,'#f5c542','#8a6d10',2,1)}${r(286,95,70,70,'#3b474c')}${t(321,136,'24 V',{c:'#fff',s:16})}
+ ${r(66,235,126,120,'#fff',A)}${t(129,290,'UC300',{w:700})}${l('M180 235V212','#0a3d4d',5)}
+ <circle cx="292" cy="290" r="29" fill="#20292c" stroke="#5e6f74" stroke-width="4"/>${t(262,252,'Man',{s:14})}${t(292,246,'0',{s:14})}${t(324,252,'Auto',{s:14})}
+ ${r(440,200,160,170,'#fff','#4d6168',8,4)}${r(462,222,116,38,'#20292c')}${t(520,249,'5,2 A',{c:'#8ff0a8',s:22,w:700})}${t(520,300,'VIGILEC',{w:700})}<circle cx="480" cy="335" r="9" fill="${G}"/><circle cx="520" cy="335" r="9" fill="${G}"/><circle cx="560" cy="335" r="9" fill="${G}"/>
+ ${l('M48 470V500M34 500H62M39 508H57M44 516H52',V,4)}
+ ${r(66,480,56,170,'#fff','#6d5b41',2)}<rect x="69" y="560" width="50" height="88" fill="#8cc6e6"/>${l('M94 610V520H745',dos?'#0a4f80':'#8b9aa0',13)}${r(82,596,24,46,dos?'#fff':'#8b9aa0','#4d6168',6)}
+ ${l('M205 520V494','#4d6168',6)}${r(193,474,24,22,'#d9e2e4')}
+ <path d="M262 504h46v32h-46z" fill="#d6a945" stroke="#7d5d14" stroke-width="3"/><path d="M272 511v18l20-9z" fill="#7d5d14"/><path d="M296 510v20" stroke="#7d5d14" stroke-width="4"/>
+ ${l('M365 520V500','#4d6168',6)}<circle cx="365" cy="484" r="21" fill="#fff" stroke="#4d6168" stroke-width="4"/>${l('M365 484l10-10',R,4)}
+ <path d="M425 505h54v30h-14l14 30h-18l-20-30h-16z" fill="#d6a945" stroke="#7d5d14" stroke-width="3"/>
+ ${r(532,500,58,42,A,'#0a3d4d',6)}<circle cx="561" cy="521" r="14" fill="#fff"/>${l('M561 521l8-6',R,3)}
+ ${r(640,505,38,30,'#d6a945','#7d5d14')}${l('M659 505V488H684',R,6)}
+ ${t(700,560,dos?'A la unión':'Al depósito',{s:14})}${t(30,108,'230 V',{s:14})}`;
+ const agua=fl('M94 610V520H745','#8fe0ff',6),luz=fl(W.in+'M118 130H148',L,5);
+ const E=[
+ ['Magnetotérmico','Schneider Acti9 iC60N, 2 polos, curva C, 16 A','Interruptor automático del circuito.','Corta si hay un cortocircuito o un consumo excesivo en el cable.','1','El calibre se ajusta a la placa de la bomba.',98,84,fx('Normal: pasa la corriente',fl('M20 130H148',L),'Cortocircuito: corta',lz(78,95,40,70,R)+X(98,190))],
+ ['Protector contra sobretensiones','Schneider iQuick PRD40r A9L16292, 1P+N, tipo 2','Escudo frente a picos de tensión por tormentas.','Desvía el pico a tierra antes de que llegue a la electrónica.','1','Necesita una buena toma de tierra. Va antes del diferencial para no dispararlo. No detiene un rayo directo.',171,84,fx('Tensión normal: espera',lz(148,95,46,70,V),'Pico por tormenta: lo manda a tierra',l('M46 84l-14 22h16l-12 20',L,6)+fl('M20 130H148',L,8)+fl('M168 165V212H48V508',L,8))],
+ ['Diferencial superinmunizado','Schneider Acti9 iID A9R61225, 2P, 25 A, 30 mA, A-SI','Protege a las personas de una descarga.','Compara la corriente que va y la que vuelve. Si falta una parte porque se fuga a tierra, corta.','1','Resiste mejor los disparos falsos por tormentas.',240,84,fx('Lo que va, vuelve: todo bien',fl('M194 124H286',L)+fl('M286 142H194',A),'Fuga en la bomba: corta',lz(212,95,56,70,R)+fl('M82 625H48V516',R,7)+X(240,195))],
+ ['Fuente de alimentación','Mean Well HDR-30-24, 24 V, 1,5 A','Convierte 230 V en 24 V.','Alimenta el controlador con una tensión baja y segura.','1','Va en carril DIN, dentro de la caja.',321,84,fx('Entran 230 V',fl('M188 130H286',L),'Salen 24 V hacia el controlador',fl('M321 165V205H129V235',V)+lz(66,235,126,120,V),0)],
+ ['Controlador con radio (PLC)','Milesight UC300-868M','El cerebro local del pozo. Incluye antena.','Recibe la orden de la casa, cierra su contacto durante 25 minutos, cuenta los litros y comunica las alarmas.','1','Si la orden no se renueva, abre el contacto y la bomba para.',129,235,fx('Llega la orden por radio y cierra el contacto',da('M400 66Q270 130 182 214')+fl('M192 290H440',S,6),'Devuelve litros y alarmas a la casa',da('M182 214Q270 130 400 66',V)+da(W.sig,S),0)],
+ ['Selector manual / 0 / automático','Schneider Harmony XB5AD33, 3 posiciones','Mando en la puerta del cuadro.','En automático obedece al controlador. En manual arranca sin él. En 0 no arranca.','1','La protección contra pozo seco sigue activa en manual.',292,338,fx('Automático: manda el controlador',l('M292 290l16-18','#fff',7)+fl('M192 290H440',S,6),'Manual: arrancas tú, aunque falle la electrónica',l('M292 290l-16-18','#fff',7)+fl('M322 290H440',V,6)+lz(263,261,58,58,V),0)],
+ ['Protección de la bomba','Toscano Vigilec V1M, 230 V, hasta 18 A','Vigila el motor y le da la corriente.','Mide los amperios. Si bajan porque falta agua, para la bomba en unos 4 segundos, espera y reintenta. También corta por sobrecarga.','1','Al arrancar espera 20 segundos. Admite de 3 minutos a 99 horas de descanso.',520,200,fx('5,2 A: la bomba trabaja con agua',fl('M520 370V446H24V640H66',L)+agua,'2,9 A: pozo seco. Corta y avisa',r(462,222,116,38,'#20292c')+t(520,249,'2,9 A',{c:'#ff9d8a',s:22,w:700})+'<rect x="69" y="560" width="50" height="76" fill="#fff"/>'+r(82,596,24,46,'#8b9aa0','#4d6168',6)+X(520,415)+da(W.al,R))],
+ ['Caja y toma de tierra','Envolvente IP65 de carril DIN, 2 filas, y pica de cobre de 2 m','Aloja los equipos y los protege de lluvia, polvo e insectos.','Mantiene seca la electrónica y da salida segura a las fugas y picos.','1','En la Bomba 1 se revisa antes qué protecciones existen. El Vigilec tiene su propia caja IP56.',390,72,fx('La lluvia y el polvo quedan fuera',fl('M100 58l-8 14M180 58l-8 14M260 58l-8 14M340 58l-8 14',A,5)+lz(40,72,350,345,A),'Las fugas salen por la pica',fl('M168 165V212H48V516',V,7),0)],
+ ['Ventosa','Ventosa automática de triple efecto, 1", PN16','Válvula de aire en el punto alto de la tubería.','Expulsa el aire al arrancar y lo deja entrar al parar, para que la tubería no haga vacío.','1','Pieza de fontanería, sin marca fijada.',205,590,fx('Arranque: sale el aire',fl('M205 474V425','#7fb7cc',7)+agua,'Parada: entra aire y evita el vacío',fl('M205 425V474','#7fb7cc',7),0)],
+ ['Válvula antirretorno','Válvula de retención de latón o inox, 1 1/4", PN16','Puerta de un solo sentido.','Deja subir el agua y se cierra cuando la bomba para. Impide que el depósito se vacíe hacia el pozo.','1','Imprescindible para que los dos pozos compartan tubería.',285,590,fx('Bombeando: abierta',agua,'Parada: cerrada, el agua no vuelve',fl('M745 520H320',A,6)+X(285,520)+lz(262,504,46,32,R))],
+ ['Manómetro','Glicerina, 0 a 16 bar, 1/4", con llave','Reloj de presión.','Permite ver si la bomba trabaja en su punto, hay una llave cerrada o una fuga.','1','Lectura a pie de pozo; no envía datos.',365,590,fx('Presión de trabajo',agua+lz(344,463,42,42,V),'Presión muy alta: algo está cerrado',l('M365 484l13 8',R,5)+lz(344,463,42,42,R))],
+ ['Filtro en Y','Filtro en Y de latón, malla inox, 1 1/4", PN16','Colador desmontable.','Retiene arena y partículas para que no dañen el contador.','1','Limpieza periódica: se abre el tapón inferior.',445,590,fx('La arena queda en la malla',agua+'<g fill="#7d5d14" class="pu"><circle cx="452" cy="545" r="4"/><circle cx="462" cy="553" r="4"/><circle cx="458" cy="536" r="3"/></g>','Se abre abajo y se limpia',fl('M480 565V610','#7d5d14',8),0)],
+ ['Contador de pulsos','B Meters GMDM-I DN25 con módulo IWM-PL3','Contador de agua con salida eléctrica.','Da un impulso cada cierta cantidad de litros. Así se conoce el caudal, el total de cada pozo y si deja de pasar agua.','1','Pedir 1 o 10 litros por pulso y confirmar el paso con la tubería.',561,590,fx('Cada pulso son litros contados',agua+`<g class="gi">${l('M561 508V534M548 521H574',L,4)}</g>`+da(W.sig,S),'Bomba en marcha y cero pulsos: aviso',X(561,480)+da(W.sig,R))]];
+ if(dos)E.push(['Bomba sumergible (solo si la actual no vale)','4", 1,1 kW, 230 V, unos 2 m³/h a 92 m. Candidata: Ideal SJI-16','Motor y bomba dentro del pozo.','Empuja el agua hasta el depósito por la tubería compartida.','0 o 1','No está confirmada su curva. Primero se revisa la bomba que ya tienes.',140,620,fx('Recibe corriente del Vigilec',fl('M520 370V446H24V640H66',L),'Empuja el agua hacia arriba',agua+`<g class="gi">${l('M84 619h20M94 609v20',V,5)}</g>`,0)]);
+ else E.push(['Unión con válvula de seguridad','Te PE100 Ø50 PN16 y válvula de seguridad tarada','Punto donde entra el agua del Pozo 2. Se monta en la fase 2.','Junta los dos caudales en una sola subida. Si la presión pasa del límite, la válvula abre y descarga.','1','La presión de tarado sale de la prueba de la tubería.',659,590,fx('Entra el agua del Pozo 2',fl('M659 655V530H745','#8fe0ff',7)+l('M659 655V535','#0a4f80',3),'Exceso de presión: abre y descarga',fl('M659 505V488H684V462',R,7)+lz(640,505,38,30,R))]);
+ return{base,E};
+};
+
+/* ---- Depósito ---- */
+const dep={base:`<rect y="560" width="760" height="100" fill="#c9b08a"/><rect y="552" width="760" height="10" fill="#6f9a5c"/>
+ ${l('M60 552V120H190V190','#8b9aa0',14)}${r(150,190,420,362,'#f7fafa','#4d6168',4,7)}<rect x="154" y="255" width="412" height="293" fill="#58a9d8"/>${l('M200 552V610H20','#8b9aa0',14)}
+ ${l('M350 190V500',T,4)}${r(338,498,24,36,T,T,6)}${r(300,128,100,54,'#fff','#0a3d4d',7,4)}${l('M385 128V88','#0a3d4d',6)}${t(350,161,'PS-LB',{w:700})}
+ ${l('M390 182V200H470V226',L,3)}<rect x="452" y="226" width="36" height="22" rx="11" fill="${L}" stroke="#8a2c08" stroke-width="3"/>
+ ${l('M570 222H650V552','#0a4f80',14)}${r(328,180,22,18,'#5e6f74')}${r(380,180,20,18,'#5e6f74')}
+ ${t(160,585,'Bajada a casa',{s:15})}${t(115,108,'Entrada actual',{s:15})}${t(180,290,'92 %',{s:15,a:'start',c:'#fff',w:700})}`,
+ E:[
+ ['Sonda de nivel con radio','Dragino PS-LB-I5, EU868, a pilas','Sonda sumergida de 0 a 5 m con 5 m de cable y emisor de radio.','El peso del agua aprieta la sonda. Cada 10 minutos convierte esa presión en altura y la envía a la casa.','1','Pila de hasta 5 años según fabricante. No necesita enchufe.',350,128,fx('Mide la altura de agua sobre la sonda',fl('M300 270V515',A,6)+l('M288 270h24M288 515h24',A,4)+lz(338,498,24,36),'Envía el nivel por radio a la casa',da('M385 88Q250 60 20 90')+lz(300,128,100,54,V),0)],
+ ['Boya de nivel alto','Finder 72.A1.1.000.1002, apta para agua potable','Interruptor flotante con 10 m de cable.','Si el agua sube al 96 %, bascula y la sonda manda un aviso inmediato para parar.','1','Segunda medida, independiente de la sonda. Debe probarse el contacto con la entrada de la sonda.',505,262,fx('Nivel normal: cuelga en reposo',lz(452,226,36,22,V),'Agua muy alta: flota y avisa',`<rect x="154" y="238" width="412" height="20" fill="#58a9d8"/><rect x="174" y="274" width="60" height="24" fill="#58a9d8"/>${t(180,290,'96 %',{s:15,a:'start',c:'#fff',w:700})}${l('M350 190V262',T,4)}<g transform="rotate(-35 470 236)"><rect x="452" y="226" width="36" height="22" rx="11" fill="${R}"/></g>`+fl('M470 226V200H390V182',R,5)+da('M385 88Q250 60 20 90',R))],
+ ['Rebosadero conducido','Salida de Ø63 mm o más, con malla antiinsectos','Salida de agua situada por encima del punto de la boya.','Si todo lo demás falla, el agua sale por aquí sin dañar el depósito ni el terreno.','1','Primero se revisa el que ya existe. Debe evacuar más de lo que entra.',610,222,fx('Normal: seco',lz(570,214,80,16,V),'Exceso de agua: sale conducida',`<rect x="154" y="214" width="412" height="44" fill="#58a9d8"/><rect x="174" y="274" width="60" height="24" fill="#58a9d8"/>${t(180,290,'98 %',{s:15,a:'start',c:'#fff',w:700})}${l('M350 190V262',T,4)}`+fl('M560 222H650V552','#8fe0ff',7))],
+ ['Pasacables y soporte','Prensaestopas M20 IP68 y soporte inox','Fijación del emisor y entrada estanca de cables.','Sujeta la antena en alto e impide que entren agua, insectos y suciedad por los taladros.','2','La sonda debe quedar a unos centímetros del fondo, lejos del lodo.',339,180,fx('Cables sujetos y sellados',lz(328,180,72,18,V),'Suciedad e insectos: no entran',fl('M430 90L352 176',R,5)+X(440,90),0)]]};
+
+/* ---- Vivienda ---- */
+const viv={base:`<path d="M30 250L380 80L730 250Z" fill="#c9603a"/>${r(60,250,640,370,'#fdfaf2','#6d5b41',2,4)}<rect y="620" width="760" height="40" fill="#c9b08a"/>
+ ${l('M520 150V70','#4d6168',9)}${r(496,62,50,64,'#fff','#0a3d4d',6,4)}${l('M521 62V22','#0a3d4d',6)}
+ ${l('M521 126V300','#b9a9da',4)}${r(496,190,50,38,'#dfe6e8')}${l('M546 209H680V640',V,3)}
+ ${r(486,300,70,44,'#fff')}${t(521,328,'PoE',{w:700})}${l('M521 344V400H410','#b9a9da',4)}
+ ${r(270,370,140,62,'#20292c','#0a3d4d',8)}${t(340,408,'Mini-PC',{c:'#fff',w:700})}
+ ${r(270,530,140,66,'#3b474c','#20292c',8)}${t(340,570,'SAI',{c:'#fff',w:700})}${l('M340 530V432M410 560H600V480M410 548H470V322H486','#e6a58a',3)}
+ ${r(560,430,100,50,'#c5ced1','#8b9aa0')}${t(610,461,'Router',{s:16})}${l('M410 385H590V430','#b9a9da',3)}
+ ${r(90,280,120,120,'#c5ced1','#8b9aa0',8)}${t(150,335,'Inversor',{s:16})}${t(150,357,'6 kW',{s:16})}
+ ${l('M210 380H230V400H270','#b9a9da',4)}${r(222,384,40,32,'#1b7a43','#0a3d4d')}
+ ${r(90,470,120,110,'#fff')}${r(106,492,36,62)}${r(116,504,16,20,T,T,2,0)}${r(154,492,42,62)}${r(163,504,12,18,T,T,2,0)}${l('M150 400V470',G,4)}${l('M150 580V640H20',G,5)}
+ ${t(64,608,'Al Pozo 2',{s:14,a:'start'})}`,
+ E:[
+ ['Antena LoRaWAN','Milesight UG65-868M-EA, IP65','Estación de radio de la finca.','Recibe a la sonda y a los dos pozos y les devuelve las órdenes. No usa Internet ni tiene cuotas.','1','Consume unos 3 W y se alimenta por el cable de red.',521,62,fx('Recibe nivel, litros y alarmas',da('M20 140Q250 70 490 92',A)+da('M744 150Q650 80 552 92',A),'Envía las órdenes a los pozos',da('M552 92Q650 80 744 150')+da('M490 92Q250 70 20 140'),0)],
+ ['Protector de red del mástil','Ubiquiti ETH-SP-G2, conectado a tierra','Escudo para el cable que baja del tejado.','Desvía a tierra los picos de una tormenta cercana antes de que entren en casa.','1','El mástil también debe ir a tierra. No detiene un rayo directo.',521,190,fx('Datos y corriente pasan',da('M521 126V300',S),'Tormenta: el pico va a tierra',l('M610 66l-26 30h24l-22 28',L,6)+fl('M521 126V209H680V640',L,8))],
+ ['Inyector PoE','TP-Link TL-POE150S, 802.3af','Mete corriente en el cable de red.','Alimenta la antena con un solo cable, sin enchufe en el tejado.','1','Comprobar si la antena ya lo trae.',521,300,fx('Llega corriente del SAI',fl('M410 548H470V322H486',L),'Sube corriente y datos por un cable',fl('M521 300V126',L)+da('M410 400H521V344',S),0)],
+ ['Mini-PC con el control','Beelink EQ14 (N150, 16 GB) con Home Assistant','Ordenador pequeño siempre encendido.','Compara nivel, batería, sol y consumo. Decide qué pozo bombea, guarda el historial y prepara los avisos.','1','Funciona sin Internet. Vale otro mini-PC similar.',340,370,fx('Lee el nivel y la batería',da('M521 126V400H410',A)+da('M210 380H230V400H270',A),'Decide y envía la orden',lz(270,370,140,62,V)+da('M410 400H521V126',S),0)],
+ ['Acceso y avisos en el móvil','Tailscale (VPN) y aplicación Home Assistant','Programas, sin aparato adicional.','Permiten ver el depósito, parar o arrancar y recibir alarmas desde fuera, sin abrir puertos del router.','1','Sin Internet no llegan avisos, pero el llenado automático sigue.',610,430,fx('Pozo seco: aviso al móvil',da('M410 385H590V430',S)+fl('M650 430L720 340',S,5)+r(686,270,46,76,'#20292c','#0a3d4d',8)+t(709,316,'!',{s:34,w:700,c:'#ffb199'}),'Consultas o mandas desde fuera',r(686,270,46,76,'#20292c','#0a3d4d',8)+t(709,316,'79 %',{s:16,w:700,c:'#fff'})+fl('M720 346L660 430',V,5)+da('M590 430V385H410',V),0)],
+ ['SAI','Salicru SPS 900 ONE, 900 VA','Batería de respaldo para la electrónica.','Mantiene mini-PC, router y antena durante un corte breve, para avisar y apagar con orden.','1','No alimenta las bombas.',340,530,fx('Con corriente: alimenta y se carga',fl('M340 530V432M410 560H600V480',V),'Corte: sigue con su batería',lz(270,530,140,66)+fl('M340 530V432M410 560H600V480',L)+X(300,563),0)],
+ ['Lector del inversor','Waveshare USB TO RS232/485 (B), aislado','Adaptador entre el inversor y el mini-PC.','Lee batería, producción y consumo cada pocos segundos. Su aislamiento separa ambos equipos.','1','Se usa solo para leer. Falta confirmar el puerto libre.',242,384,fx('Lee batería y consumo de la casa',da('M210 380H230V400H270',S)+t(150,384,'93 %',{w:700,c:V}),'Consumo alto: el mini-PC para la bomba',t(150,384,'5,4 kW',{w:700,c:R})+da('M210 380H230V400H270',R)+lz(270,370,140,62,R))],
+ ['Protección en cabecera','Diferencial selectivo Schneider A9R25240 (2P, 40 A, 300 mA) y magnetotérmico 2P','Primera protección de la línea nueva al Pozo 2.','Protege el cable enterrado y espera un instante para que, ante una fuga en el pozo, salte solo el cuadro del pozo.','1','Calibre y unión de neutro a tierra, a cargo del instalador.',150,470,fx('Alimenta la línea al Pozo 2',fl('M150 400V640H20',L),'Fuga en el pozo: aquí no salta, corta el pozo',X(40,640)+lz(90,470,120,110,V),0)]]};
+
+/* ---- Zanja ---- */
+const zan={base:`<rect y="110" width="760" height="550" fill="#b99c70"/><rect y="100" width="760" height="14" fill="#6f9a5c"/><g fill="#a3875d"><circle cx="70" cy="260" r="16"/><circle cx="690" cy="330" r="22"/><circle cx="95" cy="480" r="24"/><circle cx="665" cy="560" r="15"/><circle cx="60" cy="600" r="12"/></g>
+ <path d="M170 104H590L560 620H200Z" fill="#cdb48c" stroke="#7d6440" stroke-width="4"/><path d="M184 340H576L560 620H200Z" fill="#ecd9a8"/>
+ ${l('M210 240H550',L,14)}${l('M210 240H550','#fff',3,'stroke-dasharray="20 14"')}
+ <circle cx="300" cy="400" r="44" fill="#c8321f" stroke="#7e1c10" stroke-width="5"/><circle cx="300" cy="400" r="33" fill="#f8efe9"/><circle cx="288" cy="392" r="11" fill="#6d5236"/><circle cx="312" cy="392" r="11" fill="${A}"/><circle cx="300" cy="413" r="11" fill="${V}"/>
+ <circle cx="455" cy="400" r="28" fill="#3f8f5a" stroke="#1f5c36" stroke-width="5"/><circle cx="455" cy="400" r="19" fill="#f4f8f5"/>
+ <circle cx="380" cy="550" r="40" fill="#20292c" stroke="${A}" stroke-width="6"/><circle cx="380" cy="550" r="29" fill="#7cc0e6"/>
+ ${l('M620 405V545M608 405h24M608 545h24',T,3)}${t(660,480,'20-30 cm',{s:16})}${t(380,86,'Corte de la zanja, vista de frente',{s:16})}`,
+ E:[
+ ['Tubería de agua','PE100 Ø50 mm PN16','Tubo de polietileno para enterrar.','Lleva el agua del Pozo 2 hasta la unión con la Bomba 1, pasando por la arqueta.','188 m','Va abajo, separada del cable.',380,510,fx('El agua avanza hacia la unión','<circle class="pu" cx="380" cy="550" r="24" fill="#0b72b5"/>','Aguanta la presión de los 92 metros',fl('M380 550V526M380 550V574M380 550H356M380 550H404',R,5)+`<circle class="pu" cx="380" cy="550" r="46" fill="none" stroke="${V}" stroke-width="6"/>`,0)],
+ ['Cable eléctrico','RV-K 0,6/1 kV, 3G10 mm², cobre','Manguera con fase, neutro y tierra.','Lleva 230 V desde la casa hasta el cuadro del Pozo 2 con poca pérdida.','185 m','Suficiente para unos 2,2 kW absorbidos. Se revisa con la placa.',265,372,fx('Lleva la corriente al Pozo 2',`<circle class="pu" cx="288" cy="392" r="15" fill="none" stroke="${L}" stroke-width="5"/><circle class="pu" cx="312" cy="392" r="15" fill="none" stroke="${L}" stroke-width="5"/>`,'Una fuga vuelve por el conductor de tierra',`<circle class="pu" cx="300" cy="413" r="16" fill="none" stroke="${V}" stroke-width="6"/>`,0)],
+ ['Tubo rojo de protección','Corrugado de doble pared, Ø63 mm','Funda enterrada del cable.','Protege el cable de piedras y golpes, y permite cambiarlo sin volver a cavar.','176 m','El diámetro se confirma con el cable elegido.',340,372,fx('Protege de piedras y peso',fl('M300 300V350',T,7)+'<circle class="pu" cx="300" cy="400" r="52" fill="none" stroke="#c8321f" stroke-width="6"/>','El cable se puede cambiar tirando de él',fl('M300 400H170',L,7),0)],
+ ['Tubo de reserva','Corrugado Ø40 mm, vacío y con guía','Paso libre para el futuro.','Deja preparado el camino para fibra o cámaras sin abrir otra zanja.','176 m','Opcional, pero barato mientras la zanja está abierta.',455,362,fx('Hoy queda vacío',`<circle class="pu" cx="455" cy="400" r="35" fill="none" stroke="${V}" stroke-width="5"/>`,'Mañana puede llevar fibra',`<circle cx="455" cy="400" r="8" fill="#f5c542" stroke="${T}" stroke-width="2"/>`+fl('M455 400H590','#c79200',5),0)],
+ ['Cinta de aviso','Cinta señalizadora de cables eléctricos','Banda visible sobre los tubos.','Avisa a quien excave de que hay un cable debajo.','176 m','Se coloca por encima, antes de terminar de tapar.',240,222,fx('Queda por encima del cable',lz(210,232,340,16,L),'Alguien cava: la ve antes de llegar',`<path d="M440 60l30 0-6 120h-18z" fill="#8b9aa0" stroke="${T}" stroke-width="3"/><path d="M432 180h46l-23 50z" fill="#5e6f74"/>`+lz(210,232,340,16,L),0)],
+ ['Cama de arena','Arena lavada, unos 10 cm alrededor','Relleno fino sin piedras.','Reparte el peso y evita que una piedra marque la tubería o los tubos.','240 m de zanja','La profundidad la fija el instalador. El trazado debe alejarse de las encinas y alcornoques para no cortar raíces.',530,590,fx('Reparte el peso del terreno',fl('M250 290V345M380 290V345M510 290V345',T,6)+lz(204,345,352,270,'#b58a1f'),'Una piedra no llega al tubo',`<path d="M120 420l34-20 26 24-14 30-38-4z" fill="#8b7a5e" stroke="${T}" stroke-width="3"/>`+X(194,430),0)]]};
+
+const Z={dep:{n:'Depósito',s:'Sin electricidad',...dep},p2:{n:'Pozo 2',s:'Cuadro nuevo y conexión',...pz(true)},viv:{n:'Vivienda',s:'Decide y avisa',...viv},b1:{n:'Bomba 1',s:'Cuadro nuevo, primera fase',...pz(false)},zan:{n:'Zanja',s:'Corte del terreno',...zan}};
+const caja=(k,c='')=>`<div class="caja ${c}"><h3>${Z[k].n}</h3><small>${Z[k].s}</small><ul>${Z[k].E.map((e,i)=>`<li><button type="button" data-z="${k}" data-i="${i}"><i class="n" style="font-style:normal">${i+1}</i><div>${e[0]}<span>${e[1]}</span></div></button></li>`).join('')}</ul></div>`;
+const en=(c,tx,s)=>`<div class="lz" style="--c:${c}"><i class="${s?'s':''}"></i>${tx}</div>`;
+$('mapa').innerHTML=caja('dep','ancha l')+en('#8fe0ff','El Pozo 2 sube su agua por la tubería de la Bomba 1',1)+en('#c9a8ff','Radio: nivel cada 10 minutos. Agua: baja a la casa por gravedad')+en('#8fe0ff','La Bomba 1 sube agua al depósito',1)+caja('p2')+caja('viv')+caja('b1')+en('#ffb08a','230 V: de la casa al Pozo 2 por la zanja')+en('#c9a8ff','Radio: órdenes a los dos pozos; litros y alarmas de vuelta')+en('#8fe0ff','Agua: el Pozo 2 se une a la tubería de la Bomba 1')+caja('zan','ancha l');
+$('tabs').innerHTML=Object.entries(Z).map(([k,z])=>`<button type="button" data-z="${k}" data-i="0">${z.n}</button>`).join('');
+$('lista').tBodies[0].innerHTML=Object.entries(Z).map(([k,z])=>`<tr class="g"><td colspan="4">${z.n}</td></tr>`+z.E.map((e,i)=>`<tr><td><i class="n" style="font-style:normal">${i+1}</i></td><td>${e[0]}</td><td>${e[1]}</td><td>${e[4]}</td></tr>`).join('')).join('');
+let z='dep',i=0,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,vis=false,tm=0,dib='';
+const D=6000;
+function pinta(){
+ const q=Z[z],e=q.E[i];
+ if(dib!==z){dib=z;$('dib').innerHTML=q.base+'<g id="fx"></g>'+q.E.map((e,j)=>`<g class="num" data-z="${z}" data-i="${j}"><circle cx="${e[6]}" cy="${e[7]}" r="15"/><text x="${e[6]}" y="${e[7]+6}">${j+1}</text></g>`).join('');$('dib').setAttribute('aria-label','Diagrama de '+q.n);$('titulo').textContent=q.n+': '+q.E.length+' elementos';document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===z))}
+ $('fx').innerHTML=e[8];$('dib').querySelectorAll('.num').forEach((n,j)=>n.classList.toggle('on',j===i));
+ $('ficha').innerHTML=`<h3>${i+1}. ${e[0]}</h3><p class="mod">${e[1]}</p><dl><div><dt>Qué es</dt><dd>${e[2]}</dd></div><div><dt>Qué hace aquí</dt><dd>${e[3]}</dd></div><div><dt>Cantidad</dt><dd>${e[4]}</dd></div><div><dt>Ten en cuenta</dt><dd>${e[5]}</dd></div></dl>`;
+ prog();
+}
+function prog(){clearTimeout(tm);$('dib').classList.toggle('quieto',!run);document.querySelector('[data-a=p]').textContent=run?'Pausa':'Reproducir';if(run&&vis)tm=setTimeout(()=>{i=(i+1)%Z[z].E.length;pinta()},D)}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-z],[data-a]');if(!b)return;
+ if(b.dataset.a==='p'){run=!run;pinta();return}
+ if(b.dataset.a){i=(i+ +b.dataset.a+Z[z].E.length)%Z[z].E.length;pinta();return}
+ z=b.dataset.z;i=+b.dataset.i;pinta();if(b.closest('#mapa'))$('ver').scrollIntoView({behavior:'smooth'})});
+const io=new IntersectionObserver(r=>{vis=r[r.length-1].isIntersecting;prog()},{threshold:.2});io.observe($('dib'));
+pinta();
+window.equipos={Z,ir(a,b){run=false;z=a;i=b;pinta()}};
+}
+</script>
+</body>
+</html>
