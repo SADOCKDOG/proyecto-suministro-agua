@@ -6,7 +6,8 @@ Proyecto técnico completo e interactivo para el sistema de abastecimiento de ag
 👉 **[Abrir Plano Satélite Interactivo, Fichas Técnicas y Lista de Compra](https://sadockdog.github.io/proyecto-suministro-agua/)**
 
 ## 📂 Contenido del Repositorio
-- `index.html` — **Plano visual interactivo** (Mapa Satélite real con capas KML + Plano técnico CAD + Selector de **Propuesta A: Ubiquiti + PLC**, **Propuesta B: LoRaWAN Todo-en-Uno** y **Propuesta C: Híbrida** + Referencias oficiales de fabricante + Enlaces de compra en Amazon.es).
+- `Alcance_del_Proyecto_Abastecimiento_Agua.md` — **Documento formal de Alcance del Proyecto** (estado actual reutilizado, cribado Deye 6 kW, actuaciones por especialidad, plan de ejecución en 4 fases, exclusiones y presupuesto).
+- `index.html` — **Plano visual interactivo** (Mapa Satélite real con capas KML + Plano técnico CAD + Selector de las **2 Finalistas integradas con Deye 6 kW** + Alcance + Referencias oficiales de fabricante + Enlaces de compra en Amazon.es).
 - `Proyecto_Agua_Telecontrol_GoogleEarth.kml` — **KML enriquecido** para importar en Google Earth Pro / Web con capas organizadas (Puntos + Fichas HTML, Hidráulica, Acometida 230 V y Enlaces Radio).
 - `Proyecto Deposito de agua y suministros.kml` — KML original del emplazamiento.
 - `Proyecto_Mejora_Abastecimiento_Agua.md` — Memoria técnica completa (topografía, hidráulica, caída de tensión 150 m y seguridad fail-safe).
