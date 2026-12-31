@@ -49,4 +49,4 @@ La Bomba 1 sube el agua al depósito y desde allí baja a casa por gravedad. No 
 
 ## Propuesta alternativa (Gemini)
 
-Referencia de la propuesta anterior: [visualizador interactivo](https://sadockdog.github.io/proyecto-suministro-agua/), [alcance](Alcance_del_Proyecto_Abastecimiento_Agua.md), [memoria](Proyecto_Mejora_Abastecimiento_Agua.md), [comparativa de comunicaciones](Comparativa_Arquitecturas_Ubiquiti_vs_LoRaWAN.md) y [KML](Proyecto_Agua_Telecontrol_GoogleEarth.kml).
+Referencia de la propuesta anterior: [visualizador interactivo](https://sadockdog.github.io/proyecto-suministro-agua/propuesta-gemini/), [alcance](Alcance_del_Proyecto_Abastecimiento_Agua.md), [memoria](Proyecto_Mejora_Abastecimiento_Agua.md), [comparativa de comunicaciones](Comparativa_Arquitecturas_Ubiquiti_vs_LoRaWAN.md) y [KML](Proyecto_Agua_Telecontrol_GoogleEarth.kml).

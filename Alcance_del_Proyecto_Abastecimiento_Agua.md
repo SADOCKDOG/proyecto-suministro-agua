@@ -7,7 +7,7 @@
 | **Sistema eléctrico base** | Instalación fotovoltaica 100% aislada (*off-grid*): **Inversor híbrido Deye 6 kW monofásico (230 V / 50 Hz)** + **6 kWp PV** (2 strings) + **Batería Litio 48 V / 628 Ah (~32 kWh útiles)** |
 | **Depósito de almacenamiento** | Cilíndrico, altura ~3 m × radio ~2 m → capacidad total **~37.700 litros** (~125,7 L/cm) |
 | **Conectividad vivienda** | Internet por satélite + WiFi doméstico + brazo metálico en tejado con visión directa a los 3 puntos remotos |
-| **Visualizador interactivo** | [https://sadockdog.github.io/proyecto-suministro-agua/](https://sadockdog.github.io/proyecto-suministro-agua/) |
+| **Visualizador interactivo** | [https://sadockdog.github.io/proyecto-suministro-agua/propuesta-gemini/](https://sadockdog.github.io/proyecto-suministro-agua/propuesta-gemini/) |
 | **Repositorio técnico** | [https://github.com/SADOCKDOG/proyecto-suministro-agua](https://github.com/SADOCKDOG/proyecto-suministro-agua) |
 
 ---
@@ -154,4 +154,4 @@ Quedan **fuera del presupuesto base de materiales** y sujetas a contratación/co
 | **4. Deye RS485 + Cerebro HA/SAI + Coms + Nivel 0 W** | **~775 €** *(Dragino)*<br>**~1.190 €** *(Milesight + DDS75)*<br>**~1.515 €** *(Milesight Sumergible)* | **~1.060 €** *(con DDS75)*<br>**~1.385 €** *(con EM500-SWL)* |
 | **TOTAL MATERIAL ORIENTATIVO** *(sin excavación ni mano de obra)* | **~3.815 – 4.555 €** | **~4.100 – 4.425 €** |
 
-*(Las referencias exactas de cada fabricante, documentación técnica oficial y enlaces de compra en Amazon España están disponibles de forma interactiva en [https://sadockdog.github.io/proyecto-suministro-agua/](https://sadockdog.github.io/proyecto-suministro-agua/)).*
+*(Las referencias exactas de cada fabricante, documentación técnica oficial y enlaces de compra en Amazon España están disponibles de forma interactiva en [https://sadockdog.github.io/proyecto-suministro-agua/propuesta-gemini/](https://sadockdog.github.io/proyecto-suministro-agua/propuesta-gemini/)).*
