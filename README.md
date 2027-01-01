@@ -27,7 +27,7 @@ Un programador horario da corriente a la Bomba 1 a ciegas. Nadie sabe el nivel d
 | Consumo alto en la casa (> 5,3 kW) | Medidor **Shelly Pro EM-50** (alimentado 24/7 desde `LOAD`, corta fase `GEN`) |
 | Depósito lleno (92 % o boya al 96 %) | **Sonda sumergible Dragino PS-LB-I5** con boya de nivel alto, a pilas y por radio. Sin datos durante 25 min, tampoco se bombea |
 | Sobretensión (> 255 V) o fuga a tierra | Protector de tensión + **2 diferenciales independientes** (uno por pozo, Tipo F en Pozo 2) |
-| Bomba en vacío (doble perfil) | **Shelly Pro EM-50** vigila potencia y $\cos\varphi$ en Bomba 1, y caída a espera del variador en Pozo 2; pasa a la otra bomba |
+| Bomba en vacío (doble perfil) | **Shelly Pro EM-50** vigila potencia y $\cos\varphi$ en Bomba 1, y potencia en Pozo 2; pasa a la otra bomba |
 
 ## Esquema completo de las 5 zonas y 28 equipos
 
@@ -104,12 +104,12 @@ Automatizar el llenado del depósito de ~37.700 L desde la Bomba 1 y el Pozo 2, 
 
 | Partida (IVA incluido) | Estimación |
 | :--- | ---: |
-| **1. Control, cuadro único, antena exterior, Mini-SAI y depósito unificado** | **1.400 – 1.850 €** |
+| **1. Control, cuadro único, antena exterior, Mini-SAI y depósito unificado** | **1.400 – 1.900 €** |
 | **2. Conectar el Pozo 2** *(zanja por cuenta propia, tubería, cable 3G6, unión reforzada, boletín y analítica)* | **2.100 – 3.850 €** |
-| *Subtotal infraestructura y control (sin equipo de bombeo Pozo 2)* | *3.450 – 5.650 €* |
+| *Subtotal infraestructura y control (sin equipo de bombeo Pozo 2)* | *3.500 – 5.750 €* |
 | **3A. Equipo Pozo 2 si sirve su bomba actual** *(variador Invertek Optidrive E3 IP66)* | **450 – 700 €** |
 | **3B. Equipo Pozo 2 con bomba nueva** *(Pedrollo 4SR 2/17-S a 230 V trifásica + el mismo variador)* | **1.250 – 1.600 €** |
-| **TOTAL PROYECTO COMPLETO (con Pozo 2 equipado)** | **3.900 – 6.350 €** *(3A)* / **4.700 – 7.250 €** *(3B)* |
+| **TOTAL PROYECTO COMPLETO (con Pozo 2 equipado)** | **3.950 – 6.450 €** *(3A)* / **4.750 – 7.300 €** *(3B)* |
 
 > Recalculado el 1 de enero de 2027 con las referencias del esquema, IVA incluido y sin portes. Parte sale de precios de tiendas en línea y parte sigue siendo estimación: el detalle está en la [web](https://sadockdog.github.io/proyecto-suministro-agua/#dinero). Contratar la excavación completa a terceros añade ~3.000 – 5.300 €. Subir los 188 m de tubería nueva de `Ø40` a `Ø50 PN16` añade solo ~140 € y reduce a un tercio la fricción de ese tramo.
 
@@ -121,6 +121,7 @@ Automatizar el llenado del depósito de ~37.700 L desde la Bomba 1 y el Pozo 2, 
 | :--- | :--- |
 | [`index.html`](index.html) | **Web interactiva principal:** animaciones, plano con capa satélite/3D real, cuadro animado, calculadora Ø40/Ø50, presupuesto y hoja de campo móvil exportable. |
 | [`equipos.html`](equipos.html) | **Esquema sinóptico completo animado:** las 5 zonas, los 28 equipos (`D1–B5`) y filtros de flujo en una sola animación interactiva. |
+| [`conexionado.html`](conexionado.html) | **Esquema de conexionado borne a borne:** fuerza, mando, control y datos, Pozo 2 y depósito, con cables numerados e imprimible. |
 | [`instalador.html`](instalador.html) | **Pliego Técnico A4 imprimible (PDF):** esquema unifilar REBT, croquis hidráulico PN16, referencias comerciales cerradas (BOM) y acta de pruebas. |
 | [`MEMORIA_TECNICA.md`](MEMORIA_TECNICA.md) | Cálculos hidráulicos, eléctricos, energéticos, consignas y prescripciones REBT. |
 | [`configuracion/`](configuracion/) | **Código llave en mano:** script mJS `Shelly Pro EM-50`, codec ChirpStack `Dragino PS-LB-I5` y paquete YAML de `Home Assistant`. |

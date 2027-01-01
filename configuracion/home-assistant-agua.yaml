@@ -300,7 +300,7 @@ automation:
               'sin_tension_bomba_1': 'La Bomba 1 no recibe corriente. Revisa GEN, su diferencial y su térmico.',
               'sin_tension_pozo_2': 'El Pozo 2 no recibe corriente. Revisa GEN, su diferencial y su térmico.',
               'sobrecarga_casa': 'Bombeo en pausa: la casa y la bomba superan 5,3 kW.',
-              'marcha_manual': 'Hay una bomba en MANUAL: no tiene corte automático por pozo seco ni por depósito lleno.'
+              'marcha_manual': 'Hay una bomba en MANUAL: no tiene corte automático por pozo seco, depósito lleno ni consumo de la casa.'
             } %}
             {{ textos.get(motivo, 'Aviso: ' ~ motivo) }}
 

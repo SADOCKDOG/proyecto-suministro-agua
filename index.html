@@ -102,8 +102,9 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
  <div class="applinks">
   <a href="./" aria-current="page">1. Propuesta y Costes</a>
   <a href="equipos.html">2. Esquema Completo (28 Equipos)</a>
-  <a href="instalador.html">3. Pliego Instalador A4 y BOM</a>
-  <a href="https://github.com/SADOCKDOG/proyecto-suministro-agua/tree/main/configuracion">4. Código y Scripts</a>
+  <a href="conexionado.html">3. Conexionado</a>
+  <a href="instalador.html">4. Pliego Instalador A4 y BOM</a>
+  <a href="https://github.com/SADOCKDOG/proyecto-suministro-agua/tree/main/configuracion">5. Código y Scripts</a>
  </div>
 </div>
 <header class="band dark"><div class="in">
@@ -258,7 +259,7 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
    </ul></div>
   <div><div class="scroll" tabindex="0" role="region" aria-label="Ventajas del variador estándar frente a kit solar propietario"><table><thead><tr><th>Criterio</th><th>Bomba inox + VFD estándar (o Grundfos SQ)</th><th>Kit solar propietario BLDC sin placas</th></tr></thead><tbody>
    <tr><td>Arranque suave y cable <code>3G6</code></td><td><strong>Sí</strong> (0 picos sobre el Deye y sin golpe de ariete)</td><td>Sí</td></tr>
-   <tr><td>Autoarranque al recibir 230 V</td><td><strong>100 % garantizado</strong> (puente físico en bornas RUN)</td><td>Por confirmar según versión</td></tr>
+   <tr><td>Autoarranque al recibir 230 V</td><td><strong>Sí</strong>, con puente en las bornas 1–2 y <code>P-30 = Auto-0</code> (de fábrica no arranca solo)</td><td>Por confirmar según versión</td></tr>
    <tr><td>Certificación agua potable</td><td><strong>Sí</strong> (acero inox AISI 304 / Noryl sanitario)</td><td>Impulsores plásticos sin cert. UE</td></tr>
    <tr><td>Repuesto en avería de agosto</td><td><strong>En 24 h</strong> (cualquier VFD o bomba universal sirve)</td><td>Bloqueo cruzado motor-controlador</td></tr></tbody></table></div>
    <p class="note" style="margin-top:12px">Un motor sumergible trifásico 230 V alimentado desde un VFD monofásico-trifásico no lleva condensador de arranque (la pieza que más falla en pozos), tiene mayor par y cualquier pocero de la comarca trabaja con él a diario.</p></div>
@@ -291,11 +292,11 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
    <li><strong>Mando en tapa:</strong> conmutador rotativo de 4 posiciones (<code>0 / Auto / Man B1 / Man P2</code>) pasando siempre por los auxiliares NC cruzados de <code>K1</code> y <code>K2</code>.</li></ul>
   <ul>
    <li><strong>Ajuste Deye <code>Gen Port Use</code>:</strong> <code>SmartLoad Output</code>, <code>Power = 0 W</code> (o mín. 100 W), <code>ON = 88–90 %</code>, <code>OFF = 78 %</code>, <em>off grid immediately off</em> desmarcado. Conectar dongle aislado <code>USB-RS485</code> a puerto Modbus.</li>
-   <li><strong>Pozo 2 (VFD):</strong> configurar rampa de aceleración/deceleración suave (10–15 s), autoarranque por puente en borna <code>RUN</code> al recibir 230 V, parada por subcarga (pozo seco) y pica de tierra local medida.</li>
+   <li><strong>Pozo 2 (VFD):</strong> configurar rampa de aceleración/deceleración suave (10–15 s), autoarranque con puente 1–2 y <code>P-30 = Auto-0</code>, y pica de tierra local medida.</li>
    <li><strong>Unión hidráulica en Bomba 1:</strong> Te <code>PN16</code>, antirretorno en Bomba 1, <strong>2.º antirretorno de muelle inox en la llegada del Pozo 2</strong>, filtro en «Y» delante de ese antirretorno, ventosa bifuncional y válvula de seguridad directa a la Te (8 bar iniciales), tarada tras probar la tubería existente.</li>
    <li><strong>Depósito y antena:</strong> contador de latón agua potable MID <code>1¼" (DN32)</code> con emisor Reed (1 pulso/10 L) conectado a <code>GPIO_EXTI</code> (<code>AT+INTMOD=4,0</code>) de la sonda <code>Dragino PS-LB-I5</code>, boya Reed de contacto cerrado en <code>IN2</code> y antena 868 MHz exterior en el brazo del tejado.</li></ul>
  </div>
- <p class="note">Desconectar campo solar, batería y salidas AC antes de intervenir en bornes del inversor, respetando el tiempo de descarga indicado por el fabricante. <strong><a href="instalador.html">Abrir el Pliego Técnico A4 imprimible con lista comercial completa (BOM) →</a></strong></p>
+ <p class="note">Desconectar campo solar, batería y salidas AC antes de intervenir en bornes del inversor, respetando el tiempo de descarga indicado por el fabricante. <strong><a href="conexionado.html">Ver el conexionado borne a borne →</a></strong> <strong><a href="instalador.html">Abrir el Pliego Técnico A4 imprimible con lista comercial completa (BOM) →</a></strong></p>
 </div></section>
 
 <section class="band dark" id="fases"><div class="in">
@@ -572,7 +573,7 @@ const nuevo=Escena('anim-nuevo',true,[
  {n:'Corte: reserva nocturna',x:'Si la batería baja al 78 %, el Deye corta GEN para guardar la noche. Los Shelly y la central siguen encendidos 24/7 desde LOAD + Mini-SAI 12 V.',v:f=>({n0:78,n1:80,b1:f<.4,bat:f<.4?79:77,kw:f<.4?1.8:.4,av:f<.4?'':'Reserva 78 %: GEN cortado · Control vivo'})},
  {n:'Corte: prioridad casa',x:'El Shelly Pro EM-50 mide casa y bombas 24/7. Si superan 5,3 kW durante 10 s, pausa la bomba y deja toda la potencia del Deye a la vivienda.',v:f=>({n0:80,n1:82,b1:f<.4,bat:90,kw:f<.4?5.4:4.1,av:f<.4?'':'Consumo casa >5,3 kW: bomba en pausa'})},
  {n:'Corte: tensión o fuga aislada',x:'El protector corta a >255 V. Además, cada pozo tiene su propio diferencial (Tipo F en Pozo 2): una fuga en uno jamás apaga el otro.',v:f=>({n0:82,n1:84,b1:f<.4,bat:90,kw:f<.4?1.7:.5,v:f<.4?232:263,av:f<.4?'':'Sobretensión >255 V: fuerza cortada'})},
- {n:'Vacío doble perfil → otro pozo',x:'En Bomba 1 detecta caída de potencia o cos φ en 5 s; en Pozo 2 respeta 60 s de rampa suave del VFD. Para el pozo seco 3 h y entra el otro.',v:f=>f<.35?{n0:74,n1:74,seco1:1,bat:91,kw:.6,av:'Vacío en Bomba 1 (cos φ): entra Pozo 2'}:{n0:72,n1:88,seco1:1,p2:1,bat:91,kw:1.6,rad:{dep:-1}}}
+ {n:'Vacío doble perfil → otro pozo',x:'En Bomba 1 detecta caída de potencia o cos φ en 5 s; en Pozo 2 vigila la potencia tras 60 s de rampa. Para el pozo seco 3 h y entra el otro.',v:f=>f<.35?{n0:74,n1:74,seco1:1,bat:91,kw:.6,av:'Vacío en Bomba 1 (cos φ): entra Pozo 2'}:{n0:72,n1:88,seco1:1,p2:1,bat:91,kw:1.6,rad:{dep:-1}}}
 ]);
 window.escenas={hoy,nuevo};
 
@@ -707,6 +708,7 @@ const B=[
  ['Dos diferenciales independientes','Schneider A9R61240 (A-SI) + Hager CDF240M (Tipo F)',95,150],
  ['Dos magnetotérmicos de bomba','2P curva C, calibre según etiqueta de cada bomba',36,56],
  ['Selector manual de 4 posiciones','Lovato GX20108U; precio de modelos similares <small>(estimado)</small>',40,60],
+ ['Mando: magnetotérmico, supresores y base DIN','2P 2–6 A, 2 × LAD4RCU y enchufe de carril <small>(estimado)</small>',45,75],
  ['Caja estanca','36 módulos, IP65',62,91],
  ['Central local','Home Assistant Green',192,215],
  ['Mini-SAI de 12 V y 5 V','Salicru SPS NET2',44,52],

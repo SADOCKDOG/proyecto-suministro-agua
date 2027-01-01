@@ -81,7 +81,8 @@ Con $L = 185\text{ m}$ y potencia absorbida de entrada al variador de $1.500\tex
 | Deslastre por consumo total (casa + bomba) | `> 5,3 kW` durante `10 s` (rearme tras `3 min` `< 3,5 kW`) | `Shelly Pro EM-50` ([script](configuracion/shelly-em50-doble-perfil.js)) |
 | Vacío **Perfil Bomba 1** (motor directo) | Tras `15 s`: $P < P_{\text{mín,B1}}$ **o** $\cos\varphi < \text{PF}_{\text{mín,B1}}$ durante `5 s` | `Shelly Pro EM-50` + `Pro 2` |
 | Bomba sin corriente (`GEN`, diferencial o térmico abiertos) | Tras `15 s`: $P < 4\text{ W}$ durante `5 s`. Se apaga y avisa; espera `15 min`, no cuenta como pozo seco | `Shelly Pro EM-50` + Home Assistant |
-| Vacío **Perfil Pozo 2** (con VFD) | Tras `60 s` de rampa: caída a espera $4 < P < 65\text{ W}$ durante `8 s` | VFD local + `Shelly Pro EM-50` |
+| Vacío **Perfil Pozo 2** (con VFD) | Tras `60 s` de rampa: $P < P_{\text{mín,P2}}$ (900 W iniciales, calibrar con agua) durante `8 s`. El Optidrive E3 no incluye detección de pozo seco | `Shelly Pro EM-50` + `Pro 2` |
+| Variador del Pozo 2 | Puente 1–2, `P-30 = Auto-0`, `P-07/P-08/P-09` según etiqueta; rampa por confirmar con el fabricante del motor | Optidrive E3 |
 | Recuperación de pozo tras vacío | `3 horas` de descanso (se guarda la hora de fin y resiste reinicios) y relevo al otro pozo tras `2 min` | Home Assistant ([YAML](configuracion/home-assistant-agua.yaml)) |
 | Nivel depósito: arranque / parada normal | `75 %` (28.300 L) / `92 %` (34.700 L) | Home Assistant |
 | Permiso solar para arrancar / seguir | Sol > `10°`, batería ≥ `88 %` y ≥ `500 W` solares (o batería ≥ `97 %`) / sol > `5°` y batería ≥ `80 %` | Home Assistant |
@@ -91,7 +92,7 @@ Con $L = 185\text{ m}$ y potencia absorbida de entrada al variador de $1.500\tex
 | Caducidad autónoma de orden (*Watchdog*) | `25 min` (`toggle_after = 1500 s`, que la central renueva cada `5 min`) | `Shelly Pro 2` |
 | Tiempo muerto entre cambio de bombas | `2 min` | Home Assistant + `Shelly Pro 2` |
 
-*Modo manual:* con el selector en `MAN` no actúan los cortes automáticos por vacío ni por depósito lleno; el EM-50 solo avisa. Usarlo con vigilancia.
+*Modo manual:* con el selector en `MAN` no actúan los cortes automáticos por vacío, depósito lleno ni consumo de la casa; el EM-50 solo avisa. Usarlo con vigilancia.
 
 *Seguridad volumétrica ante caída total de radio:* A $2{,}5\text{ m}^3/\text{h}$, en los 25 minutos máximos de caducidad entran $\sim 1.040\text{ L}$ ($\sim 2.080\text{ L}$ si además el último dato ya tenía 25 minutos), frente a los $\sim 3.000\text{ L}$ libres entre el 92 % y el rebosadero (100 %).
 
@@ -104,6 +105,6 @@ Con $L = 185\text{ m}$ y potencia absorbida de entrada al variador de $1.500\tex
 
 ## 8. Programación entregada y pendiente de campo
 
-**Entregado y probado solo en simulación, en [`configuracion/`](configuracion/):** script mJS de doble perfil y deslastre para `Shelly Pro EM-50`; decodificador JavaScript ChirpStack v4 para `Dragino PS-LB-I5`; paquete completo de `Home Assistant` con Modbus RS485 Deye, reparto de m³ por pozo y automatizaciones; y [pliego técnico A4 imprimible](instalador.html) con lista de referencias comerciales.
+**Entregado y probado solo en simulación, en [`configuracion/`](configuracion/):** script mJS de doble perfil y deslastre para `Shelly Pro EM-50`; decodificador JavaScript ChirpStack v4 para `Dragino PS-LB-I5`; paquete completo de `Home Assistant` con Modbus RS485 Deye, reparto de m³ por pozo y automatizaciones; y [conexionado borne a borne](conexionado.html) y [pliego técnico A4 imprimible](instalador.html) con lista de referencias comerciales.
 
 **Pendiente de verificar en visita de obra:** puerto RS485 del Deye y que sus registros coinciden con la pantalla; que repetir la orden reinicia los 25 min del Shelly Pro 2; consumo del variador en espera (umbral de 4 W); polaridad de la boya; etiqueta del inversor y de la Bomba 1; aforo del Pozo 2, etiqueta de datos de su bomba actual y analítica sanitaria; diámetro nominal y prueba hidráulica de presión de la tubería existente de la Bomba 1; metros exactos de coaxial hasta el brazo del tejado; revisión administrativa de pozos y trazado de zanja entre encinas.

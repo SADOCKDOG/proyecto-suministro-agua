@@ -22,7 +22,7 @@ Esta carpeta contiene la programación lista para cargar en los equipos del cuad
    - `OFF`: **`78 %`**
    - `Solar Power`: **`0 W`** *(o el valor mínimo que admita el firmware, ej. `100 W`, para evitar falsos cortes cuando el MPPT recorta producción al llegar la batería al 100 %)*.
    - `off grid immediately off` (si aparece): **Desmarcado**.
-2. Conectar el conversor aislado **USB-RS485** entre el puerto RS485 del Deye (`A` / `B`) y un puerto USB de `Home Assistant Green`. **Confirmar antes con el instalador o Deye qué puerto admite Modbus en este modelo.** Poner en el YAML el nombre que aparece en `/dev/serial/by-id/` y comprobar que batería, tensión, consumo y placas coinciden con la pantalla.
+2. Conectar el conversor aislado **USB-RS485** entre el puerto RJ45 **Modbus** del Deye (pin 1 = `B`, pin 2 = `A`, pin 3 = `GND`, según el manual SG04LP1) y un puerto USB de `Home Assistant Green`. **No desconectar el RJ45 de la batería, que es otro.** Ver el [conexionado](https://sadockdog.github.io/proyecto-suministro-agua/conexionado.html). Poner en el YAML el nombre que aparece en `/dev/serial/by-id/` y comprobar que batería, tensión, consumo y placas coinciden con la pantalla.
 
 ### 2. Sonda unificada `Dragino PS-LB-I5` + Contador potable `1¼" MID` + Boya
 1. Cablear el emisor Reed del contador de agua potable `1¼" (DN32)` (`1 pulso = 10 L`) entre **`GPIO_EXTI`** y **`GND`** de la bornera interna del `PS-LB-I5`.
@@ -50,7 +50,7 @@ Esta carpeta contiene la programación lista para cargar en los equipos del cuad
    - `Shelly Pro 2`: `192.168.1.61` (`Output 0` → bobina `K1` Bomba 1; `Output 1` → bobina `K2` Pozo 2, siempre con fase de `GEN`).
    - Comprobar en Home Assistant que los interruptores se llaman como en el YAML (`switch.shelly_pro_2_switch_0`, `switch.shelly_pro_2_switch_1` y `switch.shelly_pro_em_50_switch_0`).
 2. En `Shelly Pro 2`, activar seguridad de caducidad autónoma (*Auto-OFF Timer*) en ambos canales a **`1500` segundos (25 minutos)** desde su interfaz web (*Timers → Auto OFF → 1500 s*), como respaldo de la caducidad que ya lleva cada orden.
-3. En `Shelly Pro EM-50` → *Scripts* → pegar [`shelly-em50-doble-perfil.js`](shelly-em50-doble-perfil.js), ajustar `b1MinW` y `b1MinPf` tras medir la Bomba 1 bombeando agua real y `noPowerW` tras medir el variador en espera, marcar *Run on startup* y pulsar *Start*.
+3. En `Shelly Pro EM-50` → *Scripts* → pegar [`shelly-em50-doble-perfil.js`](shelly-em50-doble-perfil.js), ajustar `b1MinW` y `b1MinPf` tras medir la Bomba 1 bombeando agua real `p2MinW` tras medir el Pozo 2 con agua, y `noPowerW` tras medir el variador en espera, marcar *Run on startup* y pulsar *Start*.
 
 ---
 
@@ -61,7 +61,7 @@ Esta carpeta contiene la programación lista para cargar en los equipos del cuad
 3. **Sonda:** comparar el nivel con una medida real y 10 pulsos con 100 L del contador.
 4. **Boya:** levantarla y desconectar un hilo. En ambos casos debe parar en el siguiente envío (10 min como máximo).
 5. **Sin corriente:** abrir el diferencial de la bomba en marcha. Debe avisar «no recibe corriente», no «sin agua».
-6. **Variador en espera:** medir su consumo. `noPowerW` (4 W) debe quedar por debajo; si no se distingue, un fallo de corriente y un pozo seco darían el mismo aviso.
-7. **Modo manual:** no hay corte por pozo seco ni por depósito lleno. Usarlo con vigilancia.
+6. **Variador:** poner `P-30 = Auto-0` y comprobar que arranca solo al recibir corriente. El Optidrive E3 no detecta pozo seco, así que `p2MinW` es su única protección en vacío. Después, medir su consumo. `noPowerW` (4 W) debe quedar por debajo; si no se distingue, un fallo de corriente y un pozo seco darían el mismo aviso.
+7. **Modo manual:** no hay corte por pozo seco, depósito lleno ni consumo de la casa. Usarlo con vigilancia.
 
 Los litros por pozo son aproximados en cada relevo: el depósito envía cada 10 min, así que hasta 10 min de caudal pueden apuntarse al otro pozo.

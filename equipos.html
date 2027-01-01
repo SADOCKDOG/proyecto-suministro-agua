@@ -94,8 +94,9 @@ table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left
  <div class="applinks">
   <a href="./">1. Propuesta y Costes</a>
   <a href="equipos.html" aria-current="page">2. Esquema Completo (28 Equipos)</a>
-  <a href="instalador.html">3. Pliego Instalador A4 y BOM</a>
-  <a href="https://github.com/SADOCKDOG/proyecto-suministro-agua/tree/main/configuracion">4. Código y Scripts</a>
+  <a href="conexionado.html">3. Conexionado</a>
+  <a href="instalador.html">4. Pliego Instalador A4 y BOM</a>
+  <a href="https://github.com/SADOCKDOG/proyecto-suministro-agua/tree/main/configuracion">5. Código y Scripts</a>
  </div>
 </div>
 <header class="band dark"><div class="in">
@@ -155,7 +156,7 @@ table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left
 
 <section class="band"><div class="in">
  <h2>Listado completo de materiales por zona</h2>
- <p>Para ver las marcas comerciales recomendadas en España, el esquema unifilar A4 y el acta de pruebas, abre el <a href="instalador.html"><strong>Pliego Técnico A4 para Instalador y Pocero →</strong></a></p>
+ <p>Para ver las marcas comerciales recomendadas en España, el esquema unifilar A4 y el acta de pruebas, abre el <a href="conexionado.html"><strong>conexionado borne a borne →</strong></a> o el <a href="instalador.html"><strong>Pliego Técnico A4 para Instalador y Pocero →</strong></a></p>
  <div class="scroll" tabindex="0" role="region" aria-label="Tabla completa de equipos por zona"><table class="stack" id="lista"><thead><tr><th>Código</th><th>Elemento</th><th>Modelo / especificación técnica</th><th>Cantidad</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 
@@ -190,7 +191,7 @@ const EQ=[
  {id:'S6',z:'Sala de baterías y tejado (639 m)',n:'Contactores de motor con bloqueo NC',m:'2 × Contactor 25 A carril DIN con contactos auxiliares NC cruzados',q:'2',x:600,y:190,hx:592,hy:188,hw:120,hh:146,
   d:'Soportan el arranque de los motores. La bobina de K1 pasa por el contacto cerrado (NC) de K2 y viceversa: es físicamente imposible que entren las dos bombas a la vez.'},
  {id:'S7',z:'Sala de baterías y tejado (639 m)',n:'Conmutador manual de 4 posiciones',m:'Rotativo en tapa: 0 — AUTO — MAN B1 — MAN P2',q:'1',x:706,y:394,hx:648,hy:394,hw:118,hh:76,
-  d:'Permite elegir manualmente cualquiera de los dos pozos (Bomba 1 o Pozo 2) si fallara toda la informática, manteniendo activo el interbloqueo cruzado NC. Ojo: en manual no hay corte automático por pozo seco ni por depósito lleno.'},
+  d:'Permite elegir manualmente cualquiera de los dos pozos (Bomba 1 o Pozo 2) si fallara toda la informática, manteniendo activo el interbloqueo cruzado NC. Ojo: en manual no hay corte automático por pozo seco, depósito lleno ni consumo de la casa.'},
  {id:'S8',z:'Sala de baterías y tejado (639 m)',n:'Central local + Mini-SAI DC 12 V',m:'Home Assistant Green / mini-PC + respaldo DC con salidas de 12 V y 5 V',q:'1 + 1 Mini-SAI',x:92,y:420,hx:34,hy:420,hw:116,hh:76,
   d:'Une en local Deye (RS485), depósito (MQTT) y Shelly (LAN), gestionando turnos, descansos de 3 h y avisos al móvil. El Mini-SAI 12 V protege su memoria ante cortes sin pérdidas de un SAI 230 V.'},
  {id:'S9',z:'Sala de baterías y tejado (639 m)',n:'Gateway LoRaWAN + antena exterior tejado',m:'Dragino LPS8v2 (ChirpStack v4 local) + coaxial LMR-200 + antena 868 MHz',q:'1 kit',x:212,y:420,hx:158,hy:420,hw:110,hh:76,
@@ -198,7 +199,7 @@ const EQ=[
 
  // ZONA P: Pozo 2 (5)
  {id:'P1',z:'Pozo 2 (633 m)',n:'Variador de frecuencia (VFD) estándar IP65',m:'VFD entrada 1~230 V (1,5–2,2 kW), ej. Invertek Optidrive E3 / ATV12',q:'1',x:112,y:596,hx:40,hy:596,hw:146,hh:114,
-  d:'Recibe los 230 V por el cable 3G6 y acelera la bomba en rampa suave de 12–15 s (0 picos sobre el Deye y 0 golpes de ariete). Autoarranca por puente en bornas RUN, protege en seco y tiene repuesto universal en 24 h.'},
+  d:'Recibe los 230 V por el cable 3G6 y acelera la bomba en rampa suave de 12–15 s (0 picos sobre el Deye y 0 golpes de ariete). Arranca solo con puente en las bornas 1–2 y P-30 = Auto-0 (de fábrica viene desactivado). Este modelo no detecta el pozo seco: lo hace el Shelly Pro EM-50 midiendo la potencia.'},
  {id:'P2',z:'Pozo 2 (633 m)',n:'Bomba sumergible Pozo 2 (actual o inox)',m:'Opción A: bomba actual si es trifásica de 230 V · Opción B: inox potable 3~230 V, 1,1–1,5 kW',q:'Existente o 1 nueva',x:108,y:810,hx:68,hy:732,hw:80,hh:156,
   d:'Primero se afora y prueba la bomba ya instalada en el pozo (ahorro de unos 780–875 € si alcanza ~98 m y su motor es trifásico de 230 V; un motor monofásico con condensador no puede ir con este variador). Si requiere cambio, se monta bomba estándar en inox sanitario 3~230 V sin condensador ni ataduras propietarias.'},
  {id:'P3',z:'Pozo 2 (633 m)',n:'1.er Antirretorno en boca de Pozo 2',m:'Válvula de retención latón / inox PN16',q:'1',x:228,y:744,hx:198,hy:742,hw:58,hh:40,
@@ -466,7 +467,7 @@ function buildMasterSVG(){
  // --- ZONA 3: Pozo 2 ---
  s+=r(42,598,142,112,'#fff',C.deep,9,3)+r(58,612,110,32,'#1c2629','#1c2629',4,1)
    +`<text id="vfd-txt" x="113" y="633" text-anchor="middle" font-size="13" font-weight="700" fill="#d9e25a">0.0 Hz · ESPERA</text>`
-   +tx(113,664,'Variador VFD IP65',{w:700,s:12.5})+tx(113,680,'Estándar · Puente RUN',{s:10.8,c:C.agua,w:600})+tx(113,696,'Repuesto en 24 h',{s:10.8,c:C.ok,w:700})
+   +tx(113,664,'Variador VFD IP65',{w:700,s:12.5})+tx(113,680,'Puente 1–2 · Auto-0',{s:10.8,c:C.agua,w:600})+tx(113,696,'Repuesto en 24 h',{s:10.8,c:C.ok,w:700})
    +ln('M184 654H236V692M220 692h32M225 699h22M230 706h12',C.ok,3)+tx(236,722,'Tierra PE',{s:11,c:C.ok,w:700})
    +r(70,734,76,152,'#fff','#6d5b41',3,3)+`<rect id="ag-w2" x="73" y="786" width="70" height="97" fill="#7fc2e8"/>`
    +`<rect id="mot-p2" x="92" y="814" width="32" height="54" rx="6" fill="#5e6f74" stroke="#364347" stroke-width="2"/>`

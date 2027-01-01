@@ -5,7 +5,7 @@
  *  1. Deslastre de potencia (> 5.300 W casa + bomba durante 10 s) para proteger el Deye 6 kW.
  *  2. Detección de trabajo en vacío con DOBLE PERFIL consultando al Shelly Pro 2 qué bomba está activa:
  *     - Bomba 1 (switch:0, motor AC directo): espera 15 s de arranque; corta si P < B1_MIN_W o cos φ < B1_MIN_PF (5 s).
- *     - Pozo 2  (switch:1, variador VFD IP65): espera 60 s de rampa suave (0->50 Hz); corta si cae a standby < P2_IDLE_W (8 s).
+ *     - Pozo 2  (switch:1, variador): espera 60 s de rampa; corta si P < p2MinW (8 s).
  *  3. Distingue «pozo seco» de «sin tensión»: si la potencia es casi nula (GEN cortado por el Deye, diferencial o
  *     térmico abierto) apaga la orden, pero NO castiga el pozo con 3 h de descanso.
  *  4. Avisa si hay una bomba en marcha con el selector en MANUAL: ahí no hay protección automática en vacío.
@@ -36,8 +36,9 @@ let CONFIG = {
 
   // 3. Perfil Pozo 2 (con Variador VFD estándar en rampa suave)
   p2GraceSec: 60,                // 60 s de margen para carga de bus DC + rampa 0 -> 50 Hz sin falso disparo
-  p2IdleW: 65,                   // Consumo residual (< 65 W) cuando el VFD corta localmente por subcarga/seco
-  p2DryHoldSec: 8                // Segundos en standby con K2 activo para confirmar corte del VFD
+  // El Optidrive E3 no detecta pozo seco: esta es la única protección. Calibrar con agua (~70 % de lo medido).
+  p2MinW: 900,                   // Por debajo, la bomba gira sin agua o el variador se ha parado
+  p2DryHoldSec: 8                // Segundos seguidos bajo umbral para confirmar el corte
 };
 
 let state = {
@@ -187,9 +188,9 @@ Timer.set(1000, true, function () {
       state.drySec = 0;
     }
   } else if (state.activePump === 2) {
-    // PERFIL POZO 2: variador VFD estándar (respeta 60 s de rampa suave; detecta caída a espera)
+    // PERFIL POZO 2: variador (respeta 60 s de rampa; corta si la potencia cae por falta de agua o por fallo del variador)
     if (elapsed < CONFIG.p2GraceSec) return;
-    if (wBomba < CONFIG.p2IdleW) {
+    if (wBomba < CONFIG.p2MinW) {
       state.drySec++;
       if (state.drySec >= CONFIG.p2DryHoldSec) {
         turnOffPro2Channel(1);
