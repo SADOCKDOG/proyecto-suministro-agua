@@ -122,6 +122,7 @@ Automatizar el llenado del depósito de ~37.700 L desde la Bomba 1 y el Pozo 2, 
 | [`index.html`](index.html) | **Web interactiva principal:** animaciones, plano con capa satélite/3D real, cuadro animado, calculadora Ø40/Ø50, presupuesto y hoja de campo móvil exportable. |
 | [`equipos.html`](equipos.html) | **Esquema sinóptico completo animado:** las 5 zonas, los 28 equipos (`D1–B5`) y filtros de flujo en una sola animación interactiva. |
 | [`conexionado.html`](conexionado.html) | **Esquema de conexionado borne a borne:** fuerza, mando, control y datos, Pozo 2 y depósito, con cables numerados e imprimible. |
+| [`guia-home-assistant.html`](guia-home-assistant.html) | **Guía paso a paso de Home Assistant Green** para quien empieza de cero: diez pasos con lista de tareas, comprobaciones y solución de problemas. |
 | [`instalador.html`](instalador.html) | **Pliego Técnico A4 imprimible (PDF):** esquema unifilar REBT, croquis hidráulico PN16, referencias comerciales cerradas (BOM) y acta de pruebas. |
 | [`MEMORIA_TECNICA.md`](MEMORIA_TECNICA.md) | Cálculos hidráulicos, eléctricos, energéticos, consignas y prescripciones REBT. |
 | [`configuracion/`](configuracion/) | **Código llave en mano:** script mJS `Shelly Pro EM-50`, codec ChirpStack `Dragino PS-LB-I5` y paquete YAML de `Home Assistant`. |

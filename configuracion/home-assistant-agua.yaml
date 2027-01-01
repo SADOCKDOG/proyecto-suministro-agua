@@ -63,13 +63,14 @@ modbus:
         scan_interval: 5
 
 # 2. Depósito por MQTT desde el ChirpStack del Dragino LPS8v2.
+#    En el LPS8v2: Integration -> MQTT Forwarder, Data structure «Complete» y Topic template «agua/{DEV_EUI}/data».
 #    expire_after: a los 25 min sin noticias (dos envíos perdidos) el dato caduca y no se bombea.
 mqtt:
   sensor:
     - name: "Depósito nivel"
       unique_id: deposito_nivel_pct
       default_entity_id: sensor.deposito_nivel
-      state_topic: "application/+/device/<DEV_EUI_PS_LB>/event/up"
+      state_topic: "agua/<DEV_EUI_PS_LB>/data"
       value_template: "{{ (value_json.object | default({})).nivel_pct | default('') }}"
       unit_of_measurement: "%"
       state_class: measurement
@@ -78,7 +79,7 @@ mqtt:
     - name: "Depósito litros"
       unique_id: deposito_litros
       default_entity_id: sensor.deposito_litros
-      state_topic: "application/+/device/<DEV_EUI_PS_LB>/event/up"
+      state_topic: "agua/<DEV_EUI_PS_LB>/data"
       value_template: "{{ (value_json.object | default({})).litros_deposito | default('') }}"
       unit_of_measurement: "L"
       state_class: measurement
@@ -87,7 +88,7 @@ mqtt:
     - name: "Depósito contador"
       unique_id: deposito_contador_m3
       default_entity_id: sensor.deposito_contador
-      state_topic: "application/+/device/<DEV_EUI_PS_LB>/event/up"
+      state_topic: "agua/<DEV_EUI_PS_LB>/data"
       value_template: "{{ (value_json.object | default({})).m3_contador | default('') }}"
       unit_of_measurement: "m³"
       device_class: water
@@ -95,7 +96,7 @@ mqtt:
     - name: "Depósito pila"
       unique_id: deposito_pila_v
       default_entity_id: sensor.deposito_pila
-      state_topic: "application/+/device/<DEV_EUI_PS_LB>/event/up"
+      state_topic: "agua/<DEV_EUI_PS_LB>/data"
       value_template: "{{ (value_json.object | default({})).bateria_v | default('') }}"
       unit_of_measurement: "V"
       device_class: voltage
@@ -103,7 +104,7 @@ mqtt:
     - name: "Depósito boya 96"
       unique_id: deposito_boya_96
       default_entity_id: binary_sensor.deposito_boya_96
-      state_topic: "application/+/device/<DEV_EUI_PS_LB>/event/up"
+      state_topic: "agua/<DEV_EUI_PS_LB>/data"
       value_template: >-
         {% set b = (value_json.object | default({})).boya_96_activa %}
         {{ '' if b is not defined else ('ON' if b else 'OFF') }}

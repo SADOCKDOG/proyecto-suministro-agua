@@ -16,6 +16,8 @@ Esta carpeta contiene la programación lista para cargar en los equipos del cuad
 
 ## Orden de puesta en marcha recomendado
 
+> **¿Primera vez con Home Assistant?** Sigue la [guía paso a paso](https://sadockdog.github.io/proyecto-suministro-agua/guia-home-assistant.html).
+
 ### 1. Inversor Deye (`SUN-6K-SG04LP1-EU`)
 1. En pantalla del Deye → **Gen Port Use** → seleccionar **`SmartLoad Output`**:
    - `ON`: **`88 %`** (o `90 %`)
@@ -42,7 +44,7 @@ Esta carpeta contiene la programación lista para cargar en los equipos del cuad
 3. En su interfaz web → **LoRaWAN → Built-in ChirpStack v4**:
    - Crear *Device Profile* `Dragino-PS-LB-Agua` (`EU868`, `LoRaWAN 1.0.3`, `Class A`, `ADR activado`) y pegar el contenido de [`chirpstack-ps-lb-codec.js`](chirpstack-ps-lb-codec.js) en la pestaña **Codec**.
    - Dar de alta el `DevEUI`, `JoinEUI` y `AppKey` de la etiqueta de la sonda `PS-LB-I5`.
-   - En *Integrations → MQTT*, apuntar al broker Mosquitto de Home Assistant (ej. `tcp://192.168.1.50:1883`).
+   - En la web del propio `LPS8v2` → *Integration → MQTT Forwarder*: activar, dirección de Home Assistant (ej. `192.168.1.50`), puerto `1883`, usuario y contraseña de MQTT, *Data structure* `Complete` y *Topic template* `agua/{DEV_EUI}/data`.
 
 ### 4. `Shelly Pro 2` y `Shelly Pro EM-50`
 1. Asignar IP fija en la red local:
