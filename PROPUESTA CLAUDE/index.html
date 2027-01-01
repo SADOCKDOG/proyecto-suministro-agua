@@ -588,11 +588,11 @@ window.escenas={hoy,nuevo};
     +b(325,348,165,68,'Shelly Pro EM-50','2 pinzas + cos φ / rampa',MO)
     +b(505,348,150,68,'Shelly Pro 2',ck==='man'?'En bypass manual':'contacto seco GEN',MO)
     +b(670,348,185,68,'Selector 4 pos.',ck==='man'?'Posición: MAN P2':'Posición: AUTO',ck==='man'?OK:'#4d6168',ck==='man'?'#eaf6ee':'#fff')
-    +`<circle cx="152" cy="42" r="9" fill="none" stroke="${MO}" stroke-width="4.5"/><text x="165" y="74" font-size="12.5" fill="${MO}">↑ pinza casa</text><circle cx="313" cy="140" r="9" fill="none" stroke="${MO}" stroke-width="4.5"/><text x="313" y="200" font-size="12.5" text-anchor="middle" fill="${MO}">pinza bombas</text>`;
+    +`<circle cx="152" cy="42" r="9" fill="none" stroke="${MO}" stroke-width="4.5"/><text x="195" y="70" font-size="12.5" font-weight="600" fill="${MO}">↖ pinza casa</text><circle cx="313" cy="140" r="9" fill="none" stroke="${MO}" stroke-width="4.5"/><text x="274" y="200" font-size="12.5" font-weight="600" text-anchor="middle" fill="${MO}">pinza bombas ↗</text>`;
   if(!genOn)s+=Xm(152,140);
-  if(fuga)s+=Xm(555,100);
-  if(b1On)s+=Xm(695,195);
-  if(p2On)s+=Xm(695,100);
+  if(fuga)s+=Xm(578,100);
+  if(b1On)s+=Xm(810,195);
+  if(p2On)s+=Xm(810,100);
   $('cuadro').innerHTML=s;$('ccap').textContent=e.c;
   for(const bt of $('ctabs').children)bt.setAttribute('aria-pressed',bt.dataset.ck===ck);
  }
