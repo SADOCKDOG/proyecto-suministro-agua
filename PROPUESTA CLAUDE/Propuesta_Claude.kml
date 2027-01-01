@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Propuesta Claude - Agua en la finca</name>
-<Placemark><name>Vivienda: antena, mini-PC y lectura del inversor</name><Point><coordinates>-6.453052649920532,38.02774043194094,0</coordinates></Point></Placemark>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Solución definitiva - Agua en la finca</name>
+<Placemark><name>Vivienda: inversor Deye, cuadro único, central y antena</name><Point><coordinates>-6.453052649920532,38.02774043194094,0</coordinates></Point></Placemark>
 <Placemark><name>Arqueta: paso de la zanja</name><Point><coordinates>-6.453496264687003,38.02743866699078,0</coordinates></Point></Placemark>
-<Placemark><name>Bomba 1: cuadro nuevo y unión del Pozo 2</name><Point><coordinates>-6.453656195839075,38.02687425951082,0</coordinates></Point></Placemark>
-<Placemark><name>Pozo 2: cuadro nuevo</name><Point><coordinates>-6.454362804800788,38.0283249315873,0</coordinates></Point></Placemark>
-<Placemark><name>Depósito: sonda a pilas y boya</name><Point><coordinates>-6.454741933204908,38.02559554107068,0</coordinates></Point></Placemark>
+<Placemark><name>Bomba 1: se conserva. Unión con el Pozo 2 y válvula de seguridad</name><Point><coordinates>-6.453656195839075,38.02687425951082,0</coordinates></Point></Placemark>
+<Placemark><name>Pozo 2: bomba Deye y controlador AC/DC</name><Point><coordinates>-6.454362804800788,38.0283249315873,0</coordinates></Point></Placemark>
+<Placemark><name>Depósito: sonda, boya y caudalímetro a pilas</name><Point><coordinates>-6.454741933204908,38.02559554107068,0</coordinates></Point></Placemark>
 <Placemark><name>Tubería existente que se comparte (unos 170 m)</name><Style><LineStyle><color>ffb5720b</color><width>5</width></LineStyle></Style><LineString><tessellate>1</tessellate><coordinates>-6.453656195839075,38.02687425951082,0 -6.454741933204908,38.02559554107068,0</coordinates></LineString></Placemark>
-<Placemark><name>Tubería nueva Pozo 2 - unión (188 m)</name><Style><LineStyle><color>ffffb040</color><width>4</width></LineStyle></Style><LineString><tessellate>1</tessellate><coordinates>-6.454362804800788,38.0283249315873,0 -6.453496264687003,38.02743866699078,0 -6.453656195839075,38.02687425951082,0</coordinates></LineString></Placemark>
-<Placemark><name>Cable 230 V 3G10 (176 m de trazado)</name><Style><LineStyle><color>ff0f48d9</color><width>3</width></LineStyle></Style><LineString><tessellate>1</tessellate><coordinates>-6.453052649920532,38.02774043194094,0 -6.453496264687003,38.02743866699078,0 -6.454362804800788,38.0283249315873,0</coordinates></LineString></Placemark>
+<Placemark><name>Tubería nueva Ø40 Pozo 2 - unión (188 m)</name><Style><LineStyle><color>ffffb040</color><width>4</width></LineStyle></Style><LineString><tessellate>1</tessellate><coordinates>-6.454362804800788,38.0283249315873,0 -6.453496264687003,38.02743866699078,0 -6.453656195839075,38.02687425951082,0</coordinates></LineString></Placemark>
+<Placemark><name>Cable 230 V 3G6 (176 m de trazado)</name><Style><LineStyle><color>ff0f48d9</color><width>3</width></LineStyle></Style><LineString><tessellate>1</tessellate><coordinates>-6.453052649920532,38.02774043194094,0 -6.453496264687003,38.02743866699078,0 -6.454362804800788,38.0283249315873,0</coordinates></LineString></Placemark>
 </Document></kml>

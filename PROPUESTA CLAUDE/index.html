@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agua en la finca</title>
-<meta name="description" content="Proyecto para automatizar el abastecimiento de agua de una finca con dos pozos, un depósito en altura y energía solar.">
+<meta name="description" content="Proyecto definitivo para automatizar dos pozos y un depósito con un inversor Deye: cortes por batería, consumo, depósito lleno, sobretensión y trabajo en vacío.">
 <style>
 :root{color-scheme:light;--deep:#0a3d4d;--deep2:#0f5366;--agua:#0b72b5;--luz:#d9480f;--ink:#12262d;--mut:#4d6168;--line:#d3dcde;--soft:#f1f5f4;--ok:#1b7a43;--tit:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -53,16 +53,19 @@ label{display:grid;gap:4px;font-size:16px;margin-bottom:14px}label output{font-w
 @media(max-width:480px){table{font-size:14px}td,th{padding-right:8px}.res{grid-template-columns:1fr}#aviso{grid-column:1}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{nav,.tabs,.calc{display:none}.f,.step,tr{break-inside:avoid}body{font-size:12px}.dark{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.req{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,4fr);gap:8px 28px;padding:20px 0;border-top:1px solid var(--line)}.req p{font-size:16px}.req b{color:var(--deep)}
+@media(max-width:900px){.req{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr 1fr;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:nth-child(-n+2){grid-column:1/3}.stack td.n{text-align:left}.stack td.n:nth-child(3)::before{content:'Desde '}.stack td.n:nth-child(4)::before{content:'Hasta '}.stack td[colspan]::before{content:''!important}}
 </style>
 </head>
 <body>
 <header class="band dark"><div class="in">
  <div class="hero">
   <div class="txt">
-   <h1>Un depósito que se llena solo, con sol y desde dos pozos</h1>
-   <p>Una sonda mide el agua, la casa decide cuándo bombear y cada pozo se protege por sí mismo. Si algo falla, la bomba se para y el agua almacenada sigue bajando por gravedad.</p>
-   <p><strong>Cómo se hace:</strong> primero se automatiza la Bomba 1, que ya funciona. Después se conecta el Pozo 2 a su misma tubería, porque nunca bombean a la vez.</p>
-   <p class="note">Borrador técnico del 31/12/2026. Faltan datos de campo (placas de las bombas, tubería y pozos). La parte eléctrica debe validarla un instalador autorizado.</p>
+   <h1>Un depósito que se llena solo, mandado desde el Deye</h1>
+   <p>El inversor autoriza el bombeo cuando hay batería y sol. Un único cuadro, a su lado, elige la bomba y corta si el depósito está lleno, la casa gasta mucho, hay sobretensión o un pozo se queda sin agua.</p>
+   <p><strong>Los pozos:</strong> la Bomba 1 se conserva. El Pozo 2 estrena bomba Deye y se une a la misma tubería, porque nunca bombean a la vez.</p>
+   <p class="note">Solución definitiva, 01/01/2027. Precios estimados con IVA. Faltan la etiqueta de datos de la Bomba 1, las medidas del Pozo 2 y el precio de la bomba Deye. La parte eléctrica corresponde a un instalador autorizado.</p>
   </div>
   <div class="map">
    <div class="tabs" id="tabs"></div>
@@ -71,35 +74,65 @@ label{display:grid;gap:4px;font-size:16px;margin-bottom:14px}label output{font-w
   </div>
  </div>
  <div class="figs">
-  <div><b>37.700 L</b><span>de reserva en alto, que llegan a casa sin electricidad</span></div>
-  <div><b>2 pozos</b><span>que se reparten el trabajo y se sustituyen si uno se seca</span></div>
-  <div><b>10 min</b><span>entre lecturas de nivel, con una sonda a pilas</span></div>
-  <div><b>240 m</b><span>de zanja para unir el Pozo 2, solo en la segunda fase</span></div>
+  <div><b id="k1"></b><span>en material de control para las dos bombas</span></div>
+  <div><b id="k2"></b><span>con el Pozo 2 conectado, si cavas tú. Falta sumar la bomba Deye</span></div>
+  <div><b>1 cuadro</b><span>junto al inversor; ninguno de control en los pozos</span></div>
+  <div><b>37.700 L</b><span>de reserva en alto, que bajan a casa sin electricidad</span></div>
  </div>
 </div></header>
 
-<nav aria-label="Secciones"><a href="#hoy">Hoy</a><a href="#asi">Cómo funcionará</a><a href="equipos.html">Equipos</a><a href="#solucion">Solución</a><a href="#control">Control</a><a href="#calculo">Calculadora</a><a href="#fases">Fases</a><a href="#dinero">Presupuesto</a><a href="#porque">Decisiones</a><a href="#campo">Hoja de campo</a><a href="#fuentes">Fuentes</a></nav>
+<nav aria-label="Secciones"><a href="#hoy">Hoy</a><a href="#asi">Cómo funcionará</a><a href="equipos.html">Equipos</a><a href="#requisitos">Requisitos</a><a href="#empieza">Smart Load</a><a href="#cuadrosec">Cuadro</a><a href="#solucion">Tubería</a><a href="#control">Control</a><a href="#pozo2">Pozo 2</a><a href="#instalador">Instalador</a><a href="#fases">Fases</a><a href="#dinero">Presupuesto</a><a href="#campo">Hoja de campo</a><a href="#fuentes">Fuentes</a></nav>
 
 <section class="band" id="hoy"><div class="in">
  <h2>Así funciona hoy</h2>
- <p>El agua baja bien a casa, pero llenar el depósito depende de estar pendiente. La animación avanza sola; también puedes elegir cada paso.</p>
+ <p>El agua baja bien a casa, pero el llenado depende de un programador que solo sabe la hora. La animación avanza sola; también puedes elegir cada paso.</p>
  <div class="anim" id="anim-hoy"></div>
 </div></section>
 
 <section class="band dark" id="asi"><div class="in">
  <h2>Así funcionará</h2>
- <p>La sonda informa, la casa decide y el controlador de cada pozo actúa sobre su bomba. Los tres últimos pasos muestran cómo responde ante un imprevisto.</p>
+ <p>Los tres primeros pasos muestran el llenado normal. Los cinco últimos, cada uno de los cortes automáticos.</p>
  <div class="anim" id="anim-nuevo"></div>
  <div class="cols">
-  <p><strong>Radio LoRaWAN.</strong> Une la casa con los tres puntos sin cables, cuotas ni Internet. Los puntos naranjas son los mensajes.</p>
-  <p><strong>Controlador en cada pozo.</strong> Hace de pequeño PLC: abre y cierra el mando de la bomba y cuenta los litros.</p>
-  <p><strong>Protección aparte.</strong> El Vigilec corta la bomba si falta agua, aunque la radio y el controlador estén apagados.</p>
+  <p><strong>El Deye autoriza.</strong> Su salida Smart Load solo da corriente con batería y sol suficientes.</p>
+  <p><strong>El cuadro decide.</strong> Elige la bomba, mide su potencia y corta ante cualquier problema.</p>
+  <p><strong>El depósito informa.</strong> Una sonda y un caudalímetro a pilas envían sus datos por radio.</p>
  </div>
+ <p><a href="equipos.html"><strong>Ver cada equipo por separado, con su modelo y su animación</strong></a></p>
+</div></section>
+
+<section class="band" id="requisitos"><div class="in">
+ <h2>Tus cuatro requisitos, uno a uno</h2>
+ <div id="req"></div>
+</div></section>
+
+<section class="band soft" id="empieza"><div class="in">
+ <h2>Empieza por aquí: usa la salida Smart Load que ya tiene tu Deye</h2>
+ <div class="two">
+  <div><p>Tu inversor es, por aspecto y características, el <strong>SUN-6K-SG04LP1-EU</strong>. Su manual incluye esta función: la conexión «GEN» puede trabajar como una salida que el inversor enciende y apaga según la batería y el sol.</p>
+   <ul><li>No hay que comprar enchufe ni transmisor.</li><li>Funciona sin Internet.</li><li>Al bajar el sol o la batería, la bomba se corta sola.</li><li>Tu programador de rueda puede seguir puesto hasta instalar el resto.</li></ul>
+   <p style="margin-top:12px"><strong>Todavía no sabe si el depósito está lleno.</strong> Mantén el tiempo de bombeo que usas hoy. La conexión debe hacerla un instalador. Más abajo tienes una hoja para él.</p></div>
+  <div><div class="scroll"><table><thead><tr><th>Ajuste en «Gen Port Use»</th><th>Valor inicial</th></tr></thead><tbody>
+   <tr><td>Modo</td><td>SmartLoad Output</td></tr><tr><td>Power (sol mínimo)</td><td>500 W</td></tr><tr><td>ON (batería para encender)</td><td>90 %</td></tr><tr><td>OFF (batería para apagar)</td><td>70 %</td></tr><tr><td>off grid immediately off, si aparece</td><td><strong>Sin marcar</strong></td></tr></tbody></table></div>
+   <p class="note" style="margin-top:12px">Se enciende al 90 % y no al 100 % a propósito: con la batería llena, el Deye frena las placas y podría no llegar al mínimo de sol. La última casilla solo existe en versiones recientes y apagaría la salida sin red, que es tu caso siempre.</p>
+   <p class="note" style="margin-top:12px"><strong>Alternativa:</strong> si la salida GEN estuviera ocupada, el enchufe Deye SUN-SMART-PLUG01-F con el transmisor SUN-SMART-TX01 (unos 91 €) hace un corte parecido. Exige el menú «Smart Devices», que no figura en el manual de tu modelo: confírmalo antes con Deye.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="cuadrosec"><div class="in">
+ <h2>Qué lleva el cuadro de la sala de baterías</h2>
+ <p>El cuadro se alimenta de la salida Smart Load del Deye. La Bomba 1 se enchufa al cuadro igual que hoy al programador.</p>
+ <div class="scroll"><svg id="cuadro" viewBox="0 0 1000 430" style="min-width:820px;width:100%" role="img" aria-label="Esquema del cuadro junto al inversor"></svg></div>
+ <div class="two">
+  <p><strong>Tres llaves en serie.</strong> El Deye autoriza por batería y sol, el medidor por consumo y vacío, y el relé elige la bomba. Si una corta, la bomba para.</p>
+  <p><strong>Nunca las dos a la vez.</strong> Cada contactor bloquea eléctricamente al otro, aunque falle la programación.</p>
+ </div>
+ <p class="note">Esquema de principio. La pinza de la casa abraza el cable de la salida UPS; la otra, el de las bombas. El montaje, los calibres y la toma de tierra debe hacerlos o revisarlos un instalador.</p>
 </div></section>
 
 <section class="band soft" id="solucion"><div class="in">
  <h2>Una sola subida al depósito para los dos pozos</h2>
- <p>El Pozo 2 se une a la impulsión de la Bomba 1, después de su válvula antirretorno. Cada pozo conserva su contador y su antirretorno.</p>
+ <p>El Pozo 2 se une a la impulsión de la Bomba 1, después de su válvula antirretorno. El caudalímetro, en la entrada del depósito, mide a las dos.</p>
  <div class="scroll"><svg id="perfil" viewBox="0 0 1100 400" style="min-width:760px;width:100%" role="img" aria-label="Perfil del terreno desde el Pozo 2 hasta el depósito"></svg></div>
  <div class="two">
   <div class="bars" id="bars"></div>
@@ -107,21 +140,12 @@ label{display:grid;gap:4px;font-size:16px;margin-bottom:14px}label output{font-w
    <h3>Condición para poder compartirla</h3>
    <ul>
     <li>La tubería actual debe tener un interior de unos 32 mm o más y buen estado.</li>
-    <li>Debe soportar la presión máxima de la bomba del Pozo 2 con la salida cerrada, no solo la de trabajo. Se comprueba con una prueba de presión.</li>
-    <li>Se añade una válvula de seguridad en la unión, tarada por debajo de la presión admisible.</li>
+    <li><strong>Presión:</strong> con la salida cerrada, la bomba Deye llega a 165 metros. Con el agua a 30 m, en la unión serían unos 12 bar, demasiado para un tubo de 10 bar.</li>
+    <li>Por eso hace falta una <strong>válvula de seguridad</strong> en la unión, tarada por debajo de lo que soporte la tubería, y una prueba de presión.</li>
    </ul>
-   <p style="margin-top:14px"><strong>Si no la supera, plan B:</strong> tubería independiente por la arqueta (348 m). Exige 399 m de zanja y encarece la obra unos 3.600 €.</p>
-   <p style="margin-top:14px"><strong>A cambio</strong> pierdes redundancia: una rotura en el tramo común para los dos pozos. El agua almacenada da margen para repararla.</p>
+   <p style="margin-top:14px"><strong>Si la tubería no sirve:</strong> una independiente por la arqueta. Son 348 m de tubo y 399 m de zanja.</p>
   </div>
  </div>
- <h3>Qué se instala en cada sitio</h3>
- <p><a href="equipos.html"><strong>Ver el diagrama animado con todos los equipos, sus modelos y lo que hace cada uno</strong></a></p>
- <div class="cols">
-  <div><strong>Depósito, sin electricidad</strong><ul><li>Sonda sumergible Dragino PS-LB-I5 a pilas</li><li>Boya de nivel alto cableada a la entrada digital de la propia sonda</li><li>Rebosadero revisado y conducido</li></ul></div>
-  <div><strong>Cada pozo, mismo cuadro</strong><ul><li>Toscano Vigilec: corta si el pozo se seca</li><li>Milesight UC300: radio, contador y mando temporizado</li><li>Selector manual / 0 / automático</li><li>Contador de pulsos, filtro, antirretorno y manómetro</li><li>Diferencial y protección contra sobretensiones</li></ul></div>
-  <div><strong>Vivienda</strong><ul><li>Antena LoRaWAN Milesight UG65 en el tejado</li><li>Mini-PC con Home Assistant y SAI</li><li>Lectura del inversor por RS485 aislado</li><li>Aviso al móvil y acceso por VPN</li></ul></div>
- </div>
- <p>Al abrir la zanja se deja un <strong>tubo vacío de Ø40 mm</strong>. Por muy poco dinero permite pasar fibra más adelante si quieres cámaras, sin volver a cavar.</p>
 </div></section>
 
 <section class="band" id="control"><div class="in">
@@ -131,99 +155,136 @@ label{display:grid;gap:4px;font-size:16px;margin-bottom:14px}label output{font-w
   <div>
    <h3>Cuándo arranca una bomba</h3>
    <ol>
-    <li>El depósito baja del 75 % y es hora solar.</li>
-    <li>La batería está por encima del 85 %.</li>
-    <li>La casa consume poco: queda sitio para la bomba y 1 kW de reserva.</li>
-    <li>La otra bomba está parada desde hace al menos 2 minutos.</li>
-    <li>Le toca a este pozo según los m³ aportados y su descanso.</li>
-   </ol>
+    <li>El Deye ha activado Smart Load: batería al 90 % y al menos 500 W de sol.</li>
+    <li>El depósito ha bajado del 75 %.</li>
+    <li>La casa deja sitio para la bomba y 1 kW de reserva.</li>
+    <li>La otra bomba lleva parada al menos 2 minutos.</li></ol>
    <h3 style="margin-top:22px">Cuándo se para</h3>
    <ul>
-    <li>El depósito llega al 92 %, o salta la boya.</li>
-    <li>El consumo <em>total</em> supera 5,3 kW durante 10 segundos.</li>
-    <li>La batería baja del 70 %.</li>
-   </ul>
+    <li>Depósito al 92 %, o boya activada.</li>
+    <li>Batería por debajo del 70 %, o falta de sol.</li>
+    <li>Casa y bomba suman más de 5,3 kW.</li>
+    <li>Tensión por encima de unos 255 V.</li>
+    <li>La bomba trabaja en vacío: descansa 3 horas y entra la otra.</li></ul>
   </div>
  </div>
  <div class="two">
   <svg id="sol" viewBox="0 0 560 330" role="img" aria-label="Producción solar del 31 de diciembre: sube a 4,7 kW y cae a casi cero hacia las 14 horas"></svg>
   <div><h3>El sol para bombear ya lo tienes, y lo estás perdiendo</h3>
-  <p style="margin-top:10px">El 31 de diciembre la batería llegó al 100 % sobre las 14 h y el inversor frenó las placas. Esa tarde era el momento ideal para llenar el depósito sin gastar batería.</p>
-  <p style="margin-top:10px">En diciembre las placas dieron 273 kWh y la casa gastó 228: unos <strong>7,4 kWh al día</strong>. Los picos de la casa ese día rondaron los 2 kW, así que una bomba de 1,2 kW cabe con holgura.</p>
-  <p style="margin-top:10px">En julio y agosto el consumo sube con claridad. Conviene revisar entonces los límites.</p></div>
+  <p style="margin-top:10px">El 31 de diciembre la batería llegó al 100 % sobre las 14 h y el inversor frenó las placas. Con Smart Load al 90 %, el bombeo empieza antes de llegar a ese punto.</p>
+  <p style="margin-top:10px">En diciembre las placas dieron 273 kWh y la casa gastó 228: unos <strong>7,4 kWh al día</strong>. Los picos de la casa ese día rondaron los 2 kW.</p></div>
  </div>
- <div class="scroll"><table><thead><tr><th>Si falla…</th><th>Qué ocurre</th><th>Quién actúa</th></tr></thead><tbody>
-  <tr><td>El pozo se queda sin agua</td><td>Para en unos 4 segundos (20 durante el arranque), descansa y entra el otro pozo</td><td>Vigilec, en el propio cuadro</td></tr>
-  <tr><td>Se pierde la radio, el mini-PC o la antena</td><td>La orden caduca y la bomba para antes de 25 minutos</td><td>UC300, en el propio cuadro</td></tr>
-  <tr><td>La sonda deja de informar</td><td>No se renueva la orden y avisa al móvil</td><td>Home Assistant</td></tr>
-  <tr><td>Falla todo el control</td><td>Se llena a mano con el selector del cuadro; la protección en seco sigue activa</td><td>Tú</td></tr>
-  <tr><td>Falla el inversor</td><td>El agua almacenada sigue bajando por gravedad</td><td>El depósito</td></tr>
- </tbody></table></div>
- <p class="note">¿Son muchos 25 minutos? No: a 2 m³/h entran unos 830 litros y por encima del 92 % quedan unos 3.000. Por eso basta con medir cada 10 minutos, lo que alarga la pila. La orden temporizada debe probarse en banco antes de montarla.</p>
+ <div class="scroll"><table><thead><tr><th>Si falla…</th><th>Qué ocurre</th></tr></thead><tbody>
+  <tr><td>La radio o la central</td><td>La orden caduca y la bomba para antes de 25 minutos. Entran como mucho unos 1.000 litros y caben 3.000</td></tr>
+  <tr><td>Internet</td><td>Todo sigue funcionando; solo se pierden los avisos fuera de casa</td></tr>
+  <tr><td>El programa del cuadro</td><td>Se bombea con el selector manual, vigilando el nivel. Siguen activos Smart Load y el protector de tensión</td></tr>
+  <tr><td>El inversor</td><td>Las bombas paran y el agua almacenada sigue bajando a casa</td></tr></tbody></table></div>
 </div></section>
 
-<section class="band soft" id="calculo"><div class="in">
- <h2>Pon tus datos y comprueba si encaja</h2>
- <p>Son valores de ejemplo. Muévelos cuando midas el pozo y sepas cuánta agua gastas.</p>
+<section class="band soft" id="pozo2"><div class="in">
+ <h2>Pozo 2: bomba Deye alimentada desde el inversor</h2>
+ <div class="two">
+  <div><p>Las bombas sumergibles de Deye se venden como solares, pero con el controlador <strong>AC/DC</strong> también funcionan solo con los 230 V del inversor. La elegida es la <strong>3D1100/PC4.5-165</strong>, de 1.100 W y 3 pulgadas. La Bomba 1 se conserva.</p>
+   <p style="margin-top:12px">El manual técnico confirma protección en vacío, por exceso y falta de tensión, por atasco y por sobrecarga. Sería una segunda protección, a pie de pozo. Tras un corte en vacío <strong>vuelve a intentarlo a los 30 segundos</strong>; por eso conviene que el cuadro la deje descansar.</p>
+   <p style="margin-top:12px"><strong>Antes de pedirla hay que medir el pozo:</strong> diámetro interior, profundidad, nivel del agua y caudal que da. El pozo debe tener más de 3 pulgadas (76 mm) con holgura. Cuidado con el conjunto 4C1100/SC11-70, también de 1.100 W: solo sube a 70 metros.</p></div>
+  <div class="scroll"><table><thead><tr><th>Caudal</th><th>Altura que alcanza</th><th>Necesitamos</th></tr></thead><tbody>
+   <tr><td style="white-space:nowrap">1,8 m³/h</td><td>121 m</td><td rowspan="3">Unos 96 m a 2 m³/h, si el agua está a 30 m de profundidad</td></tr><tr><td>2,4 m³/h</td><td>102 m</td></tr><tr><td>3,0 m³/h</td><td>83 m</td></tr></tbody></table>
+   <p class="note" style="margin-top:12px">Pide el controlador DY-D3600AC/DC, no el DY-D2000DC, que solo funciona con placas solares. Acepta de 136 a 264 V y toma hasta 1.700 W. Va junto al pozo, porque un cable largo hasta la bomba puede bloquearla. Límites del agua: 30 °C y 0,25 % de arena.</p></div>
+ </div>
+ <h3>Cómo se integra</h3>
+ <p>Inversor Deye (Smart Load) → cuadro de la sala de baterías → cable de 230 V → controlador DY-D3600AC/DC junto al pozo → bomba Deye. La entrada para placas solares se queda sin usar. El cuadro sigue decidiendo cuándo hay corriente, y con ella arranca el controlador.</p>
+ <ul>
+  <li>El controlador solo sirve para bombas Deye compatibles. No puede mover las bombas que tienes ahora.</li>
+  <li>Hay que confirmar con el vendedor que <strong>arranca solo al recibir corriente</strong>, sin pulsar nada en su pantalla.</li></ul>
+ <h3>Qué resuelve la bomba y qué no</h3>
+ <p>Las fabrica Zhejiang Deye, distinta de Ningbo Deye, la de tu inversor. Ni su catálogo de 2026 ni su manual técnico mencionan conexión con el inversor, Deye Cloud ni móvil. Por eso el cuadro sigue siendo necesario.</p>
+ <div class="scroll"><table><thead><tr><th>Lo que necesitas</th><th>¿Lo resuelve la bomba Deye?</th></tr></thead><tbody>
+  <tr><td>Batería baja</td><td>No. Lo hace la salida Smart Load del inversor, con cualquier bomba</td></tr>
+  <tr><td>Consumo alto en casa</td><td>No</td></tr>
+  <tr><td>Trabajo en vacío y sobretensión</td><td>Sí, en su propio controlador. En vacío reintenta cada 30 segundos</td></tr>
+  <tr><td>Depósito lleno</td><td>Solo con un cable desde una boya: unos 170 m desde la Bomba 1 y bastante más desde el Pozo 2</td></tr>
+  <tr><td>Caudal y aviso al móvil</td><td>No</td></tr>
+  <tr><td>Pasar a la otra bomba</td><td>No</td></tr></tbody></table></div>
+ <h3>¿Qué caudal dará en tu pozo?</h3>
+ <p>Mueve los valores cuando midas el pozo. El cálculo usa la curva oficial de la bomba y tubería de Ø40.</p>
  <div class="calc">
   <form id="f">
-   <label><span>Profundidad del agua del Pozo 2 bombeando <output id="o1"></output></span><input id="prof" type="range" min="5" max="80" value="30"></label>
-   <label><span>Caudal de la bomba <output id="o2"></output></span><input id="q" type="range" min="1" max="4" step="0.1" value="2"></label>
-   <label><span>Rendimiento real del conjunto <output id="o3"></output></span><input id="ren" type="range" min="25" max="55" value="42"></label>
+   <label><span>Profundidad del agua bombeando <output id="o1"></output></span><input id="prof" type="range" min="5" max="95" value="30"></label>
    <label><span>Consumo de agua al día <output id="o4"></output></span><input id="con" type="range" min="200" max="6000" step="100" value="1000"></label>
   </form>
   <div class="res" id="res" aria-live="polite"></div>
  </div>
 </div></section>
 
+<section class="band" id="instalador"><div class="in">
+ <h2>Hoja para el instalador</h2>
+ <div class="two">
+  <ul>
+   <li><strong>Inversor:</strong> SUN-6K-SG04LP1-EU, aislado, sin red. Confirmar en la etiqueta.</li>
+   <li><strong>Casa:</strong> sigue en el borne LOAD, sin cambios.</li>
+   <li><strong>Bombas:</strong> borne GEN (L y N), hoy sin usar según el propietario. Es el primero por la izquierda; después vienen LOAD y GRID.</li>
+   <li><strong>Sección:</strong> el manual de este modelo pide 8 mm² (8 AWG) en las conexiones de alterna, y otra edición 6 mm². Decidir según la protección elegida.</li>
+   <li><strong>Protección:</strong> magnetotérmico propio para GEN, de 40 A como máximo, y otro para cada bomba. La Deye absorbe hasta 1.700 W; la Bomba 1, según su etiqueta.</li></ul>
+  <ul>
+   <li><strong>Diferencial de 30 mA</strong> para las bombas. Comprobar antes cómo está unido el neutro a tierra en modo aislado: sin esa referencia podría no saltar. El manual trata esa unión en «Signal ISLAND MODE».</li>
+   <li><strong>Tierra:</strong> conductor de protección hasta cada bomba.</li>
+   <li><strong>Potencia:</strong> LOAD y GEN comparten los 6 kW del inversor.</li>
+   <li><strong>Ajuste:</strong> Gen Port Use → SmartLoad Output, 500 W, ON 90 %, OFF 70 %.</li>
+   <li><strong>Válvula de seguridad</strong> en la unión de las tuberías, según la prueba de presión.</li>
+   <li><strong>Prueba:</strong> medir intensidad de arranque y de trabajo de la Bomba 1, y comprobar que GEN corta al bajar de los límites.</li></ul>
+ </div>
+ <p class="note">Antes de abrir la tapa hay que desconectar placas, batería y alterna, y esperar el tiempo que indica el fabricante.</p>
+</div></section>
+
 <section class="band dark" id="fases"><div class="in">
- <h2>Primero control, después obra</h2>
- <p>La zanja se deja para cuando sepas cuánta agua gastas y cuánta da la Bomba 1. En todo momento sigues teniendo agua.</p>
+ <h2>Primero el Deye, después el control y al final la obra</h2>
+ <p>En todo momento sigues teniendo agua.</p>
  <div id="pasos"></div>
 </div></section>
 
 <section class="band" id="dinero"><div class="in">
- <h2>El coste completo, incluida la obra</h2>
- <p>La zanja, la mano de obra y el boletín pesan más que todo el material, así que están incluidos desde el principio.</p>
- <div class="scroll"><table id="pre"></table></div>
- <p class="note">Estimación con IVA para decidir, no una oferta. Con precio encontrado: UC300, UG65, sonda, cable 3G6 y zanja. El 3G10 y el 3G16 se extrapolan por peso de cable. El resto son estimaciones mías sin contrastar: pide presupuesto. Si hay roca, la zanja puede subir bastante.</p>
- <h3>La alternativa que merece un presupuesto: bombeo solar directo</h3>
- <p>Placas junto al Pozo 2 con su propio variador. Evita los 176 m de cable, no carga el inversor y sigue dando agua si este falla. A cambio, solo bombea con sol, probablemente exige cambiar la bomba y deja placas expuestas junto al camino. El objetivo del proyecto es llevar 230 V desde casa, y por eso no es la opción principal.</p>
+ <h2>Lista de compra y coste</h2>
+ <div class="scroll"><table class="stack" id="pre"></table></div>
+ <p class="note">Con precio encontrado en tienda: Shelly, Home Assistant Green, antena, sonda y cable; el protector de tensión toma como referencia uno genérico. El resto son estimaciones mías. Si contratas la zanja, suma entre 3.000 y 5.300 €.</p>
 </div></section>
 
-<section class="band" id="porque"><div class="in">
- <h2>Por qué está pensado así</h2>
- <div id="hall"></div>
+<section class="band soft"><div class="in">
+ <div class="two">
+  <div><h2>De qué se prescinde</h2><ul>
+   <li>Cuadro electrónico, controlador y antena en cada pozo.</li>
+   <li>Un contador por pozo: hay uno solo, en el depósito.</li>
+   <li>Protector de bomba industrial: el corte en vacío lo hace un aparato doméstico programable.</li>
+   <li>Accesorios de Deye: con la salida Smart Load no hacen falta el enchufe, el transmisor ni el medidor de energía.</li>
+   <li>Antena exterior y SAI. Si se va la luz, las bombas también paran.</li>
+   <li>Tubería y cable de mayor sección, si la bomba es de 1,1 kW o menos.</li></ul></div>
+  <div><h2>Lo que no recortaría</h2><ul>
+   <li>Diferencial, magnetotérmico y toma de tierra.</li>
+   <li>Válvula antirretorno en cada pozo y válvula de seguridad en la unión.</li>
+   <li>Analizar el agua del Pozo 2 antes de mezclarla.</li>
+   <li>Contactores: el arranque de una bomba castiga demasiado un relé doméstico.</li>
+   <li>Rebosadero libre: es el último seguro si todo falla.</li></ul></div>
+ </div>
 </div></section>
 
-<section class="band soft" id="campo"><div class="in">
+<section class="band" id="campo"><div class="in">
  <h2>Hoja de campo: qué mirar antes de comprar nada</h2>
  <p>Marca lo que vayas completando. Se guarda en este navegador.</p>
  <ul class="chk" id="chk"></ul>
 </div></section>
 
-<section class="band" id="fuentes"><div class="in">
- <h2>De dónde salen los datos</h2>
- <div class="two">
-  <div><h3>Tus documentos</h3><ul>
-   <li>KML original: coordenadas, cotas y trazados. Las cotas de Google Earth pueden desviarse varios metros.</li>
-   <li>SIGPAC y Catastro: parcelas, pendiente y arbolado del trazado.</li>
-   <li>Documento de alcance: objetivos y descripción de la instalación.</li>
-   <li>Captura del inversor del 31/12/2026: híbrido monofásico de 6 kW y 48 V, 15,30 kWh producidos ese día, batería al 95 % y 466 W de consumo a las 21:39. </li>
-   <li>Deye Cloud, consultado solo en lectura: gráfica del 31/12 y totales de diciembre. No muestra el modelo exacto del inversor.</li>
-  </ul></div>
-  <div><h3>Fabricantes y precios</h3><ul>
-   <li><a href="https://www.direktronik.se/globalassets/_product-images--pdf/5.-overvakning/5.5-automationscada/03.-lorawan-sensorer-a77/20114764_dds75_lb_lorawan_distance_detection_sensor_user_manual.pdf">Dragino DDS75-LB: manual</a> (sensor ultrasónico descartado)</li>
-   <li><a href="https://wiki.dragino.com/docs/LoRaWAN-End-Node/flow-pressure-weight-sensors/ps-lb-ps-ls/">Dragino PS-LB: manual</a> y <a href="https://iot-shop.de/en/shop/dg-ps-lb-i5-dragino-ps-lb-i5-lorawan-pressure-sensor-water-level-6404">precio</a></li>
-   <li><a href="https://resource.milesight.com/milesight/iot/document/uc300-lora-user-guide-en.pdf">Milesight UC300: manual</a> y <a href="https://www.domadoo.fr/es/accesorios-de-domotica/7719-milesight-controlador-iot-lorawan-uc300.html">precio</a></li>
-   <li><a href="https://www.domadoo.fr/es/box-domotica/7434-milesight-pasarela-lora-con-antena-externa-ug65.html">Milesight UG65: precio</a></li>
-   <li><a href="https://medias.descours-cabaud.com/d180001/medias/docus/73/ITM-VIGILEC-V1M-V1N-V.2019-ED1.19-FR-A6%20%281%29.pdf">Toscano Vigilec V1M/V1N: manual</a></li>
-   <li><a href="https://www.obramat.es/productos/cable-electrico-rv-k-3g-6mm2-negro-50m-25117300.html">Cable RV-K 3G6: precio</a> y <a href="https://es.prysmian.com/sites/es.prysmian.com/files/media/products/Energy-Class-RV-K-Eca-MAY26.pdf">pesos por sección</a></li>
-   <li><a href="https://www.habitissimo.es/presupuestos/excavar-zanjas">Zanja: referencia de unos 15 €/m</a></li>
-   <li><a href="https://www.chj.es/es-es/ciudadano/tramitesysolicitudes/Documents/Usos%20privativos%20del%20agua/Hoja%20Informativa%20subterraneas%20hasta%207000%20art%2054%202%20TRLA%20CHJ%20v1_2024.pdf">Pozos de hasta 7.000 m³/año: guía de la CHJ</a> (orientativa; tu cuenca es otra)</li>
-  </ul></div>
- </div>
- <p>Los cálculos detallados están en <a href="https://github.com/SADOCKDOG/proyecto-suministro-agua/blob/main/PROPUESTA%20CLAUDE/MEMORIA_TECNICA.md">la memoria técnica</a>. Para ver el trazado en Google Earth, abre <a href="Propuesta_Claude.kml">Propuesta_Claude.kml</a>.</p>
+<section class="band soft" id="fuentes"><div class="in">
+ <h2>Fuentes</h2>
+ <p>Las distancias salen de tu KML; la parcela y el arbolado, de SIGPAC y Catastro; los datos de energía, de Deye Cloud, consultado solo en lectura. Los cálculos están en <a href="https://github.com/SADOCKDOG/proyecto-suministro-agua/blob/main/PROPUESTA%20CLAUDE/MEMORIA_TECNICA.md">la memoria técnica</a> y el trazado, en <a href="Propuesta_Claude.kml">el archivo de Google Earth</a>.</p>
+ <ul>
+  <li><a href="https://www.shelly.com/es/blogs/documentation/kbsa-preventing-dry-run-damage-in-home-water-pumps">Shelly: evitar que una bomba trabaje en seco</a></li>
+  <li><a href="https://www.shelly.com/es/blogs/documentation/shelly-pro-em-50">Shelly Pro EM-50</a> y su <a href="https://www.pccomponentes.com/medidor-de-energia-shelly-pro-em-50a-wi-fi-50a-2-canales-din-control-de-contactor">precio</a>; <a href="https://www.pccomponentes.com/shelly-rele-wi-fi-lan-bt-din-pro-2">Shelly Pro 2, precio</a></li>
+  <li><a href="https://docs.dragino.com/docs/LoRaWAN-End-Node/flow-pressure-weight-sensors/sw3l-lb/">Dragino SW3L-LB, caudalímetro</a>; <a href="https://wiki.dragino.com/docs/LoRaWAN-End-Node/flow-pressure-weight-sensors/ps-lb-ps-ls/">Dragino PS-LB, sonda</a></li>
+  <li><a href="https://exp-tech.de/en/products/dragino-lps8v2-868mhz-indoor-lorawan-gateway">Dragino LPS8v2, antena</a>; <a href="https://www.domadoo.fr/es/7046-nabu-casa-box-domotique-home-assistant-green-0860011789703.html">Home Assistant Green</a></li>
+  <li>Bombas Deye: <a href="https://es.deyepump.com/product/solar-submersible-pump/3-inch-solar-ac-dc-pump-controller-4001500w-plastic-impeller.html">curvas de 3 pulgadas</a> y <a href="https://es.deyepump.com/product/solar-pump-controller/solar-autoswitch-ac-dc-pump-controller-11003000w.html">controlador AC/DC</a>. También el catálogo de 2026 y el manual técnico del controlador, aportados en PDF</li>
+  <li>Función Smart Load en los manuales de Deye: <a href="https://cdn.shopify.com/s/files/1/0549/8073/9127/files/Deye_sun-3.6-6k-sg03lp1-eu.pdf">SG03LP1</a>, <a href="https://www.deyeinverter.com/deyeinverter/2026/12/07/B-Manual-SUN--3-6-K-SG04LP1-EU-SM2-20261207-en-u7Aw.pdf">SG04LP1</a>, y el manual del SUN-6K-SG04LP1-EU aportado en PDF; <a href="https://www.deyeinverter.com/deyeinverter/2025/08/12/rand/5761/%5Bb%5Dmanual_sun-3.6-10k-sg05lp1-eu-am2-p_20250812_en.pdf">SG05LP1</a>, <a href="https://www.deyeinverter.com/deyeinverter/2026/05/08/rand/1480/%E3%80%90b%E3%80%91manual_%20sun-3-6k-sg06lp1-eu-cm2_20260508_en.pdf">SG06LP1</a> y OG03LP1</li>
+  <li>Deye, alternativa con enchufe: <a href="https://www.deyeinverter.com/deyeinverter/2026/09/05/CommissioningStepsofTheSmartDevices.pdf">guía de puesta en marcha</a>, <a href="https://www.deyeinverter.com/deyeinverter/2026/05/25/BDatasheetSmartPlug20260522en.pdf">ficha del enchufe</a>, <a href="https://suministrosdelsol.com/es/inversores-deye/2826-37846-deye-lora-smart-plug-siun-smart-plug01p1-f.html">precio del enchufe</a> y <a href="https://suministrosdelsol.com/en/deye-inverters/2798-deye-smart-transmitter-lora-sun-smart-tx01.html">precio del transmisor</a></li>
+  <li><a href="https://www.manomano.es/p/estabilizador-de-voltaje-ulisem-protector-contra-sobretensiones-de-230-v-y-40-a-regulador-de-voltaje-dispositivo-de-proteccion-para-riel-din-88443782">protector de tensión</a>; <a href="https://www.obramat.es/productos/cable-electrico-rv-k-3g-6mm2-negro-50m-25117300.html">cable 3G6</a></li>
+ </ul>
 </div></section>
 
 <script>
@@ -237,8 +298,8 @@ const ln=(ks,c,w,d='',o='')=>`<polyline points="${ks.map(pt).join(' ')}" fill="n
 const tag=(x,y,t,c,a='start')=>`<text x="${x}" y="${y}" fill="${c}" text-anchor="${a}" font-size="16" font-weight="700" paint-order="stroke" stroke="#e4ecdf" stroke-width="5">${t}</text>`;
 const agua='#0b72b5',luz='#d9480f',gris='#5e6f74';
 const esc={
- hoy:{n:'Hoy',c:'La Bomba 1 llena el depósito y el agua baja a casa por gravedad. El Pozo 2 funciona con generador y no está conectado.',s:()=>tag(330,470,'Impulsión actual, 166 m',agua)},
- cla:{n:'Propuesta',c:'El Pozo 2 se une a la tubería de la Bomba 1: 188 m de tubo y 240 m de zanja. La tubería existente hace el resto.',s:()=>ln(['P2','A','B1'],agua,6,'12 9','-7,2')+ln(['V','A','P2'],luz,4,'','4,-7')+tag(62,300,'Tubería',agua)+tag(62,320,'nueva 188 m',agua)+tag(255,150,'Cable 176 m',luz)+`<circle cx="${X(95.2)-6}" cy="${Y(141.9)}" r="16" fill="none" stroke="${agua}" stroke-width="3"/>`+tag(330,470,'Tubería que se comparte',agua)}
+ hoy:{n:'Hoy',c:'Un programador horario enciende la Bomba 1. El agua baja a casa por gravedad. El Pozo 2 funciona con generador y no está conectado.',s:()=>tag(330,470,'Impulsión actual, 166 m',agua)},
+ cla:{n:'Solución definitiva',c:'Un cable nuevo y 188 m de tubería conectan el Pozo 2. Las dos bombas se mandan desde la sala de baterías.',s:()=>ln(['P2','A','B1'],agua,6,'12 9','-7,2')+ln(['V','A','P2'],luz,4,'','4,-7')+tag(62,300,'Tubería',agua)+tag(62,320,'nueva 188 m',agua)+tag(255,150,'Cable 176 m',luz)+`<circle cx="${X(95.2)-6}" cy="${Y(141.9)}" r="16" fill="none" stroke="${agua}" stroke-width="3"/>`+tag(330,470,'Tubería que se comparte',agua)}
 };
 const arb=[[40,60],[90,110],[470,90],[510,150],[480,330],[520,390],[430,520],[500,560],[60,470],[45,540],[210,560],[330,600],[395,640],[60,395],[380,545],[430,55],[225,640],[190,470]];
 function plano(k){
@@ -253,16 +314,6 @@ function plano(k){
 }
 $('tabs').innerHTML=Object.entries(esc).map(([k,e])=>`<button type="button" data-k="${k}">${e.n}</button>`).join('');
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)plano(b.dataset.k)};plano('cla');
-
-const H=[
-['Sonda sumergida en lugar de ultrasonidos','Los sensores de ultrasonidos consultados no miden los últimos 28 cm y sufren con la condensación. En un depósito de 3 m dejarían sin ver justo la zona de parada.','Cuesta unos 96 € y tiene entrada para la boya.'],
-['Una tubería compartida','Las bombas nunca trabajan a la vez, así que una segunda subida al depósito no aporta caudal.','Una rotura del tramo común afecta a los dos pozos. La reserva da tiempo a repararla.'],
-['Órdenes que caducan','La bomba no recibe «enciende», sino «funciona 25 minutos». Si se pierde la comunicación, se detiene sin que nadie actúe.','A 2 m³/h entran como mucho unos 830 litros de más. Caben unos 3.000.'],
-['Bombear por la tarde, con la batería llena','Cuando la batería llega al 100 %, el inversor frena las placas. Ese sol sobrante es el mejor momento para bombear.','La decisión usa carga de batería, hora y potencia libre, no la producción visible.'],
-['Una bomba pequeña y sin prisa','Con 1,1 kW se puede llenar durante varias horas de sol y convivir con la casa en un inversor de 6 kW. Además, basta un cable más fino.','Hay que confirmar con la curva de la bomba que alcanza la altura.'],
-['Un modo manual en cada pozo','Si falla la electrónica, se bombea girando un selector. La protección en seco sigue activa.','En manual hay que vigilar el nivel, como hoy.'],
-['Analizar el agua antes de mezclarla','El Pozo 2 pasará al mismo depósito que usa la casa. Su agua se analiza antes de abrir la zanja.','Según el resultado puede hacer falta tratamiento.']];
-$('hall').innerHTML=H.map(h=>`<article class="f"><h3>${h[0]}</h3><p>${h[1]}</p><p class="fix"><b>A tener en cuenta.</b> ${h[2]}</p></article>`).join('');
 
 // Perfil: distancia acumulada / cota
 {const x=d=>70+d*2.55,y=z=>350-(z-600)*3.1,T=[[0,632.6],[124.3,640.4],[188.5,644.6],[359.4,686.2]];
@@ -279,9 +330,9 @@ ${lab(0,632.6,'Pozo 2','633 m','start',14)}${lab(124.3,640.4,'Arqueta','640 m')}
 <text x="${x(300)}" y="${y(645)}" text-anchor="middle" font-size="16" font-weight="700" fill="#12262d">Tubería existente, unos 170 m</text>
 <text x="${x(300)}" y="${y(620)}" text-anchor="middle" font-size="14" fill="#12262d">Altura exagerada para que se aprecie. Profundidad del pozo ilustrativa.</text>`;}
 
-const uni=[['Zanja',399,240,20],['Tubería nueva',348,188,2.7]];
-const eur=[348*2.7+399*20,188*2.7+240*20];
-$('bars').innerHTML=[...uni.map(u=>[u[0],u[1],u[2],'m']),['Coste de zanja y tubo',Math.round(eur[0]/100)*100,Math.round(eur[1]/100)*100,'€']].map(([t,a,b,u])=>`<div class="bar"><strong>${t}</strong><div><u style="width:100%"></u><span>${nf(a)} ${u}</span></div><div class="m"><u style="width:${b/a*100}%"></u><span>${nf(b)} ${u}</span></div></div>`).join('')+'<p class="note">Gris: tubería independiente. Azul: tubería compartida, la opción elegida. Supone 20 €/m de zanja y 2,70 €/m de tubo.</p>';
+const uni=[['Zanja',399,240,20],['Tubería nueva',348,188,1.75]];
+const eur=[348*1.75+399*20,188*1.75+240*20];
+$('bars').innerHTML=[...uni.map(u=>[u[0],u[1],u[2],'m']),['Coste de zanja y tubo',Math.round(eur[0]/100)*100,Math.round(eur[1]/100)*100,'€']].map(([t,a,b,u])=>`<div class="bar"><strong>${t}</strong><div><u style="width:100%"></u><span>${nf(a)} ${u}</span></div><div class="m"><u style="width:${b/a*100}%"></u><span>${nf(b)} ${u}</span></div></div>`).join('')+'<p class="note">Gris: tubería independiente. Azul: tubería compartida, la opción elegida. Supone zanja contratada a 20 €/m y tubo de Ø40 a 1,75 €/m. Si cavas tú, el ahorro es de trabajo y alquiler.</p>';
 
 // Depósito
 {const y=p=>390-p*3.4,n=[[100,'Borde, 3 m','',0],[96,'Boya de nivel alto','36.200 L · avisa y para',-4],[92,'Parada normal','34.700 L',18],[75,'Arranque con sol','28.300 L',0],[30,'Aviso de reserva','11.300 L',0]];
@@ -300,7 +351,7 @@ const CAM={ // recorridos del agua
  b1:`580,${yT(580)+20} `+via([740],20)+` 785,${yT(785)+20} 785,62 830,62 830,84`,
  p2:via([90,270,430,580],20),
  casa:`875,205 875,${yT(875)+42} `+via([800,740,580,430,300],42)+' 300,392',
- luz:via([255,430,580],9),luz2:via([90,255],9)};
+ luz:via([190,430,580],9),luz2:via([190,90],9)};
 const RAD={dep:[900,66],b1:[628,262],p2:[142,318],ant:[262,262]};
 function Escena(id,nueva,pasos){
  const el=$(id),S=7,uid=id;
@@ -327,12 +378,12 @@ function Escena(id,nueva,pasos){
  if(nueva)s+=`<path d="M922 84V186" stroke="${TI}" stroke-width="3"/><rect x="916" y="180" width="12" height="20" rx="3" fill="${TI}"/><rect x="884" y="62" width="44" height="22" rx="4" fill="#0a3d4d"/><path d="M900 62V44" stroke="#0a3d4d" stroke-width="4"/><circle cx="940" cy="93" r="7" fill="${NA}"/>`;
  // casa
  s+=`<rect x="205" y="322" width="110" height="74" fill="#fbf6ea"/><rect x="275" y="322" width="40" height="74" fill="#e3dac4"/><path d="M192 324L260 274L328 324Z" fill="#b9562f"/><path d="M260 274L328 324H275Z" fill="#96431f"/><path d="M212 312l36-27 12 9-36 27z" fill="#1d3f66" stroke="#dfe9f2" stroke-width="2"/><rect x="246" y="352" width="24" height="44" fill="#6d5236"/><rect x="217" y="342" width="20" height="20" fill="#8fc4dc"/>`;
- if(nueva)s+=`<path d="M262 276V236" stroke="${TI}" stroke-width="4"/><path d="M252 236h20M255 246h14" stroke="${TI}" stroke-width="3"/><g><rect x="284" y="352" width="24" height="34" rx="3" fill="#fff" stroke="#0a3d4d" stroke-width="2"/><rect data-e="bat" x="287" y="360" width="18" height="23" fill="#1b7a43"/></g>`+cuadro('b1',604,284)+cuadro('p2',112,340);
- else s+=`<rect x="604" y="300" width="34" height="40" rx="4" fill="#eef2f2" stroke="#4d6168" stroke-width="3"/><path data-e="palanca" d="M621 322L611 310" stroke="${NA}" stroke-width="6" stroke-linecap="round"/><path d="M621 340V350" stroke="#5e6f74" stroke-width="5"/><g data-e="gen"><rect x="118" y="366" width="62" height="34" rx="5" fill="#c43d2b"/><rect x="126" y="374" width="24" height="16" fill="#7e2418"/><circle cx="166" cy="382" r="8" fill="#2b2b2b"/></g><g data-e="humo" visibility="hidden" fill="#7d8b90"><circle cx="186" cy="356" r="8" opacity=".7"/><circle cx="196" cy="338" r="11" opacity=".45"/></g><path d="M90 ${yT(90)-6}H50V${yT(50)-34}" fill="none" stroke="#0a4f80" stroke-width="8"/><path data-e="suelto" d="M50 ${yT(50)-34}q-22 0-24 34" fill="none" stroke="#5fb0dd" stroke-width="7" stroke-dasharray="10 7" visibility="hidden"/><g data-e="per" fill="${TI}"><circle cx="0" cy="-46" r="9"/><path d="M-8-35h16l3 20h-6v15h-4V-14h-2V0h-4V-15h-6z"/></g>`;
+ if(nueva)s+=`<path d="M262 276V236" stroke="${TI}" stroke-width="4"/><path d="M252 236h20M255 246h14" stroke="${TI}" stroke-width="3"/><g><rect x="284" y="352" width="24" height="34" rx="3" fill="#fff" stroke="#0a3d4d" stroke-width="2"/><rect data-e="bat" x="287" y="360" width="18" height="23" fill="#1b7a43"/></g>`+`<g><path d="M128 392V402" stroke="#5e6f74" stroke-width="5"/><rect x="112" y="350" width="34" height="42" rx="5" fill="#fff" stroke="#4d6168" stroke-width="3"/><rect x="117" y="358" width="24" height="11" rx="2" fill="#20292c"/><circle data-e="ctl" cx="129" cy="381" r="5" fill="#9aa9ae"/></g><g><rect x="168" y="330" width="46" height="60" rx="5" fill="#fff" stroke="${NA}" stroke-width="4"/><circle data-e="led-b1" cx="181" cy="350" r="7" fill="#9aa9ae"/><circle data-e="led-p2" cx="201" cy="350" r="7" fill="#9aa9ae"/><path d="M176 368h30M176 377h30" stroke="#5e6f74" stroke-width="3"/></g><g><rect x="768" y="96" width="34" height="40" rx="5" fill="#fff" stroke="${AZ}" stroke-width="4"/><g data-e="rueda"><path d="M774 116h22M785 105v22" stroke="${AZ}" stroke-width="4"/></g><path d="M768 100l-10-16" stroke="#0a3d4d" stroke-width="4"/></g>`+flujo('w-b1',CAM.luz).replace('#8fe0ff','#ffd9a8')+flujo('w-p2',CAM.luz2).replace('#8fe0ff','#ffd9a8');
+ else s+=`<rect x="166" y="334" width="44" height="52" rx="5" fill="#fff" stroke="#4d6168" stroke-width="3"/><circle cx="188" cy="353" r="14" fill="#eef2f2" stroke="#20292c" stroke-width="4"/><path data-e="palanca" d="M188 353L180 346" stroke="${NA}" stroke-width="4" stroke-linecap="round"/><circle data-e="led-b1" cx="188" cy="377" r="5" fill="#9aa9ae"/><g data-e="gen"><rect x="100" y="372" width="58" height="34" rx="5" fill="#c43d2b"/><rect x="107" y="379" width="22" height="15" fill="#7e2418"/><circle cx="144" cy="387" r="7" fill="#2b2b2b"/></g><g data-e="humo" visibility="hidden" fill="#7d8b90"><circle cx="150" cy="362" r="7" opacity=".7"/><circle cx="156" cy="346" r="10" opacity=".45"/></g><path d="M90 ${yT(90)-6}H50V${yT(50)-34}" fill="none" stroke="#0a4f80" stroke-width="8"/><path data-e="suelto" d="M50 ${yT(50)-34}q-22 0-24 34" fill="none" stroke="#5fb0dd" stroke-width="7" stroke-dasharray="10 7" visibility="hidden"/><g data-e="per" fill="${TI}"><circle cx="0" cy="-46" r="9"/><path d="M-8-35h16l3 20h-6v15h-4V-14h-2V0h-4V-15h-6z"/></g>`;
  // radio
  if(nueva)s+=['dep','b1','p2'].map(k=>`<path data-e="r-${k}" d="${arco(RAD.ant,RAD[k])}" fill="none" stroke="${TI}" stroke-width="2.5" stroke-dasharray="3 8" visibility="hidden"/><circle data-e="pk-${k}" r="9" fill="${NA}" stroke="#fff" stroke-width="3" visibility="hidden"/>`).join('')+`<g data-e="corte" visibility="hidden"><circle cx="262" cy="222" r="24" fill="#fff" stroke="#c02626" stroke-width="5"/><path d="M250 210l24 24M274 210l-24 24" stroke="#c02626" stroke-width="5"/></g>`;
  // rótulos
- s+=tx(90,nueva?300:345,'Pozo 2')+tx(332,308,'Vivienda','start').replace('<text','<text class="tv"')+tx(456,434,'Arqueta','start',20)+tx(nueva?566:530,nueva?316:326,'Bomba 1','end')+tx(887,nueva?32:66,'Depósito');
+ s+=(nueva?tx(60,372,'Pozo 2')+tx(160,322,'Cuadro','middle',18):tx(90,345,'Pozo 2'))+tx(332,308,'Vivienda','start').replace('<text','<text class="tv"')+tx(456,434,'Arqueta','start',20)+tx(nueva?566:530,nueva?316:326,'Bomba 1','end')+tx(887,nueva?32:66,'Depósito');
  s+=tx(985,565,'Esquema sin escala','end',18,400);
  s+=`<g class="av" data-e="av" visibility="hidden"><rect x="340" y="20" width="430" height="52" rx="8" fill="#fff" stroke="#c02626" stroke-width="3"/><text data-e="avt" x="555" y="54" text-anchor="middle" font-size="24" font-weight="700" fill="#a01c1c"></text></g>`;
  el.innerHTML=`<div class="scroll"><svg viewBox="0 0 1000 580" role="img" aria-label="${nueva?'Animación del sistema propuesto':'Animación del sistema actual'}">${s}</svg></div>
@@ -350,15 +401,15 @@ function Escena(id,nueva,pasos){
   for(const k of['b1','p2']){const on=v[k]||(k==='p2'&&v.gen)||(k==='b1'&&v.seco1&&!nueva);E['mot-'+k].setAttribute('fill',on?'#1b7a43':'#5e6f74');const x=k==='b1'?580:90;E['gira-'+k].setAttribute('transform',on?`rotate(${t*400%360} ${x} ${yT(x)+118})`:'');
    const sec=v['seco'+(k==='b1'?1:2)],h=sec?14:82;E['agua-'+k].setAttribute('height',h);E['agua-'+k].setAttribute('y',yT(x)+148-h);
    if(E['led-'+k])E['led-'+k].setAttribute('fill',sec?'#d92b2b':on?'#25b45b':'#9aa9ae')}
-  ver('rebosa',v.reb);ver('humo',v.gen);ver('suelto',v.gen);
-  if(E.palanca)E.palanca.setAttribute('d',v.b1||v.seco1?'M621 322L631 310':'M621 322L611 310');
+  for(const k of['b1','p2']){ver('w-'+k,v[k]);if(E['w-'+k])E['w-'+k].setAttribute('stroke-dashoffset',off)}if(E.rueda)E.rueda.setAttribute('transform',v.b1||v.p2?`rotate(${t*300%360} 785 116)`:'');if(E.ctl)E.ctl.setAttribute('fill',v.p2?'#25b45b':'#9aa9ae');ver('rebosa',v.reb);ver('humo',v.gen);ver('suelto',v.gen);
+  if(E.palanca)E.palanca.setAttribute('d',v.b1||v.seco1?'M188 353L197 346':'M188 353L180 346');
   if(E.per){const x=v.per===undefined?335:v.per;E.per.setAttribute('transform',`translate(${x} ${yT(Math.min(x,1000))-3})`)}
   E.sol.setAttribute('opacity',v.noche?.25:1);
   if(E.bat){const h=23*v.bat/100;E.bat.setAttribute('height',h);E.bat.setAttribute('y',383-h)}
   if(nueva){ver('corte',v.corte);for(const k of['dep','b1','p2']){const d=v.rad&&v.rad[k];ver('r-'+k,d);ver('pk-'+k,d);if(d){const g=E['r-'+k],L=g.getTotalLength();let z=(t*.55)%1;if(d<0)z=1-z;const c=g.getPointAtLength(z*L);E['pk-'+k].setAttribute('cx',c.x);E['pk-'+k].setAttribute('cy',c.y)}}}
   ver('av',v.av);q('.avm').hidden=!v.av;q('.avm').textContent=v.av||'';if(v.av)E.avt.textContent=v.av;
   const m=k=>v['seco'+(k==='b1'?1:2)]?(nueva?'Sin agua: cortada':'En seco'):v[k]?'Bombeando':(k==='p2'&&v.gen)?'Con generador':k==='p2'?'Parado':'Parada';
-  const L=nueva?[['Nivel',Math.round(n)+' %'],['Batería',v.bat+' %'],['Casa',String(v.kw).replace('.',',')+' kW'],['Bomba 1',m('b1')],['Pozo 2',m('p2')]]:[['Nivel',v.ve?'Visto a pie':'Nadie lo sabe'],['Bomba 1',m('b1')],['Pozo 2',m('p2')]];
+  const L=nueva?[['Nivel',Math.round(n)+' %'],['Batería',v.bat+' %'],['Consumo total',String(v.kw).replace('.',',')+' kW'],['Tensión',(v.v||231)+' V'],['Bomba 1',m('b1')],['Pozo 2',m('p2')],['Entra al depósito',v.b1?'33 L/min de Bomba 1':v.p2?'40 L/min de Pozo 2':'0 L/min']]:[['Nivel',v.ve?'Visto a pie':'Nadie lo sabe'],['Bomba 1',m('b1')],['Pozo 2',m('p2')]];
   const h=L.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');if(q('.est').innerHTML!==h)q('.est').innerHTML=h;
   if(i!==prev){prev=i;q('.exp h3').textContent=p.n;q('.exp p').textContent=p.x;el.querySelectorAll('.pasos button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
  }
@@ -371,56 +422,69 @@ function Escena(id,nueva,pasos){
  q('[data-a=play]').textContent='Reproducir';pinta();
  return{T,ir,ver(x){manual=true;pon(false);t=x;pinta()}};
 }
+
 const hoy=Escena('anim-hoy',false,[
  {n:'La casa gasta agua',x:'El agua baja del depósito por su propio peso, pasa por la arqueta y llega a la vivienda. No necesita electricidad.',v:()=>({n0:72,n1:48,casa:1})},
  {n:'Hay que subir a mirar',x:'No hay medidor de nivel. Para saber cuánta agua queda, alguien tiene que ir hasta el depósito.',v:f=>({n0:48,n1:40,casa:1,per:335+Math.min(1,f*1.35)*445,ve:f>.74})},
- {n:'Se enciende la Bomba 1',x:'La bomba sube el agua por 166 metros de tubería. Hay que encenderla y acordarse de apagarla.',v:()=>({n0:40,n1:92,b1:1,per:655})},
- {n:'Si nadie la apaga, rebosa',x:'Sin parada automática, el depósito se desborda: se pierden agua y energía.',v:()=>({n0:97,n1:100,b1:1,reb:1,av:'Se desborda'})},
+ {n:'El programador enciende',x:'Un programador de rueda da corriente a la Bomba 1 a unas horas fijas. El agua sube por 166 metros de tubería.',v:()=>({n0:40,n1:92,b1:1})},
+ {n:'No sabe si está lleno',x:'El programador solo mira la hora. Si el depósito se llena antes, rebosa y se pierden agua y energía.',v:()=>({n0:97,n1:100,b1:1,reb:1,av:'Se desborda'})},
  {n:'Si el pozo se seca',x:'La bomba no tiene protección. Si se queda sin agua y sigue girando, se puede quemar.',v:()=>({n0:60,n1:60,seco1:1,av:'Bomba trabajando en seco'})},
- {n:'El Pozo 2 está aparte',x:'Depende de un generador de gasolina y su agua no llega al depósito.',v:()=>({n0:60,n1:52,casa:1,gen:1,per:205})}
+ {n:'El Pozo 2 está aparte',x:'Depende de un generador de gasolina y su agua no llega al depósito.',v:()=>({n0:60,n1:52,casa:1,gen:1,per:225})}
 ]);
 const nuevo=Escena('anim-nuevo',true,[
- {n:'La sonda mide',x:'Cada 10 minutos la sonda a pilas envía el nivel por radio a la antena del tejado. No necesita enchufe.',v:()=>({n0:79,n1:74,casa:1,bat:86,kw:.5,rad:{dep:-1}})},
- {n:'La casa decide',x:'El mini-PC comprueba que hay sol, la batería está alta y la casa gasta poco. Entonces envía la orden a la Bomba 1, válida solo 25 minutos.',v:()=>({n0:74,n1:74,bat:92,kw:.5,rad:{b1:1}})},
- {n:'Llena la Bomba 1',x:'El controlador del cuadro, que hace de PLC, arranca la bomba y cuenta los litros. La orden se renueva mientras todo va bien.',v:()=>({n0:74,n1:92,b1:1,bat:94,kw:.5,rad:{b1:-1,dep:-1}})},
- {n:'Para al 92 %',x:'Al llegar al nivel previsto, la casa ordena parar. Si fallara, quedan la caducidad de la orden, la boya y el rebosadero.',v:()=>({n0:92,n1:92,bat:96,kw:.5,rad:{b1:1}})},
- {n:'Le toca al Pozo 2',x:'Otro día bombea el Pozo 2 por la misma tubería. Nunca funcionan los dos a la vez.',v:()=>({n0:74,n1:92,p2:1,bat:93,kw:.6,rad:{p2:-1,dep:-1}})},
- {n:'Si un pozo se seca',x:'El propio cuadro lo detecta y corta la bomba en segundos. La casa avisa al móvil y pone en marcha el otro pozo.',v:f=>f<.5?{n0:74,n1:74,seco2:1,bat:91,kw:.6,rad:{p2:-1},av:'Pozo 2 sin agua: corte'}:{n0:64,n1:84,seco2:1,b1:1,bat:91,kw:.6,rad:{b1:1}}},
- {n:'Si la casa gasta mucho',x:'Cuando el consumo total pasa de 5,3 kW, la bomba se detiene y deja la potencia a la casa. Después continúa.',v:f=>f<.55?{n0:80,n1:80,bat:90,kw:4.6,rad:{b1:1},av:'Pausa: prioridad a la casa'}:{n0:75.1,n1:84,b1:1,bat:90,kw:.7,rad:{b1:-1}}},
- {n:'Si se pierde la radio',x:'Nadie renueva la orden, así que caduca y la bomba se para sola en 25 minutos como máximo. El agua sigue bajando a casa.',v:f=>f<.5?{n0:78,n1:82,b1:1,bat:90,kw:.5,corte:1,av:'Sin radio: orden a punto de caducar'}:{n0:81,n1:79,casa:1,bat:90,kw:.5,corte:1,av:'Orden caducada: bomba parada'}}
+ {n:'Mide el nivel',x:'La sonda envía el nivel por radio cada 10 minutos. Al bajar del 75 %, el sistema se prepara para llenar.',v:()=>({n0:79,n1:74,casa:1,bat:86,kw:.5,rad:{dep:-1}})},
+ {n:'Consulta al Deye y arranca',x:'El Deye comprueba el sol y la batería, y activa su salida Smart Load. El cuadro arranca entonces la Bomba 1.',v:f=>({n0:74,n1:76,b1:f>.35,bat:92,kw:f>.35?1.7:.5})},
+ {n:'Mide el caudal que entra',x:'Un solo caudalímetro en la entrada del depósito. Como funciona la Bomba 1, esos litros son suyos.',v:()=>({n0:76,n1:91,b1:1,bat:94,kw:1.7,rad:{dep:-1}})},
+ {n:'Corte: depósito lleno',x:'Al 92 % se corta la bomba. La boya avisa si el nivel sigue subiendo, y cada orden caduca sola a los 25 minutos.',v:f=>({n0:91,n1:92,b1:f<.35,bat:95,kw:f<.35?1.7:.5,rad:{dep:-1},av:f<.35?'':'Depósito lleno: bomba parada'})},
+ {n:'Corte: batería baja',x:'Si la batería baja del 70 %, el propio Deye corta la salida. No depende de Internet ni de la central.',v:f=>({n0:78,n1:80,b1:f<.4,bat:f<.4?71:69,kw:f<.4?1.8:.6,av:f<.4?'':'Batería baja: bomba parada'})},
+ {n:'Corte: consumo alto',x:'El medidor suma el consumo de la casa y el de la bomba. Si pasa de 5,3 kW, la bomba se detiene.',v:f=>({n0:80,n1:82,b1:f<.4,bat:90,kw:f<.4?5.4:4.2,av:f<.4?'':'Mucho consumo: bomba parada'})},
+ {n:'Corte: sobretensión',x:'Un protector del cuadro corta por encima de unos 255 V y vuelve a conectar cuando la tensión se normaliza.',v:f=>({n0:82,n1:84,b1:f<.4,bat:90,kw:f<.4?1.7:.5,v:f<.4?232:263,av:f<.4?'':'Sobretensión: corriente cortada'})},
+ {n:'Bomba en vacío: entra la otra',x:'Sin agua, la bomba gasta menos. La otra pinza lo nota en unos segundos, la corta y arranca la otra. El caudal pasa a contarse al Pozo 2.',v:f=>f<.35?{n0:74,n1:74,seco1:1,bat:91,kw:.5,av:'Bomba 1 en vacío: cortada'}:{n0:70,n1:86,seco1:1,p2:1,bat:91,kw:1.7,rad:{dep:-1}}}
 ]);
 window.escenas={hoy,nuevo};
-
 function calc(){
- const pr=+$('prof').value,q=+$('q').value,r=+$('ren').value/100,c=+$('con').value;
- $('o1').textContent=pr+' m';$('o2').textContent=nf(q,1)+' m³/h';$('o3').textContent=nf(r*100)+' %';$('o4').textContent=nf(c)+' L';
- const hf=10.67*360*(q/3600)**1.852/(145**1.852*.0408**4.87),h=53.5+3+pr+hf+3,p=h*q*2.725/r,k=h*.002725/r,hr=c/1000/q,casa=5000-p,dv=2*185*p/(48*10*230)/230*100;
- $('res').innerHTML=[[nf(h)+' m','altura que debe vencer la bomba'],[nf(p/1000,1)+' kW','consumo eléctrico de la bomba'],[nf(hr,1)+' h/día','de bombeo para reponer lo gastado'],[nf(c/1000*k,1)+' kWh/día','de energía solar'],[nf(37700/c)+' días','de agua con el depósito lleno'],[casa>0?nf(casa/1000,1)+' kW':'Sin margen','máximo en casa para poder arrancar']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')+`<div id="aviso"></div>`;
- $('aviso').textContent=p>3000?'La bomba sería demasiado grande para convivir con la casa en 6 kW. Baja el caudal: tardará más, pero el depósito da margen.':dv>5?'El cable 3G10 se queda corto: habría que subir de sección.':hr>5?'Necesitas más de 5 horas al día: en invierno habría que repartir entre los dos pozos o subir el caudal.':`Encaja: cable 3G10 con una caída del ${nf(dv,1)} % y bombeo dentro de las horas de sol. Falta confirmar la curva de la bomba, el arranque y que el pozo dé ese caudal.`;
+ const pr=+$('prof').value,c=+$('con').value,K=[[0,165],[.6,146],[1.2,140],[1.8,121],[2.4,102],[3,83],[3.6,68],[3.9,51],[4.2,32]];
+ $('o1').textContent=pr+' m';$('o4').textContent=nf(c)+' L';
+ const B=q=>{for(let i=1;i<K.length;i++)if(q<=K[i][0]){const[a,b]=K[i-1],[d,e]=K[i];return b+(e-b)*(q-a)/(d-a)}return 0},Sy=q=>53.5+3+pr+3+10.67*360*(q/3600)**1.852/(145**1.852*.0326**4.87);
+ let q=0;while(q<4.2&&B(q+.01)>Sy(q+.01))q+=.01;
+ const ok=q>.5,hr=c/1000/q;
+ $('res').innerHTML=[[ok?nf(q,1)+' m³/h':'Casi nada','caudal que llegaría al depósito'],[nf(Sy(ok?q:0))+' m','altura total que vence'],[ok?nf(hr,1)+' h/día':'—','de bombeo para reponer lo gastado'],[nf(37700/c)+' días','de agua con el depósito lleno']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')+'<div id="aviso"></div>';
+ $('aviso').textContent=!ok?'Con el agua tan profunda esta bomba no sirve. Habría que elegir un modelo con más altura.':q<1.2?'Funcionaría con poco caudal. Conviene comparar con el modelo de 1.500 W.':'Encaja. Falta comprobar que el pozo da ese caudal sin secarse.';
 }
 $('f').addEventListener('input',calc);$('f').addEventListener('submit',e=>e.preventDefault());calc();
-
 const F=[
-['Fase 0: medir','Antes de comprar',['Placas de las dos bombas','Ensayo de caudal del Pozo 2 y analítica','Diámetro y prueba de presión de la tubería'],'Sabes si vale la bomba del Pozo 2 y si puedes compartir la tubería.'],
-['Fase 1: automatizar lo que ya tienes','Sin zanjas',['Sonda y boya en el depósito','Cuadro nuevo en la Bomba 1','Antena, mini-PC y lectura del inversor'],'El depósito se llena solo con sol y avisa al móvil. Empiezas a medir tu consumo.'],
-['Decisión','Tras unas 4 a 8 semanas de datos',['¿Cuánta agua gastas?','¿Cuánta da la Bomba 1 sin secarse?'],'Confirmas si el Pozo 2 debe repartir la carga o basta como reserva, y el tamaño de su bomba.'],
-['Fase 2: conectar el Pozo 2','La obra',['240 m de zanja con agua, luz y tubo de reserva','Cuadro igual al de la Bomba 1','Unión con antirretorno y válvula de seguridad'],'Los dos pozos funcionan. Adiós al generador como fuente habitual.'],
-['Fase 3: reparto y pruebas','Puesta a punto',['Reparto por m³ y descansos','Simular pozo seco, radio caída y exceso de consumo','Entrega de esquemas y copia de seguridad'],'Cada fallo se ha provocado y la bomba ha parado sola.']];
+['Fase 1: Smart Load','Trabajo de instalador, sin obra',['Confirmar modelo y salida GEN libre','Pasar la Bomba 1 a la salida GEN','Ajustar 500 W, 90 % y 70 %'],'La bomba ya no gasta batería de más. El programador sigue puesto.'],
+['Fase 2: cuadro y depósito','Sin zanjas',['Cuadro junto al inversor','Sonda, boya y caudalímetro a pilas','Central y avisos al móvil'],'Todos los cortes activos con la Bomba 1. Se retira el programador y empiezas a medir el agua.'],
+['Fase 3: medir y decidir','Unas 4 a 8 semanas',['Consumo diario de agua','Caudal de la Bomba 1','Medidas y analítica del Pozo 2'],'Confirmas el modelo de bomba Deye y la fecha de la obra.'],
+['Fase 4: Pozo 2','La obra',['240 m de zanja, lejos de las encinas','Tubería, cable, bomba y controlador Deye','Unión con antirretorno y válvula de seguridad'],'Las dos bombas se turnan y se sustituyen si una se queda sin agua.'],
+['Pruebas finales','Antes de darlo por bueno',['Simular depósito lleno, batería baja y consumo alto','Simular pozo seco y pérdida de radio','Guardar esquemas y copia de la programación'],'Cada corte se ha provocado y la bomba ha parado sola.']];
 $('pasos').innerHTML=F.map(s=>`<article class="step"><div><h3>${s[0]}</h3><small>${s[1]}</small></div><ul style="margin:0">${s[2].map(x=>`<li>${x}</li>`).join('')}</ul><p><strong>Resultado.</strong> ${s[3]}</p></article>`).join('');
-
-const B=[
-['Fase 0',[['Analítica del agua del Pozo 2',100,250]]],
-['Fase 1',[['Antena LoRaWAN UG65, protector e inyector',395,480],['Mini-PC y SAI',330,540],['Sonda PS-LB-I5 y boya',142,185],['Controlador UC300',176,200],['Cuadro Bomba 1: Vigilec, protecciones y selector',450,620],['Contador, filtro y válvulas',150,260],['Conversor RS485 aislado',15,35]]],
-['Fase 2, material',[['188 m de tubería PE100 Ø50 PN16',415,600],['Antirretorno, unión, seguridad y piezas',250,400],['185 m de cable RV-K 3G10',1000,1200],['Tubo eléctrico, cinta y tubo de reserva',250,380],['Cuadro Pozo 2 y protección en cabecera',560,780],['Controlador UC300',176,200],['Contador, filtro y válvulas',150,260]]],
-['Obra',[['240 m de zanja y tapado (14 a 25 €/m)',3360,6000],['Mano de obra y boletín eléctrico',1500,2800]]]];
-let a=0,b=0,h='<thead><tr><th>Partida</th><th class="n">Desde</th><th class="n">Hasta</th></tr></thead><tbody>';
-for(const[f,l]of B){const s=l.reduce((t,x)=>[t[0]+x[1],t[1]+x[2]],[0,0]);a+=s[0];b+=s[1];h+=l.map(x=>`<tr><td>${x[0]}</td><td class="n">${nf(x[1])} €</td><td class="n">${nf(x[2])} €</td></tr>`).join('')+`<tr class="t"><td>${f}</td><td class="n">${nf(s[0])} €</td><td class="n">${nf(s[1])} €</td></tr>`}
-$('pre').innerHTML=h+`<tr class="t"><td>Total del proyecto</td><td class="n">${nf(a)} €</td><td class="n">${nf(b)} €</td></tr><tr><td>Solo si la bomba del Pozo 2 no sirve: bomba nueva de 1,1 kW, sin variador</td><td class="n">+ 460 €</td><td class="n">+ 700 €</td></tr></tbody>`;
-
-const C=['Bomba 1: foto de la placa (tensión, kW, amperios) y profundidad','Pozo 2: foto de la placa, si es monofásica o trifásica y profundidad','Tubería de la Bomba 1: diámetro, material y presión marcados en el tubo','Prueba de presión de esa tubería, hecha por un fontanero','Ensayo del Pozo 2: caudal y nivel del agua durante varias horas','Analítica del Pozo 2, con los parámetros que pida el laboratorio para consumo','Depósito: medir altura y diámetro. Si los 2 m fueran diámetro y no radio, cabrían 9.400 L y no 37.700','Depósito: ver rebosadero, tapa y si hay condensación','Sección y recorrido del cable actual a la Bomba 1','Inversor: modelo exacto en la etiqueta y puertos RS485 libres','Tierra y unión de neutro en modo aislado, por el instalador','Situación legal de ambos pozos ante el organismo de cuenca','Permiso municipal o ambiental para la zanja: la parcela tiene encinas y alcornoques','Titularidad o permiso de paso: la zanja cae en una sola parcela, pero el depósito y la casa están en otras dos','Marcar a pie la zanja, lejos de troncos y raíces, y localizar rocas y tuberías enterradas'];
-let g={};try{g=JSON.parse(localStorage.getItem('campo-agua')||'{}')}catch{}
+const C=['Inversor: foto de la etiqueta, para confirmar SUN-6K-SG04LP1-EU','Inversor: que no salga cable por el paso «GEN»','Bomba 1: foto de la etiqueta de datos (tensión, potencia e intensidad)','Bomba 1: potencia medida con agua, para ajustar el corte en vacío','Tubería de la Bomba 1: diámetro, material y presión marcados en el tubo','Prueba de presión de esa tubería','Pozo 2: diámetro interior, profundidad y nivel del agua','Pozo 2: caudal que da durante varias horas, y si arrastra arena','Pozo 2: analítica del agua antes de mezclarla','Bomba Deye: precio, garantía y confirmación de que arranca sola al recibir corriente','Depósito: medir altura y diámetro. Si los 2 m fueran diámetro y no radio, cabrían 9.400 L y no 37.700','Depósito: ver rebosadero, tapa y diámetro de la entrada para el caudalímetro','Radio: probar la antena de interior con los aparatos en el depósito, a 281 m','Tierra y unión del neutro en modo aislado, por el instalador','Situación legal de ambos pozos ante el organismo de cuenca','Permiso para la zanja: la parcela tiene encinas y alcornoques','Titularidad o permiso de paso: la zanja cae en una parcela, pero el depósito y la casa están en otras dos'];
+let g={};try{g=JSON.parse(localStorage.getItem('campo-agua-2')||'{}')}catch{}
 $('chk').innerHTML=C.map((c,i)=>`<li><label><input type="checkbox" id="c${i}" ${g[i]?'checked':''}><span>${c}</span></label></li>`).join('');
-$('chk').addEventListener('change',e=>{g[e.target.id.slice(1)]=e.target.checked;try{localStorage.setItem('campo-agua',JSON.stringify(g))}catch{}});
+$('chk').addEventListener('change',e=>{g[e.target.id.slice(1)]=e.target.checked;try{localStorage.setItem('campo-agua-2',JSON.stringify(g))}catch{}});
+const R=[
+['1. Conexión con el Deye','La salida Smart Load da permiso según el sol y la batería. El medidor suma casa y bomba con sus dos pinzas, y para la bomba si la casa necesita la potencia.','<b>Más robusto.</b> Ya no hace falta leer el inversor por la red, algo que los registradores nuevos pueden bloquear.'],
+['2. Corte por depósito lleno, batería baja o sobretensión','Depósito: sonda al 92 %, con boya de aviso. Batería: la corta el propio Deye por debajo del 70 %. Sobretensión: protector eléctrico, sin depender de ningún programa.','<b>He entendido «UPS bajo»</b> como la batería que alimenta la salida UPS del Deye. Al llenarse el depósito también llega un aviso al móvil.'],
+['3. Caudal de cada bomba con un solo medidor','El caudalímetro cuenta los litros en la entrada del depósito y se apuntan a la bomba que está en marcha.','<b>Lectura cada 10 minutos.</b> Es un caudal medio, no instantáneo. El tramo en que cambia la bomba se descarta.'],
+['4. Trabajo en vacío y cambio a la otra bomba','El medidor vigila la potencia de cada bomba. Si cae unos segundos, corta, deja descansar ese pozo 3 horas y arranca el otro.','<b>Se ajusta contigo.</b> Hay que medir la potencia real con agua. Además, si hay bomba en marcha y no entra caudal, avisa.']];
+$('req').innerHTML=R.map(x=>`<article class="req"><h3>${x[0]}</h3><p>${x[1]}</p><p>${x[2]}</p></article>`).join('');
+const B=[
+['Control',[['Conexión a la salida Smart Load','Cable y magnetotérmico propio',30,60],['Medidor con permiso general','Shelly Pro EM-50, 2 pinzas',71,103],['Selector de bomba, 2 relés','Shelly Pro 2',58,70],['Dos contactores con bloqueo','25 A, con contacto auxiliar NC',40,60],['Protector de sobretensión y subtensión','40 A, ajustable, carril DIN',32,45],['Diferencial, magnetotérmicos, selector y caja','Según los datos de las bombas',100,170],['Central de control','Home Assistant Green o mini-PC usado',80,180],['Antena de radio para el depósito','Dragino LPS8v2, de interior',167,194],['Sonda de nivel a pilas y boya','Dragino PS-LB-I5 y boya sencilla',111,160],['Caudalímetro a pilas','Dragino SW3L-LB, 1 pulgada',80,130]]],
+['Conectar el Pozo 2',[['188 m de tubería','PE100 Ø40 PN16',280,380],['185 m de cable','RV-K 3G6, para la bomba Deye de 1.100 W',655,700],['Tubo rojo y cinta de aviso','Corrugado Ø63',200,280],['Antirretornos, unión, seguridad y manómetro','PN16',120,200],['Alquiler de zanjadora','2 o 3 días, trabajo propio',350,700],['Instalador y boletín','Conexión y revisión',400,900],['Analítica del agua','Pozo 2',100,250]]]];
+let A=0,Z=0,h='<thead><tr><th>Elemento</th><th>Modelo</th><th class="n">Desde</th><th class="n">Hasta</th></tr></thead><tbody>',T=[];
+for(const[n,l]of B){let p=0,q=0;h+=l.map(x=>{p+=x[2];q+=x[3];return `<tr><td>${x[0]}</td><td>${x[1]}</td><td class="n">${nf(x[2])} €</td><td class="n">${nf(x[3])} €</td></tr>`}).join('')+`<tr class="t"><td>${n}</td><td></td><td class="n">${nf(p)} €</td><td class="n">${nf(q)} €</td></tr>`;A+=p;Z+=q;T.push([p,q])}
+$('pre').innerHTML=h+`<tr><td>Bomba Deye y controlador del Pozo 2</td><td>3D1100/PC4.5-165 con DY-D3600AC/DC</td><td class="n" colspan="2">Por presupuestar</td></tr><tr class="t"><td>Total, sin la bomba Deye</td><td></td><td class="n">${nf(A)} €</td><td class="n">${nf(Z)} €</td></tr></tbody>`;
+const re=n=>nf(Math.round(n/50)*50);$('k1').textContent=re(T[0][0])+' – '+re(T[0][1])+' €';$('k2').textContent=re(A)+' – '+re(Z)+' €';
+{const b=(x,y,w,h,t,u,c='#4d6168',f='#fff')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${f}" stroke="${c}" stroke-width="3"/><text x="${x+w/2}" y="${y+h/2-3}" text-anchor="middle" font-size="17" font-weight="700" fill="${TI}">${t}</text><text x="${x+w/2}" y="${y+h/2+18}" text-anchor="middle" font-size="14" fill="#4d6168">${u}</text>`,w=(d,c=NA,g=5,k='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${g}" ${k}/>`,S='#6b3fb5',V2='#1b7a43',k='stroke-dasharray="8 7"';
+$('cuadro').innerHTML=`<rect x="150" y="20" width="660" height="390" rx="12" fill="#f1f5f4" stroke="#0a3d4d" stroke-width="3"/><text x="170" y="48" font-size="17" font-weight="700" fill="#0a3d4d">Cuadro junto al Deye</text>`
++w('M67 60V92')+w('M120 130H560M560 130V110H600M560 130V215H600M740 110H860M740 215H860')+w('M270 335V280H670V255M670 175V150',S,3,k)+w('M480 335V300H700V255',S,3,k)+w('M120 335H190',S,3,k)
++b(10,6,115,56,'Deye','a la casa: UPS','#8b9aa0','#dfe5e7')+b(10,92,115,78,'Smart Load','conexión GEN',V2)+b(170,90,130,80,'Tensión','corta a 255 V')+b(330,90,170,80,'Protecciones','diferencial y térmico')
++b(600,75,140,75,'Contactor 1','bloquea al 2',NA)+b(600,180,140,75,'Contactor 2','bloquea al 1',NA)
++b(860,75,130,75,'Bomba 1','pozo actual','#8b9aa0','#dfe5e7')+b(860,180,130,75,'Pozo 2','controlador Deye',AZ)
++b(190,335,190,62,'Shelly Pro EM-50','mide y da permiso',S)+b(410,335,170,62,'Shelly Pro 2','elige la bomba',S)+b(620,335,170,62,'Selector','manual / 0 / auto')
++b(10,300,115,72,'Central','nivel y caudal','#8b9aa0')
++`<path d="M125 34H149" stroke="${NA}" stroke-width="5"/><circle cx="136" cy="34" r="9" fill="none" stroke="${S}" stroke-width="5"/><text x="76" y="82" font-size="13" fill="${S}">pinza casa ↑</text><circle cx="530" cy="130" r="11" fill="none" stroke="${S}" stroke-width="5"/><text x="552" y="190" font-size="13" text-anchor="end" fill="${S}">pinza bombas</text>`;}
 }
 </script>
 </body>

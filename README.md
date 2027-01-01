@@ -1,53 +1,54 @@
 # Abastecimiento de agua en la finca
 
-Proyecto para llenar un depósito de unos **37.700 litros** de forma automática, con energía solar y desde **dos pozos**. Una sonda mide el agua, la vivienda decide cuándo bombear y cada pozo se protege por sí mismo.
+Solución definitiva para llenar un depósito de unos **37.700 litros** desde **dos pozos**, mandada desde un inversor **Deye** aislado de la red. Económica, con un único cuadro y equipos fáciles de conseguir.
 
-### ▶ [Abrir la propuesta interactiva](https://sadockdog.github.io/proyecto-suministro-agua/PROPUESTA%20CLAUDE/)
+### ▶ [Abrir la propuesta interactiva](https://sadockdog.github.io/proyecto-suministro-agua/)
 
-Incluye animaciones paso a paso, plano a escala, calculadora, fases, presupuesto y hoja de campo.
+### ▶ [Ver el diagrama animado de equipos](https://sadockdog.github.io/proyecto-suministro-agua/PROPUESTA%20CLAUDE/equipos.html)
 
 ## Así funciona hoy
 
-![Animación del sistema actual: la Bomba 1 llena el depósito, el agua baja a casa por gravedad y el Pozo 2 sigue sin conectar](PROPUESTA%20CLAUDE/animacion-sistema-actual.gif)
+![Animación del sistema actual: un programador horario enciende la Bomba 1, el agua baja a casa por gravedad y el Pozo 2 sigue sin conectar](PROPUESTA%20CLAUDE/animacion-sistema-actual.gif)
 
-La Bomba 1 sube el agua al depósito y desde allí baja a casa por gravedad. No hay medida de nivel, parada automática ni protección si el pozo se seca. El Pozo 2 depende de un generador y no está conectado.
+Un programador horario da corriente a la Bomba 1. Nadie sabe el nivel del depósito, no hay parada cuando se llena ni protección si el pozo se seca. El Pozo 2 depende de un generador y no está conectado.
 
 ## Así funcionará
 
-![Animación del sistema propuesto: la sonda informa por radio, la vivienda decide y el controlador de cada pozo arranca o para su bomba](PROPUESTA%20CLAUDE/animacion-sistema-propuesto.gif)
+![Animación de la solución definitiva: el Deye autoriza, el cuadro elige la bomba y el depósito informa por radio](PROPUESTA%20CLAUDE/animacion-sistema-propuesto.gif)
 
-| Elemento | Dónde | Qué hace |
-| :--- | :--- | :--- |
-| Sonda sumergible y boya, a pilas | Depósito | Envía el nivel cada 10 minutos por radio LoRaWAN |
-| Antena, mini-PC y lectura del inversor | Vivienda | Decide según nivel, sol, batería y consumo de la casa |
-| Controlador UC300 (hace de PLC) | Cada pozo | Arranca y para la bomba y cuenta los litros |
-| Vigilec | Cada pozo | Corta la bomba si falta agua, sin depender de la radio |
-| Selector manual / 0 / automático | Cada pozo | Permite bombear a mano si falla la electrónica |
+| Corte automático | Quién lo hace |
+| :--- | :--- |
+| Batería baja o falta de sol | Salida Smart Load del inversor Deye |
+| Consumo alto en la casa | Medidor Shelly Pro EM-50 |
+| Depósito lleno | Sonda de nivel con boya, a pilas y por radio |
+| Sobretensión | Protector de tensión del cuadro |
+| Bomba en vacío | El medidor la corta y entra la otra bomba |
 
-- **Nunca bombean los dos pozos a la vez**, por eso pueden compartir la tubería de subida.
-- **Las órdenes caducan a los 25 minutos.** Si se pierde la radio, la bomba se para sola.
-- **La casa tiene prioridad.** Si el consumo total supera 5,3 kW, el bombeo se detiene.
-
-### ▶ [Diagrama animado de equipos](https://sadockdog.github.io/proyecto-suministro-agua/PROPUESTA%20CLAUDE/equipos.html)
-
-Todos los elementos de cada ubicación, con su modelo y lo que hace cada uno.
+- **Bomba 1:** se conserva.
+- **Pozo 2:** bomba Deye 3D1100/PC4.5-165 con controlador DY-D3600AC/DC, alimentada solo desde el inversor, sin placas solares propias.
+- **Caudal:** un solo medidor en la entrada del depósito. Como nunca bombean las dos a la vez, se sabe de qué pozo viene el agua.
 
 ## Fases y coste
 
-| Fase | Qué se hace | Material y obra, con IVA |
-| :--- | :--- | ---: |
-| 0. Medir | Placas de las bombas, prueba de la tubería y analítica del Pozo 2 | 100 – 250 € |
-| 1. Automatizar | Depósito, Bomba 1 y vivienda, sin abrir zanjas | 1.650 – 2.300 € |
-| 2. Conectar el Pozo 2 | 240 m de zanja, 188 m de tubería, cable, cuadro, mano de obra y boletín | 7.650 – 12.600 € |
-| 3. Reparto y pruebas | Turnos entre pozos y simulacros de fallo | Sin material nuevo |
-| | **Total aproximado** | **9.400 – 15.200 €** |
+| Fase | Qué se hace |
+| :--- | :--- |
+| 1. Smart Load | El Deye autoriza la Bomba 1 según batería y sol |
+| 2. Cuadro y depósito | Todos los cortes, caudal y avisos, sin abrir zanjas |
+| 3. Medir | Consumo, caudal y datos del Pozo 2 |
+| 4. Pozo 2 | Zanja, tubería, cable y bomba Deye |
 
-> Es una estimación para decidir, no una oferta. Faltan datos de campo, y compartir la tubería depende de que supere una prueba de presión. La parte eléctrica debe validarla un instalador autorizado.
+| Partida, con IVA | Estimación |
+| :--- | ---: |
+| Control de las dos bombas | 750 – 1.150 € |
+| Conectar el Pozo 2, cavando por cuenta propia | 2.100 – 3.400 € |
+| Bomba Deye y controlador | Por presupuestar |
+| **Total, sin la bomba Deye** | **2.850 – 4.600 €** |
+
+> Es una estimación para decidir, no una oferta. Contratar la zanja añade entre 3.000 y 5.300 €. Faltan datos de la Bomba 1 y del Pozo 2, y compartir la tubería depende de una prueba de presión. La parte eléctrica corresponde a un instalador autorizado.
 
 ## Documentos
 
-- [Propuesta interactiva](https://sadockdog.github.io/proyecto-suministro-agua/PROPUESTA%20CLAUDE/)
-- [Memoria técnica con los cálculos](PROPUESTA%20CLAUDE/MEMORIA_TECNICA.md)
+- [Memoria técnica con cálculos y ajustes](PROPUESTA%20CLAUDE/MEMORIA_TECNICA.md)
 - [Trazado para Google Earth](PROPUESTA%20CLAUDE/Propuesta_Claude.kml)
 - [KML original del emplazamiento](Proyecto%20Deposito%20de%20agua%20y%20suministros.kml), [mapa](MAPA%201.png) y [vista 3D](MAPA%203D.png)
 
