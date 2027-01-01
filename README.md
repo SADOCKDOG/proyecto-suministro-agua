@@ -39,7 +39,7 @@ En **[equipos.html](https://sadockdog.github.io/proyecto-suministro-agua/equipos
 
 ## Mejoras técnicas incorporadas
 
-Respecto a la primera versión de cuadro único, esta revisión resuelve siete puntos críticos de campo sin comprometer el presupuesto:
+Respecto a la primera versión de cuadro único, esta revisión resuelve siete puntos críticos de campo:
 
 1. **`Smart Load` sin bloqueo por recorte solar + lectura directa `USB-RS485`:** En aislada, fijar `500 W` de sol mínimo apaga `GEN` cuando la batería llega al 100 % con bombas paradas (porque el Deye recorta placas al consumo de la casa). Se ajusta `Power = 0 W` (o mínimo `100 W`) con ventana `ON 88–90 % / OFF 78 %` y cable `USB-RS485` aislado a Home Assistant.
 2. **Separación Control (`LOAD` 24/7) y Fuerza (`GEN`) + doble perfil de vacío:** `Shelly Pro EM-50` y `Shelly Pro 2` se alimentan desde `LOAD` (`2P 6A`) para no apagarse cada noche ni perder referencia de fase, conmutando por contacto libre de potencial solo la fase `GEN`. El script local ([`shelly-em50-doble-perfil.js`](configuracion/shelly-em50-doble-perfil.js)) distingue **Bomba 1** (potencia + $\cos\varphi$ tras `15 s`) de **Pozo 2** (`60 s` de rampa del variador, sin falsos disparos en arranque).
@@ -104,14 +104,14 @@ Automatizar el llenado del depósito de ~37.700 L desde la Bomba 1 y el Pozo 2, 
 
 | Partida (IVA incluido) | Estimación |
 | :--- | ---: |
-| **1. Control, cuadro único, antena exterior, Mini-SAI y depósito unificado** | **820 – 1.205 €** |
-| **2. Conectar el Pozo 2** *(zanja por cuenta propia, tubería, cable 3G6, unión reforzada, boletín y analítica)* | **2.145 – 3.455 €** |
-| *Subtotal infraestructura y control (sin equipo de bombeo Pozo 2)* | *2.965 – 4.660 €* |
-| **3A. Equipo Pozo 2 si sirve su bomba actual** *(solo Variador VFD IP65 estándar)* | **180 – 240 €** |
-| **3B. Equipo Pozo 2 con bomba nueva** *(Bomba inox potable 3~230 V + VFD estándar, o Grundfos SQ)* | **520 – 790 €** |
-| **TOTAL PROYECTO COMPLETO (con Pozo 2 equipado)** | **3.145 – 4.900 €** *(3A)* / **3.485 – 5.450 €** *(3B)* |
+| **1. Control, cuadro único, antena exterior, Mini-SAI y depósito unificado** | **1.400 – 1.850 €** |
+| **2. Conectar el Pozo 2** *(zanja por cuenta propia, tubería, cable 3G6, unión reforzada, boletín y analítica)* | **2.100 – 3.850 €** |
+| *Subtotal infraestructura y control (sin equipo de bombeo Pozo 2)* | *3.450 – 5.650 €* |
+| **3A. Equipo Pozo 2 si sirve su bomba actual** *(variador Invertek Optidrive E3 IP66)* | **450 – 700 €** |
+| **3B. Equipo Pozo 2 con bomba nueva** *(Pedrollo 4SR 2/17-S a 230 V trifásica + el mismo variador)* | **1.250 – 1.600 €** |
+| **TOTAL PROYECTO COMPLETO (con Pozo 2 equipado)** | **3.900 – 6.350 €** *(3A)* / **4.700 – 7.250 €** *(3B)* |
 
-> Estimación orientativa para toma de decisiones. Contratar la excavación completa a terceros añade ~3.000 – 5.300 €. Subir los 188 m de tubería nueva de `Ø40` a `Ø50 PN16` añade solo ~140 € y reduce a un tercio la fricción de ese tramo.
+> Recalculado el 1 de enero de 2027 con las referencias del esquema, IVA incluido y sin portes. Parte sale de precios de tiendas en línea y parte sigue siendo estimación: el detalle está en la [web](https://sadockdog.github.io/proyecto-suministro-agua/#dinero). Contratar la excavación completa a terceros añade ~3.000 – 5.300 €. Subir los 188 m de tubería nueva de `Ø40` a `Ø50 PN16` añade solo ~140 € y reduce a un tercio la fricción de ese tramo.
 
 ---
 

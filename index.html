@@ -168,7 +168,7 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
    <ul>
     <li><strong>Por qué NO poner <code>Power = 500 W</code>:</strong> cuando la batería llega al 100 % y las bombas están paradas, el Deye frena los paneles al consumo de la casa (a veces 200–300 W). Con un mínimo de 500 W, el inversor cree que se fue el sol y <strong>apaga <code>GEN</code> a mediodía</strong> o ante cualquier nube de 10 segundos.</li>
     <li><strong>Ajuste correcto en aislada (<code>Power = 0 W</code>, <code>ON 88–90 %</code>, <code>OFF 78 %</code>):</strong> si tu batería de 30 kWh alcanza el 90 %, ya estás en excedente solar real; si la tarde se nubla, como mucho cede un pequeño colchón y corta con el 78 % intacto para la noche.</li>
-    <li><strong>Lectura directa <code>USB-RS485</code> (~10 €):</strong> un cable aislado entre el puerto Modbus del Deye y Home Assistant lee batería, placas y consumo cada 5 segundos sin nube ni WiFi.</li>
+    <li><strong>Lectura directa <code>USB-RS485</code> (~20–30 €):</strong> un cable aislado entre el puerto Modbus del Deye y Home Assistant lee batería, placas y consumo cada 5 segundos sin nube ni WiFi.</li>
    </ul></div>
   <div><div class="scroll" tabindex="0" role="region" aria-label="Ajustes recomendados en Gen Port Use"><table><thead><tr><th>Ajuste en «Gen Port Use»</th><th>Valor mejorado</th></tr></thead><tbody>
    <tr><td>Modo</td><td>SmartLoad Output</td></tr>
@@ -253,8 +253,8 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
  <div class="two">
   <div><p>Según el levantamiento original de la finca, el Pozo 2 <strong>ya tiene una bomba sumergible instalada</strong> que hoy se mueve con un generador de gasolina. En lugar de desecharla de entrada o atarse a una bomba solar BLDC propietaria sin paneles en el pozo y difícil de sustituir en urgencia, aplicamos ingeniería estándar en dos escalones:</p>
    <ul>
-    <li><strong>Escenario A (si la bomba actual del Pozo 2 sirve):</strong> si su etiqueta confirma que es <strong>trifásica de 230 V</strong> (una monofásica con condensador no puede ir con este variador) y en el aforo alcanza los ~95–105 m requeridos, <strong>se conserva</strong> y se instala junto al pozo un <strong>Variador de Frecuencia (VFD) estándar IP65 (<code>1~230 V</code>, 1,5–2,2 kW, ~180–240 €)</strong>. Te ahorras más de 500 € en bomba nueva.</li>
-    <li><strong>Escenario B (si hay que poner bomba nueva):</strong> se monta una <strong>bomba sumergible estándar en acero inoxidable / Noryl potable <code>Trifásica 230 V</code> (1,1–1,5 kW, ej. <em>Pedrollo 4SR 2/17-S</em>, pedida con motor de 230 V porque de serie es de 400 V) + Variador estándar entrada <code>1~230 V</code> → salida <code>3~230 V</code></strong> (~520–790 € el conjunto), o una <em>Grundfos SQ</em> elegida por curva (<code>1~230 V</code> con arranque suave integrado).</li>
+    <li><strong>Escenario A (si la bomba actual del Pozo 2 sirve):</strong> si su etiqueta confirma que es <strong>trifásica de 230 V</strong> (una monofásica con condensador no puede ir con este variador) y en el aforo alcanza los ~95–105 m requeridos, <strong>se conserva</strong> y se instala junto al pozo un <strong>Variador de Frecuencia (VFD) estándar IP65 (<code>1~230 V</code>, 1,5 kW, ~450–700 €)</strong>. Te ahorras unos 780–875 € en bomba nueva.</li>
+    <li><strong>Escenario B (si hay que poner bomba nueva):</strong> se monta una <strong>bomba sumergible estándar en acero inoxidable / Noryl potable <code>Trifásica 230 V</code> (1,1–1,5 kW, ej. <em>Pedrollo 4SR 2/17-S</em>, pedida con motor de 230 V porque de serie es de 400 V) + Variador estándar entrada <code>1~230 V</code> → salida <code>3~230 V</code></strong> (~1.231–1.575 € el conjunto), o una <em>Grundfos SQ</em> elegida por curva (<code>1~230 V</code> con arranque suave integrado).</li>
    </ul></div>
   <div><div class="scroll" tabindex="0" role="region" aria-label="Ventajas del variador estándar frente a kit solar propietario"><table><thead><tr><th>Criterio</th><th>Bomba inox + VFD estándar (o Grundfos SQ)</th><th>Kit solar propietario BLDC sin placas</th></tr></thead><tbody>
    <tr><td>Arranque suave y cable <code>3G6</code></td><td><strong>Sí</strong> (0 picos sobre el Deye y sin golpe de ariete)</td><td>Sí</td></tr>
@@ -307,7 +307,7 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
 <section class="band" id="dinero"><div class="in">
  <h2>Lista de compra mejorada y presupuesto completo</h2>
  <div class="scroll" tabindex="0" role="region" aria-label="Tabla detallada de presupuesto"><table class="stack" id="pre"></table></div>
- <p class="note">Precios orientativos con IVA incluido. El ahorro al eliminar el segundo transmisor LoRaWAN del depósito financia la antena exterior en el tejado, el cable RS485, el Mini-SAI 12 V y el doble diferencial independiente. Contratar la excavación a terceros añade ~3.000 – 5.300 €.</p>
+ <p class="note">Precios con IVA y sin portes, recalculados el 1 de enero de 2027 con las referencias del esquema. Las partidas sin marca salen de precios vistos en tiendas en línea, algunos antiguos; las marcadas como <em>estimado</em> necesitan presupuesto. El variador se ha convertido desde precios británicos. Contratar la excavación a terceros añade ~3.000 – 5.300 €.</p>
 </div></section>
 
 <section class="band soft"><div class="in">
@@ -388,13 +388,13 @@ $('tabs').innerHTML=Object.entries(esc).map(([k,e])=>`<button type="button" data
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)plano(b.dataset.k)};plano('cla');
 
 const MEJ=[
- ['1. Smart Load sin bloqueo + RS485','Poner Power = 0 W (ON 88–90 % / OFF 78 %) evita que el Deye apague las bombas cuando la batería llega al 100 % y recorta placas. Un cable USB-RS485 aislado da lectura local cada 5 s.','+10 €'],
- ['2. Control 24/7 en LOAD y doble perfil de vacío','Los Shelly se alimentan desde LOAD (no mueren cada noche) y cortan solo la fase GEN. Vigilan potencia + cos φ en Bomba 1 (15 s) y respetan 60 s de rampa suave en Pozo 2.','+8 €'],
- ['3. Dos diferenciales y mando de 4 posiciones','Un diferencial por pozo (Tipo F en Pozo 2): una fuga en un pozo no deja sin agua al otro. Selector 0 / Auto / Man B1 / Man P2 con bloqueo mecánico-eléctrico.','+28 €'],
+ ['1. Smart Load sin bloqueo + RS485','Poner Power = 0 W (ON 88–90 % / OFF 78 %) evita que el Deye apague las bombas cuando la batería llega al 100 % y recorta placas. Un cable USB-RS485 aislado da lectura local cada 5 s.','+20–30 €'],
+ ['2. Control 24/7 en LOAD y doble perfil de vacío','Los Shelly se alimentan desde LOAD (no mueren cada noche) y cortan solo la fase GEN. Vigilan potencia + cos φ en Bomba 1 (15 s) y respetan 60 s de rampa suave en Pozo 2.','+20–30 €'],
+ ['3. Dos diferenciales y mando de 4 posiciones','Un diferencial por pozo (Tipo F en Pozo 2): una fuga en un pozo no deja sin agua al otro. Selector 0 / Auto / Man B1 / Man P2 con bloqueo mecánico-eléctrico.','+45–80 €'],
  ['4. Depósito con 1 sola radio y contador potable 1¼"','Un contador sanitario de latón MID DN32 (1 pulso/10 L) se conecta directo a la sonda Dragino PS-LB-I5. Cero cuello de botella, apto consumo humano y 1 sola pila.','Ahorra 55–80 €'],
- ['5. Antena 868 MHz en tejado + Mini-SAI 12 V','Un coaxial saca la antena al brazo del tejado salvando muros y encinas (pila de hasta unos 5 años en depósito). Un Mini-SAI DC 12 V evita corromper la central en apagones.','+50 €'],
- ['6. Unión hidráulica blindada contra ariete','2.º antirretorno de muelle inox al llegar el Pozo 2 a la Te de Bomba 1, ventosa bifuncional purga-aire y válvula de seguridad directa a la Te; el filtro en «Y» va en la llegada del Pozo 2.','+40 €'],
- ['7. Pozo 2 universal con variador estándar','Aprovecha la bomba actual del Pozo 2 con un VFD IP65 si da la altura, o monta bomba inox potable 3~230 V + VFD estándar: cable 3G6 válido y repuestos en 24 h.','Ahorra hasta 500 €']
+ ['5. Antena 868 MHz en tejado + Mini-SAI 12 V','Un coaxial saca la antena al brazo del tejado salvando muros y encinas (pila de hasta unos 5 años en depósito). Un Mini-SAI DC 12 V evita corromper la central en apagones.','+100–130 €'],
+ ['6. Unión hidráulica blindada contra ariete','2.º antirretorno de muelle inox al llegar el Pozo 2 a la Te de Bomba 1, ventosa bifuncional purga-aire y válvula de seguridad directa a la Te; el filtro en «Y» va en la llegada del Pozo 2.','+120–170 €'],
+ ['7. Pozo 2 universal con variador estándar','Aprovecha la bomba actual del Pozo 2 con un VFD IP65 si da la altura, o monta bomba inox potable 3~230 V + VFD estándar: cable 3G6 válido y repuestos en 24 h.','Ahorra 780–875 €']
 ];
 $('grid-mej').innerHTML=MEJ.map(([t,d,c])=>`<article class="card"><h3>${t}</h3><p style="font-size:15.5px">${d}</p><small>${c}</small></article>`).join('');
 
@@ -698,36 +698,42 @@ $('req').innerHTML=R.map(x=>`<article class="req"><h3>${x[0]}</h3><p>${x[1]}</p>
 
 const B=[
 ['1. Control, cuadro único, radio exterior y depósito unificado',[
- ['Conexión Smart Load y circuito control 24/7','Térmico GEN ≤40 A, térmico LOAD 2P 6A y cableado',38,68],
- ['Lectura local directa del inversor Deye','Conversor USB-RS485 con aislamiento galvánico',8,14],
- ['Medidor con permiso general (doble perfil)','Shelly Pro EM-50 con 2 pinzas (casa y bombas)',71,103],
- ['Selector de bomba con caducidad 25 min','Shelly Pro 2 (contactos secos sobre fase GEN)',58,70],
- ['Dos contactores de motor con bloqueo NC','25 A carril DIN, con contactos auxiliares cruzados',40,60],
- ['Protector de sobretensión y subtensión','40 A ajustable (~255 V), rearme automático',32,45],
- ['Dos diferenciales indep., térmicos, selector 4 pos. y caja','Dif. A-SI Bomba 1 + Dif. Tipo F Pozo 2 + mando 0/Auto/Man1/Man2',128,200],
- ['Central local + Mini-SAI DC 12 V','Home Assistant Green / mini-PC + respaldo 12 V DC',105,205],
- ['Gateway LoRaWAN + antena exterior tejado','Dragino LPS8v2 + antena 868 MHz en mástil y coaxial LMR-200',189,224],
- ['Sonda de nivel LoRaWAN + boya nivel alto','Dragino PS-LB-I5 (lee sonda 0-5 m, boya IN2 y pulsos EXTI)',111,160],
- ['Contador de agua potable con pulsos','Chorro múltiple latón MID 1¼" (DN32), 1 pulso/10 L, a PS-LB',40,56]
+ ['Protección de GEN y circuito de control 24/7','Magnetotérmicos 2P 32 A y 2P 6 A, cable y bornas <small>(estimado)</small>',65,100],
+ ['Lectura local del inversor Deye','Waveshare USB TO RS232/485 (B)',20,30],
+ ['Medidor con permiso general (doble perfil)','Shelly Pro EM-50 con 2 pinzas',72,102],
+ ['Selector de bomba con caducidad 25 min','Shelly Pro 2',70,87],
+ ['Dos contactores de motor con bloqueo NC','2 × Schneider LC1D25P7',82,91],
+ ['Protector de sobretensión y subtensión','Sinotimer SVP-916, 40 A',26,35],
+ ['Dos diferenciales independientes','Schneider A9R61240 (A-SI) + Hager CDF240M (Tipo F)',95,150],
+ ['Dos magnetotérmicos de bomba','2P curva C, calibre según etiqueta de cada bomba',36,56],
+ ['Selector manual de 4 posiciones','Lovato GX20108U; precio de modelos similares <small>(estimado)</small>',40,60],
+ ['Caja estanca','36 módulos, IP65',62,91],
+ ['Central local','Home Assistant Green',192,215],
+ ['Mini-SAI de 12 V y 5 V','Salicru SPS NET2',44,52],
+ ['Antena receptora LoRaWAN','Dragino LPS8v2 EU868',194,225],
+ ['Antena exterior y coaxial','RAKwireless 5 dBi + LMR-200 de 4–6 m <small>(estimado)</small>',55,80],
+ ['Sonda de nivel y transmisor','Dragino PS-LB-I5 EU868',118,167],
+ ['Boya de nivel alto','Gems LS-3 o Reed inox equivalente <small>(estimado)</small>',65,113],
+ ['Contador de agua potable con pulsos','Zenner MTK-N 1¼" + emisor Reed de 10 L; precio de contador similar <small>(estimado)</small>',140,180]
 ]],
 ['2. Obra, unión reforzada y línea eléctrica del Pozo 2',[
- ['188 m de tubería de impulsión','PE100 Ø40 PN16 (opcional Ø50 PN16 por +140 €)',280,380],
- ['185 m de cable subterráneo','RV-K 0,6/1 kV 3G6 mm² cobre (válido con arranque suave VFD)',655,700],
- ['Tubo protector y señalización','Corrugado rojo doble pared Ø63 mm y cinta aviso (176 m)',200,280],
- ['Hidráulica reforzada en pozos y unión','2 antirretornos Pozo 2 + 1 B1, Te PN16, ventosa, filtro Y, válv. seguridad y manómetros',160,245],
- ['Alquiler de zanjadora','2–3 días realizando excavación por cuenta propia (240 m)',350,700],
- ['Instalador eléctrico autorizado y boletín','Conexión GEN/LOAD, cuadro, pica tierra Pozo 2 y pruebas',400,900],
- ['Analítica sanitaria del agua','Ensayo potabilidad Pozo 2 antes de mezclar',100,250]
+ ['Tubería de impulsión','PE100 Ø40 PN16: 2 rollos de 100 m para 188 m',250,420],
+ ['185 m de cable subterráneo','RV-K 0,6/1 kV 3G6 mm²',463,800],
+ ['Tubo protector y cinta','4 rollos de 50 m de corrugado rojo Ø63 + cinta de aviso',210,310],
+ ['Hidráulica reforzada en pozos y unión','3 antirretornos, filtro Y, válvula Genebre 3190 06, ventosa D-040, Te, racores y 2 manómetros <small>(estimado)</small>',305,455],
+ ['Alquiler de zanjadora','2–3 días, excavando por cuenta propia (240 m) <small>(estimado)</small>',350,700],
+ ['Instalador eléctrico autorizado y boletín','Conexión GEN/LOAD, cuadro, pica y pruebas <small>(estimado)</small>',400,900],
+ ['Analítica sanitaria del agua','Pozo 2, antes de mezclar <small>(estimado)</small>',100,250]
 ]]];
 let A=0,Z=0,h='<thead><tr><th>Elemento</th><th>Modelo / especificación</th><th class="n">Desde</th><th class="n">Hasta</th></tr></thead><tbody>',T=[];
 for(const[n,l]of B){let p=0,q=0;h+=l.map(x=>{p+=x[2];q+=x[3];return `<tr><td>${x[0]}</td><td>${x[1]}</td><td class="n">${nf(x[2])} €</td><td class="n">${nf(x[3])} €</td></tr>`}).join('')+`<tr class="t"><td>Subtotal ${n}</td><td></td><td class="n">${nf(p)} €</td><td class="n">${nf(q)} €</td></tr>`;A+=p;Z+=q;T.push([p,q])}
 h+=`<tr class="sub"><td colspan="2">Subtotal infraestructura y control (común, sin equipo Pozo 2)</td><td class="n">${nf(A)} €</td><td class="n">${nf(Z)} €</td></tr>`;
-h+=`<tr><td><strong>Opción 3A Pozo 2:</strong> si sirve su bomba actual</td><td>Solo Variador de Frecuencia (VFD) estándar IP65 1~230 V</td><td class="n">180 €</td><td class="n">240 €</td></tr>`;
-h+=`<tr><td><strong>Opción 3B Pozo 2:</strong> con bomba nueva universal</td><td>Bomba inox potable 3~230 V (1,1–1,5 kW) + VFD estándar (o Grundfos SQ)</td><td class="n">520 €</td><td class="n">790 €</td></tr>`;
-h+=`<tr class="t"><td>TOTAL COMPLETO (Opción 3A: conservando bomba Pozo 2 + VFD)</td><td></td><td class="n">${nf(A+180)} €</td><td class="n">${nf(Z+240)} €</td></tr>`;
-h+=`<tr class="t"><td>TOTAL COMPLETO (Opción 3B: bomba inox nueva + VFD estándar)</td><td></td><td class="n">${nf(A+520)} €</td><td class="n">${nf(Z+790)} €</td></tr></tbody>`;
+h+=`<tr><td><strong>Opción 3A Pozo 2:</strong> si sirve su bomba actual</td><td>Variador Invertek Optidrive E3 IP66 (ODE-3-220070-1F4B)</td><td class="n">450 €</td><td class="n">700 €</td></tr>`;
+h+=`<tr><td><strong>Opción 3B Pozo 2:</strong> con bomba nueva universal</td><td>Pedrollo 4SR 2/17-S (pedida a 230 V trifásica, precio de variantes similares) + el mismo variador</td><td class="n">1.231 €</td><td class="n">1.575 €</td></tr>`;
+h+=`<tr class="t"><td>TOTAL COMPLETO (Opción 3A: conservando bomba Pozo 2 + VFD)</td><td></td><td class="n">${nf(A+450)} €</td><td class="n">${nf(Z+700)} €</td></tr>`;
+h+=`<tr class="t"><td>TOTAL COMPLETO (Opción 3B: bomba inox nueva + VFD estándar)</td><td></td><td class="n">${nf(A+1231)} €</td><td class="n">${nf(Z+1575)} €</td></tr></tbody>`;
 $('pre').innerHTML=h;
-const re=n=>nf(Math.round(n/50)*50);$('k1').textContent=re(T[0][0])+' – '+re(T[0][1])+' €';$('k2').textContent=re(A+180)+' – '+re(Z+240)+' €';
+const re=n=>nf(Math.round(n/50)*50);$('k1').textContent=re(T[0][0])+' – '+re(T[0][1])+' €';$('k2').textContent=re(A+450)+' – '+re(Z+700)+' €';
 }
 </script>
 </body>
