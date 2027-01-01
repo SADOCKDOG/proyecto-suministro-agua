@@ -275,10 +275,10 @@ const ESC=[
   f:p=>({n:75+p*7,bat:92,kw:'1,7',pf:'0,91',v:231,gen:1,b1:1,p2:0,casa:1,rad:1,man:'AUTO',hz:0,fuga:0,aliv:0,reb:0})},
  {n:'Turno del Pozo 2 (Zanja + VFD)',
   x:'Conmuta a K2 (K1 bloqueado por NC). Los 230 V viajan por Dif. 2 Tipo F y el cable RV-K 3G6 de la zanja hasta el VFD IP65, que acelera en rampa suave (0 → 50 Hz). El agua cruza los 188 m PE100, abre el 2.º antirretorno en la Unión y sube al depósito.',
-  f:p=>({n:82+p*7,bat:94,kw:'1,6',pf:'0,96 (VFD)',v:230,gen:1,b1:0,p2:1,casa:1,rad:1,man:'AUTO',hz:Math.min(50,Math.round(18+p*55)),fuga:0,aliv:0,reb:0})},
+  f:p=>({n:82+p*7,bat:94,kw:'1,6',pf:'0,96',v:230,gen:1,b1:0,p2:1,casa:1,rad:1,man:'AUTO',hz:Math.min(50,Math.round(18+p*55)),fuga:0,aliv:0,reb:0})},
  {n:'Vacío en Bomba 1 → Relevo a Pozo 2',
   x:'Baja el nivel dinámico en Bomba 1: Shelly Pro EM-50 detecta caída de potencia y cos φ (<0,60) en 5 s, corta K1 dejando descansar 3 h ese pozo y arranca automáticamente el Pozo 2 por la zanja sin interrumpir el llenado.',
-  f:p=>p<.38?{n:76,bat:91,kw:'0,7',pf:'0,54 ¡VACÍO!',v:232,gen:1,b1:0,seco1:1,p2:0,casa:1,rad:0,man:'AUTO',hz:0,av:'Vacío en Bomba 1 (cos φ): cortada 3 h'}:{n:76+(p-.38)*12,bat:91,kw:'1,6',pf:'0,96 (VFD)',v:230,gen:1,b1:0,seco1:1,p2:1,casa:1,rad:1,man:'AUTO',hz:50,av:'Relevo automático activo → Pozo 2 bombeando'}},
+  f:p=>p<.38?{n:76,bat:91,kw:'0,7',pf:'0,54',v:232,gen:1,b1:0,seco1:1,p2:0,casa:1,rad:0,man:'AUTO',hz:0,av:'Vacío en Bomba 1 (cos φ): cortada 3 h'}:{n:76+(p-.38)*12,bat:91,kw:'1,6',pf:'0,96',v:230,gen:1,b1:0,seco1:1,p2:1,casa:1,rad:1,man:'AUTO',hz:50,av:'Relevo automático activo → Pozo 2 bombeando'}},
  {n:'Corte por depósito lleno (92 % / boya 96 %)',
   x:'Al alcanzar el 92 % (o si la boya en IN2 sube al 96 %), la sonda PS-LB-I5 envía paquete por radio a la antena del tejado. Home Assistant abre Shelly Pro 2, detiene la bomba y avisa al móvil. El agua sigue bajando a casa por gravedad.',
   f:p=>p<.35?{n:91+p*3,bat:95,kw:'1,6',pf:'0,95',v:231,gen:1,b1:0,p2:1,casa:1,rad:1,man:'AUTO',hz:50}:{n:92,bat:95,kw:'0,4',pf:'—',v:232,gen:1,b1:0,p2:0,casa:1,rad:1,man:'AUTO',hz:0,av:'Depósito lleno (92 %): bomba parada y aviso enviado'}},
@@ -353,7 +353,7 @@ function buildMasterSVG(){
  s+=r(18,544,396,358,'#f6fafb',C.deep,12,2.5)
    +tx(36,568,'ZONA 3 · POZO 2 (633 m · Arranque suave VFD)',{a:'start',w:700,s:14.5,c:C.deep});
  s+=r(432,544,368,358,'#f7f0e4','#7d6440',12,2.5)
-   +tx(448,568,'ZONA 4 · ZANJA COMPARTIDA (240 m) Y ARQUETA',{a:'start',w:700,s:14.5,c:'#5b4629'});
+   +tx(448,568,'ZONA 4 · ZANJA (240 m) Y ARQUETA',{a:'start',w:700,s:14.5,c:'#5b4629'});
  s+=r(824,382,538,520,'#f6fafb',C.deep,12,2.5)
    +tx(858,406,'ZONA 5 · BOMBA 1 Y UNIÓN HIDRÁULICA REFORZADA (645 m)',{a:'start',w:700,s:14.5,c:C.deep});
 
@@ -574,7 +574,7 @@ function renderFrame(){
  $('bat-txt').textContent=`${v.bat} % · 30 kWh`;
  $('g-sol').setAttribute('opacity',v.noche?.3:1);
 
- $('txt-v').textContent=v.gen?`${v.v} V OK`:'GEN CORTADO';
+ $('txt-v').textContent=v.gen?`${v.v} V OK`:'CORTADO';
  $('txt-v').setAttribute('fill',v.gen?C.ok:C.mut);
  $('box-dif1').setAttribute('stroke',v.fuga?C.err:'#4d6168');
  $('box-dif1').setAttribute('fill',v.fuga?'#fdecec':'#fff');
@@ -679,7 +679,7 @@ function renderFrame(){
 
 function loop(now){
  if(!run)return;
- t=(t+Math.min(.1,(now-last)/1000))%T;
+ t=(t+Math.max(0,Math.min(.1,(now-last)/1000)))%T;
  last=now;
  renderFrame();
  raf=requestAnimationFrame(loop);

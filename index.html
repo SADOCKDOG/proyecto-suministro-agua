@@ -548,7 +548,7 @@ function Escena(id,nueva,pasos){
   const h=L.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');if(q('.est').innerHTML!==h)q('.est').innerHTML=h;
   if(i!==prev){prev=i;q('.exp .kicker').textContent=`Paso ${i+1} de ${pasos.length}`;q('.exp h3').textContent=p.n;q('.exp p').textContent=p.x;el.querySelectorAll('.pasos button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
  }
- function bucle(a){if(!run)return;t=(t+Math.min(.1,(a-last)/1000))%T;last=a;pinta();raf=requestAnimationFrame(bucle)}
+ function bucle(a){if(!run)return;t=(t+Math.max(0,Math.min(.1,(a-last)/1000)))%T;last=a;pinta();raf=requestAnimationFrame(bucle)}
  function pon(r){if(r===run)return;run=r;q('[data-a=play]').textContent=r?'Pausa':'Reproducir';cancelAnimationFrame(raf);if(r){last=performance.now();raf=requestAnimationFrame(bucle)}}
  let manual=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const ir=i=>{manual=true;pon(false);t=((i+pasos.length)%pasos.length)*S+S*.55;pinta()};
