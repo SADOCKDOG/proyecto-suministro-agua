@@ -23,9 +23,9 @@ Un programador horario da corriente a la Bomba 1 a ciegas. Nadie sabe el nivel d
 
 | Corte o protección automática | Quién lo hace |
 | :--- | :--- |
-| Batería baja o fin de excedente solar | Salida **Smart Load (`GEN`)** del inversor Deye (`ON 88–90 %` / `OFF 78 %`, `Power 0 W`) + lectura local **RS485** |
+| Batería baja o falta de sol | Salida **Smart Load (`GEN`)** del inversor Deye (`ON 88–90 %` / `OFF 78 %`, `Power 0 W`) + **Home Assistant**, que por lectura **RS485** impide bombear de noche |
 | Consumo alto en la casa (> 5,3 kW) | Medidor **Shelly Pro EM-50** (alimentado 24/7 desde `LOAD`, corta fase `GEN`) |
-| Depósito lleno (92 % o boya al 96 %) | **Sonda sumergible Dragino PS-LB-I5** con boya de nivel alto, a pilas y por radio |
+| Depósito lleno (92 % o boya al 96 %) | **Sonda sumergible Dragino PS-LB-I5** con boya de nivel alto, a pilas y por radio. Sin datos durante 25 min, tampoco se bombea |
 | Sobretensión (> 255 V) o fuga a tierra | Protector de tensión + **2 diferenciales independientes** (uno por pozo, Tipo F en Pozo 2) |
 | Bomba en vacío (doble perfil) | **Shelly Pro EM-50** vigila potencia y $\cos\varphi$ en Bomba 1, y caída a espera del variador en Pozo 2; pasa a la otra bomba |
 
@@ -33,7 +33,7 @@ Un programador horario da corriente a la Bomba 1 a ciegas. Nadie sabe el nivel d
 
 ![Esquema sinóptico completo animado con las 5 zonas, los 28 equipos y todos los flujos](assets/animacion-esquema-equipos.gif)
 
-En **[equipos.html](https://sadockdog.github.io/proyecto-suministro-agua/equipos.html)** puedes filtrar cada capa (*Solo agua*, *Fuerza 230 V*, *Control 24/7*, *Radio + RS485*), alternar los 8 escenarios operativos y pulsar cualquiera de las **28 insignias (`D1–D4`, `S1–S9`, `P1–P5`, `Z1–Z5`, `B1–B5`)** para inspeccionar su función.
+En **[equipos.html](https://sadockdog.github.io/proyecto-suministro-agua/equipos.html)** puedes filtrar cada capa (*Solo agua*, *Fuerza 230 V*, *Control 24/7*, *Radio + RS485*), alternar los 8 escenarios operativos y pulsar cualquiera de las **28 insignias (`D1–D4`, `S1–S9`, `P1–P5`, `Z1–Z5`, `B1–B5`)** para inspeccionar su función. Los equipos nuevos abren la página de su producto en una ventana nueva.
 
 ---
 
@@ -44,10 +44,10 @@ Respecto a la primera versión de cuadro único, esta revisión resuelve siete p
 1. **`Smart Load` sin bloqueo por recorte solar + lectura directa `USB-RS485`:** En aislada, fijar `500 W` de sol mínimo apaga `GEN` cuando la batería llega al 100 % con bombas paradas (porque el Deye recorta placas al consumo de la casa). Se ajusta `Power = 0 W` (o mínimo `100 W`) con ventana `ON 88–90 % / OFF 78 %` y cable `USB-RS485` aislado a Home Assistant.
 2. **Separación Control (`LOAD` 24/7) y Fuerza (`GEN`) + doble perfil de vacío:** `Shelly Pro EM-50` y `Shelly Pro 2` se alimentan desde `LOAD` (`2P 6A`) para no apagarse cada noche ni perder referencia de fase, conmutando por contacto libre de potencial solo la fase `GEN`. El script local ([`shelly-em50-doble-perfil.js`](configuracion/shelly-em50-doble-perfil.js)) distingue **Bomba 1** (potencia + $\cos\varphi$ tras `15 s`) de **Pozo 2** (`60 s` de rampa del variador, sin falsos disparos en arranque).
 3. **Dos diferenciales independientes (`2× RCBO`) + conmutador de 4 posiciones (`0 / Auto / Man B1 / Man P2`):** Una derivación en un pozo no deja fuera de servicio al otro; el Tipo F evita disparos por filtro EMC + 185 m de cable; y el mando manual permite elegir cualquiera de los dos pozos sin poder encenderlos juntos.
-4. **Un solo nodo LoRaWAN en el depósito + contador sanitario `1¼" (DN32)`:** Sustituye el segundo transmisor `SW3L-LB 1"` por un contador de chorro múltiple certificado para agua potable cableado a la entrada contadora `IN1` del `PS-LB-I5` (ahorra 55–80 €, evita pérdidas de carga y deja una sola pila que mantener).
-5. **Antena exterior 868 MHz en el brazo del tejado + Mini-SAI DC 12 V:** Saca la antena fuera de los muros de la sala de baterías para atravesar el encinar con señal limpia (`SF7`, hasta 8–10 años de pila en el depósito) y protege la memoria de Home Assistant ante cortes bruscos sin el consumo de un SAI de 230 V.
-6. **Hidráulica reforzada en la unión:** Añade un **2.º antirretorno** en la llegada del ramal del Pozo 2 a la Te de Bomba 1, **ventosa bifuncional** contra bolsas de aire/golpe de ariete y **filtro en "Y"** previo a la válvula de seguridad.
-7. **Bomba y variador universales en el Pozo 2:** Aprovecha la bomba actual del Pozo 2 si da la altura o emplea bombas inox potables y variadores estándar con repuesto en 24 h en cualquier almacén, manteniendo el arranque suave y el cable económico `RV-K 3G6`.
+4. **Un solo nodo LoRaWAN en el depósito + contador sanitario `1¼" (DN32)`:** Sustituye el segundo transmisor `SW3L-LB 1"` por un contador de chorro múltiple certificado para agua potable cableado a la entrada contadora (`GPIO_EXTI`) del `PS-LB-I5` (ahorra 55–80 €, evita pérdidas de carga y deja una sola pila que mantener).
+5. **Antena exterior 868 MHz en el brazo del tejado + Mini-SAI DC 12 V:** Saca la antena fuera de los muros de la sala de baterías para atravesar el encinar con señal limpia (pila de hasta unos 5 años en el depósito, según el fabricante) y protege la memoria de Home Assistant ante cortes bruscos sin el consumo de un SAI de 230 V.
+6. **Hidráulica reforzada en la unión:** Añade un **2.º antirretorno** en la llegada del ramal del Pozo 2 a la Te de Bomba 1, **filtro en "Y"** delante de él, **ventosa bifuncional** contra bolsas de aire/golpe de ariete y **válvula de seguridad** directa a la Te (8 bar iniciales).
+7. **Bomba y variador universales en el Pozo 2:** Aprovecha la bomba actual del Pozo 2 si da la altura y es trifásica de 230 V, o emplea bombas inox potables y variadores estándar con repuesto en 24 h en cualquier almacén, manteniendo el arranque suave y el cable económico `RV-K 3G6`.
 
 ---
 
@@ -70,15 +70,18 @@ Automatizar el llenado del depósito de ~37.700 L desde la Bomba 1 y el Pozo 2, 
 
 - **A. Inversor y sala de baterías:** Verificación de etiqueta, salida `GEN` (`SmartLoad Output`, `0 W`, `88/78 %`), unión neutro-tierra, circuito `2P 6A` desde `LOAD` para control 24/7 + Mini-SAI 12 V y cable aislado `USB-RS485`.
 - **B. Cuadro único de control:** Etiqueta de doble alimentación (`LOAD`/`GEN`), protector 255 V, **dos diferenciales independientes de 30 mA** (Tipo A-SI en Bomba 1 y **Tipo F** en Pozo 2), magnetotérmicos, `Shelly Pro EM-50`, `Shelly Pro 2`, contactores `K1`/`K2` (25 A) con bloqueo NC y selector rotativo `0 / Auto / Man B1 / Man P2`.
-- **C. Depósito y comunicaciones:** Sonda `Dragino PS-LB-I5` + boya alta (`IN2`, 96 %) + contador agua potable latón MID `1¼" (DN32)` (`IN1`, `1 pulso/10 L`), gateway `Dragino LPS8v2` con coaxial `LMR-200` a antena exterior 868 MHz en tejado, `Home Assistant Green` y revisión de rebosadero.
-- **D. Pozo 2:** Aforo, analítica sanitaria y aprovechamiento de su bomba actual con **Variador VFD estándar IP65 (`1~230 V`)** (Opción 3A) o **bomba inox potable `3~230 V` (1,1–1,5 kW) + VFD estándar** / *Grundfos SQ* (Opción 3B), antirretorno, manómetro y pica de tierra.
-- **E. Zanja y unión hidráulica:** 240 m de zanja alejada de raíces de encinas, 188 m `PE100 Ø40 PN16` (opc. `Ø50`), 185 m `RV-K 3G6 mm²`, 176 m tubo rojo `Ø63` + cinta aviso, prueba previa de presión de la tubería actual (~170 m) y unión `Te PN16` con **2.º antirretorno, ventosa bifuncional, filtro «Y» y válvula de seguridad**.
-- **F. Programación entregada:** Scripts listos en [`configuracion/`](configuracion/) y pliego imprimible en [`instalador.html`](instalador.html).
+- **C. Depósito y comunicaciones:** Sonda `Dragino PS-LB-I5` + boya alta Reed NC (`IN2`, 96 %) + contador agua potable latón MID `1¼" (DN32)` (`GPIO_EXTI`, `1 pulso/10 L`), gateway `Dragino LPS8v2` con coaxial `LMR-200` a antena exterior 868 MHz en tejado, `Home Assistant Green` y revisión de rebosadero.
+- **D. Pozo 2:** Aforo, analítica sanitaria y aprovechamiento de su bomba actual, si es trifásica de 230 V, con **Variador VFD estándar IP65 (`1~230 V`)** (Opción 3A) o **bomba inox potable `3~230 V` (1,1–1,5 kW) + VFD estándar** / *Grundfos SQ* (Opción 3B), antirretorno, manómetro y pica de tierra.
+- **E. Zanja y unión hidráulica:** 240 m de zanja alejada de raíces de encinas, 188 m `PE100 Ø40 PN16` (opc. `Ø50`), 185 m `RV-K 3G6 mm²`, 176 m tubo rojo `Ø63` + cinta aviso, prueba previa de presión de la tubería actual (~170 m) y unión `Te PN16` con **filtro «Y», 2.º antirretorno, ventosa bifuncional y válvula de seguridad directa a la Te**.
+- **F. Programación entregada:** Scripts probados en simulación, pendientes de ajuste en la finca, en [`configuracion/`](configuracion/) y pliego imprimible en [`instalador.html`](instalador.html).
 
 ### 4. Pruebas de aceptación
 
 - [ ] `GEN` se mantiene activo cuando la batería llega al 100 % con sol y corta al bajar del 78 %.
 - [ ] La bomba para al simular depósito lleno, tanto por sonda (92 %) como levantando la boya (96 %).
+- [ ] De noche, con la batería por encima del 88 % y el depósito bajo, no arranca ninguna bomba.
+- [ ] Una bomba en marcha más de 30 minutos seguidos no se detiene por caducidad: la orden se renueva.
+- [ ] Al abrir el diferencial de una bomba en marcha, avisa «no recibe corriente» y no la da por pozo seco.
 - [ ] La bomba se pausa cuando la casa supera el consumo fijado (> 5,3 kW totales).
 - [ ] El protector de tensión corta en el umbral ajustado y cada diferencial dispara solo su pozo correspondiente.
 - [ ] El Pozo 2 completa su rampa suave de arranque (> 25 s) sin disparo en falso del `Shelly Pro EM-50`.

@@ -6,7 +6,10 @@
  *  2. Detección de trabajo en vacío con DOBLE PERFIL consultando al Shelly Pro 2 qué bomba está activa:
  *     - Bomba 1 (switch:0, motor AC directo): espera 15 s de arranque; corta si P < B1_MIN_W o cos φ < B1_MIN_PF (5 s).
  *     - Pozo 2  (switch:1, variador VFD IP65): espera 60 s de rampa suave (0->50 Hz); corta si cae a standby < P2_IDLE_W (8 s).
- *  3. Notifica el evento a Home Assistant por webhook local y/o evento nativo RPC/MQTT para activar 3 h de descanso y relevo.
+ *  3. Distingue «pozo seco» de «sin tensión»: si la potencia es casi nula (GEN cortado por el Deye, diferencial o
+ *     térmico abierto) apaga la orden, pero NO castiga el pozo con 3 h de descanso.
+ *  4. Avisa si hay una bomba en marcha con el selector en MANUAL: ahí no hay protección automática en vacío.
+ *  5. Notifica a Home Assistant por webhook local, que aplica el descanso y el relevo.
  */
 
 let CONFIG = {
@@ -25,6 +28,12 @@ let CONFIG = {
   b1MinPf: 0.68,                 // Umbral inferior de factor de potencia cos φ (cae brusco en seco)
   b1DryHoldSec: 5,               // Segundos seguidos bajo umbral para confirmar vacío en Bomba 1
 
+  // Por debajo de este consumo no es vacío: no llega corriente a la bomba. Calibrar: debe quedar por
+  // debajo del consumo del variador en espera (medirlo con K2 cerrado y el variador parado).
+  noPowerW: 4,
+  manualMinW: 100,               // Consumo en GEN sin orden automática = selector en MANUAL
+  manualHoldSec: 15,
+
   // 3. Perfil Pozo 2 (con Variador VFD estándar en rampa suave)
   p2GraceSec: 60,                // 60 s de margen para carga de bus DC + rampa 0 -> 50 Hz sin falso disparo
   p2IdleW: 65,                   // Consumo residual (< 65 W) cuando el VFD corta localmente por subcarga/seco
@@ -37,6 +46,8 @@ let state = {
   overloadSec: 0,
   cooldownLeft: 0,
   drySec: 0,
+  noPowerSec: 0,
+  manualSec: 0,
   pollTick: 0
 };
 
@@ -86,6 +97,7 @@ function pollPro2Status() {
       state.activePump = detected;
       state.pumpOnSince = detected > 0 ? nowSec() : 0;
       state.drySec = 0;
+      state.noPowerSec = 0;
     }
   });
 }
@@ -132,10 +144,33 @@ Timer.set(1000, true, function () {
   // 2. Vigilancia de trabajo en vacío según qué bomba está seleccionada en Shelly Pro 2
   if (state.activePump === 0 || state.pumpOnSince === 0) {
     state.drySec = 0;
+    state.noPowerSec = 0;
+    if (wBomba > CONFIG.manualMinW) {
+      state.manualSec++;
+      if (state.manualSec === CONFIG.manualHoldSec) notifyHa("marcha_manual", 0, wBomba, pfBomba);
+    } else {
+      state.manualSec = 0;
+    }
     return;
   }
+  state.manualSec = 0;
 
   let elapsed = nowSec() - state.pumpOnSince;
+
+  // Sin corriente en la bomba: no es un pozo seco. Se apaga la orden y se avisa, sin descanso de 3 h.
+  if (elapsed >= CONFIG.b1GraceSec && wBomba < CONFIG.noPowerW) {
+    state.drySec = 0;
+    state.noPowerSec++;
+    if (state.noPowerSec >= CONFIG.b1DryHoldSec) {
+      let p = state.activePump;
+      turnOffPro2Channel(p - 1);
+      state.activePump = 0;
+      state.noPowerSec = 0;
+      notifyHa(p === 1 ? "sin_tension_bomba_1" : "sin_tension_pozo_2", p, wBomba, pfBomba);
+    }
+    return;
+  }
+  state.noPowerSec = 0;
 
   if (state.activePump === 1) {
     // PERFIL BOMBA 1: motor monofásico directo (vigila potencia activa Y factor de potencia cos φ)

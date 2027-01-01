@@ -150,7 +150,7 @@ tr.grp td{background:#dfe9ec;font-weight:700;color:var(--ink);font-size:14.5px}
     <ul>
      <li><strong>1. Prueba previa de presión:</strong> Antes de conectar el Pozo 2, someter a prueba hidráulica los ~170 m actuales (Bomba 1 → Depósito) para fijar el tarado seguro de la válvula de alivio.</li>
      <li><strong>2. Doble retención en ramal Pozo 2:</strong> Instalar 1.er antirretorno PN16 en boca del Pozo 2 y <strong>2.º antirretorno de muelle inox PN16 inmediatamente antes de la Te de unión</strong> (impide que Bomba 1 presurice hacia atrás los 188 m nuevos).</li>
-     <li><strong>3. Protección contra ariete y sobrepresión:</strong> En la unión montar <strong>ventosa bifuncional PN16</strong> (purga de aire), <strong>filtro de malla en «Y»</strong> y <strong>válvula de seguridad</strong> (a caudal cero la presión en la unión puede rondar 11–12 bar).</li>
+     <li><strong>3. Protección contra ariete y sobrepresión:</strong> En la unión montar <strong>ventosa bifuncional PN16</strong> (purga de aire) y <strong>válvula de seguridad conectada directamente a la Te, sin filtro ni llave delante</strong>. Tarado inicial <strong>8 bar</strong> (trabajo normal ~5 bar; a caudal cero podrían alcanzarse 11–12 bar) y siempre por debajo de la presión probada. El <strong>filtro de malla en «Y»</strong> va en la llegada del Pozo 2, antes del 2.º antirretorno.</li>
      <li><strong>4. Prohibición absoluta:</strong> Jamás conectar impulsión a la tubería PVC de bajada por gravedad a la vivienda.</li>
     </ul>
    </div>
@@ -160,8 +160,8 @@ tr.grp td{background:#dfe9ec;font-weight:700;color:var(--ink);font-size:14.5px}
      <li><strong>Contador único sanitario:</strong> Contador de agua potable en latón de chorro múltiple certificado MID de <strong><code>1¼" (DN32)</code></strong> con emisor de pulsos Reed (<code>1 pulso / 10 L</code>) en la entrada común superior.</li>
      <li><strong>Conexión a la única sonda LoRaWAN (<code>Dragino PS-LB-I5</code>):</strong>
       <ul>
-       <li>Hilos del emisor Reed del contador <code>1¼"</code> → bornes <strong><code>IN1</code> y <code>GND</code></strong> (modo <code>AT+INTMOD=4,0</code>).</li>
-       <li>Hilos de la boya de nivel muy alto (ajustada al <code>96 %</code>, ~2,88 m) → bornes <strong><code>IN2</code> y <code>GND</code></strong>.</li>
+       <li>Hilos del emisor Reed del contador <code>1¼"</code> → bornes <strong><code>GPIO_EXTI</code> y <code>GND</code></strong> (modo contador <code>AT+INTMOD=4,0</code>; exige firmware 1.2.1 o posterior).</li>
+       <li>Hilos de la boya de nivel muy alto (ajustada al <code>96 %</code>, ~2,88 m) → bornes <strong><code>IN2</code> y <code>GND</code></strong>. Usar contacto Reed <strong>normalmente cerrado</strong>: una boya de bombeo corriente no sirve, porque pide mucha más corriente de la que da la sonda.</li>
       </ul>
      </li>
      <li><strong>Rebosadero:</strong> Revisar evacuación libre (&gt; 3,5 m³/h) y colocar malla inox antiinsectos.</li>
@@ -177,30 +177,30 @@ tr.grp td{background:#dfe9ec;font-weight:700;color:var(--ink);font-size:14.5px}
     <thead><tr><th>Cód.</th><th>Elemento</th><th>Marca / Referencia comercial orientativa (o equivalente)</th><th>Ud.</th></tr></thead>
     <tbody>
      <tr class="grp"><td colspan="4">Zona 1 · Sala de Baterías y Brazo Tejado</td></tr>
-     <tr><td><strong>S1</strong></td><td>Conexión Smart Load + RS485 Deye</td><td>Térmico 2P 25–32 A curva C + Conversor industrial <em>Waveshare USB-to-RS485 aislado</em></td><td>1 kit</td></tr>
-     <tr><td><strong>S2</strong></td><td>Protector sobretensión/subtensión</td><td>Relé supervisor tensión carril DIN 40 A rearmable (<em>Toscano Vigivolt / Sinotimer SVP-916</em>, corte 255 V)</td><td>1</td></tr>
-     <tr><td><strong>S3</strong></td><td>2 Diferenciales indep. + IGA control</td><td>1× Dif. 2P 40A 30mA Clase A-SI (<em>Schneider A9R61240</em>, B1) + 1× <strong>Dif. 2P 40A 30mA Tipo F</strong> (<em>Schneider A9R31240 / Hager CD240F</em>, P2) + Térmicos motor + 1× Térmico <code>2P 6A</code> (LOAD)</td><td>1 cjto.</td></tr>
+     <tr><td><strong>S1</strong></td><td>Conexión Smart Load + RS485 Deye</td><td>Térmico 2P 25–32 A curva C + Conversor industrial <em>Waveshare USB TO RS232/485 (B)</em>, aislado</td><td>1 kit</td></tr>
+     <tr><td><strong>S2</strong></td><td>Protector sobretensión/subtensión</td><td>Relé supervisor tensión carril DIN 40 A rearmable (<em>Sinotimer SVP-916</em>, corte ajustado a 255 V)</td><td>1</td></tr>
+     <tr><td><strong>S3</strong></td><td>2 Diferenciales indep. + IGA control</td><td>1× Dif. 2P 40A 30mA Clase A-SI (<em>Schneider A9R61240</em>, B1) + 1× <strong>Dif. 2P 40A 30mA Tipo F</strong> (<em>Hager CDF240M</em>, P2) + Térmicos motor + 1× Térmico <code>2P 6A</code> (LOAD)</td><td>1 cjto.</td></tr>
      <tr><td><strong>S4</strong></td><td>Medidor potencia/cos φ doble pinza</td><td><em>Shelly Pro EM-50</em> (incluye 2 pinzas 50 A + salida contacto seco 2 A, Ethernet/WiFi DIN)</td><td>1</td></tr>
      <tr><td><strong>S5</strong></td><td>Selector de bomba (relés secos)</td><td><em>Shelly Pro 2</em> (2 canales contacto libre de potencial carril DIN, Ethernet/WiFi)</td><td>1</td></tr>
-     <tr><td><strong>S6</strong></td><td>Contactores motor con bloqueo NC</td><td>2× Contactor modular/industrial 25 A AC-3 bobina 230 V + bloques aux. NC cruzados (<em>Schneider TeSys / Finder</em>)</td><td>2</td></tr>
-     <tr><td><strong>S7</strong></td><td>Conmutador manual 4 posiciones</td><td>Conmutador levas rotativo panel 20 A 4 pos. <code>0 - AUTO - MAN1 - MAN2</code> + cofre estanco IP65 24–36 mód.</td><td>1</td></tr>
-     <tr><td><strong>S8</strong></td><td>Central local + Mini-SAI 12 V DC</td><td><em>Home Assistant Green</em> (o Mini-PC N100) + Mini-UPS DC 12 V (<em>Salicru SPS Net / Eaton 3S Mini</em>)</td><td>1 + 1</td></tr>
+     <tr><td><strong>S6</strong></td><td>Contactores motor con bloqueo NC</td><td>2× Contactor modular/industrial 25 A AC-3 bobina 230 V + bloques aux. NC cruzados (<em>Schneider LC1D25P7</em>, ya incluye el NC)</td><td>2</td></tr>
+     <tr><td><strong>S7</strong></td><td>Conmutador manual 4 posiciones</td><td>Conmutador levas rotativo panel 20 A 4 pos. <code>0 - AUTO - MAN1 - MAN2</code> (<em>Lovato GX20108U</em>, confirmar contactos) + cofre estanco IP65 24–36 mód.</td><td>1</td></tr>
+     <tr><td><strong>S8</strong></td><td>Central local + Mini-SAI 12 V DC</td><td><em>Home Assistant Green</em> (o Mini-PC N100) + Mini-UPS DC con salidas de <strong>12 V</strong> (central) y <strong>5 V</strong> (LPS8v2) (<em>Salicru SPS NET2</em>)</td><td>1 + 1</td></tr>
      <tr><td><strong>S9</strong></td><td>Gateway LoRaWAN + Antena tejado</td><td><em>Dragino LPS8v2-EU868</em> + Antena ext. fibra vidrio 868 MHz 5 dBi + latiguillo coaxial <em>LMR-200</em> (4–6 m)</td><td>1 kit</td></tr>
 
      <tr class="grp"><td colspan="4">Zona 2 · Depósito en Cota Alta (37.700 L · 0 W)</td></tr>
      <tr><td><strong>D1</strong></td><td>Sonda nivel LoRaWAN unificada</td><td><em>Dragino PS-LB-I5 (EU868)</em>, sonda sumergible inox IP68 0–5 m, batería 8.500 mAh Li-SOCl2</td><td>1</td></tr>
-     <tr><td><strong>D2</strong></td><td>Boya seguridad nivel muy alto (96 %)</td><td>Interruptor de nivel flotante certificado ACS agua potable con contrapeso (<em>Mac3 / Toscano</em>)</td><td>1</td></tr>
-     <tr><td><strong>D3</strong></td><td>Contador agua potable 1¼" pulsos</td><td>Chorro múltiple latón MID <code>DN32 (1¼")</code> con emisor Reed <code>1 pulso/10 L</code> (<em>B-Meters GSD8-R / GMDM-I</em> o <em>Zenner</em>)</td><td>1</td></tr>
+     <tr><td><strong>D2</strong></td><td>Boya seguridad nivel muy alto (96 %)</td><td>Interruptor Reed de inox para señal débil, contacto normalmente cerrado y apto para agua potable (<em>Gems Sensors LS-3</em>, versión por confirmar con el proveedor)</td><td>1</td></tr>
+     <tr><td><strong>D3</strong></td><td>Contador agua potable 1¼" pulsos</td><td>Chorro múltiple latón MID <code>DN32 (1¼")</code> con emisor Reed <code>1 pulso/10 L</code> (<em>Zenner MTK-N</em>, pedir emisor de 10 L)</td><td>1</td></tr>
      <tr><td><strong>D4</strong></td><td>Acondicionamiento rebosadero</td><td>Revisión pasamuros existente y malla inox antiinsectos</td><td>1</td></tr>
 
      <tr class="grp"><td colspan="4">Zona 3 · Pozo 2 (Opción 3A conservando bomba actual vs Opción 3B bomba nueva)</td></tr>
      <tr><td><strong>P1</strong></td><td>Variador de frecuencia (VFD) IP65</td><td><em>Invertek Optidrive E3 IP66</em> (<code>ODE-3-220070-1F4B</code>, 1,5 kW, ent. 1~230 V) o <em>Schneider ATV12</em> en cofre IP65 ventilado</td><td>1</td></tr>
-     <tr><td><strong>P2</strong></td><td>Bomba sumergible Pozo 2</td><td><strong>3A:</strong> Actual si cumple ~98 m.c.a. · <strong>3B:</strong> Inox potable <code>3~230 V</code> 1,1–1,5 kW (<em>Pedrollo 4SR2/20-PD / Espa / Franklin</em>) o <em>Grundfos SQ 2-85</em></td><td>Exist./1</td></tr>
+     <tr><td><strong>P2</strong></td><td>Bomba sumergible Pozo 2</td><td><strong>3A:</strong> Actual si cumple ~98 m.c.a. <strong>y es trifásica de 230 V</strong> · <strong>3B:</strong> Inox potable <code>3~230 V</code> 1,1–1,5 kW (<em>Pedrollo 4SR 2/17-S</em>, pedida con motor de <strong>230 V</strong>: de serie es de 400 V) o <em>Grundfos SQ</em> sin variador, según curva</td><td>Exist./1</td></tr>
      <tr><td><strong>P3–P5</strong></td><td>Hidráulica cabeza Pozo 2 + Tierra</td><td>Antirretorno muelle inox <code>1¼" PN16</code> + válvula bola + manómetro glicerina 0–16 bar + pica tierra cobre 1,5 m</td><td>1 cjto.</td></tr>
 
      <tr class="grp"><td colspan="4">Zona 4 y 5 · Zanja (240 m) y Unión Reforzada junto a Bomba 1</td></tr>
      <tr><td><strong>Z1–Z5</strong></td><td>Tubería y canalización subterránea</td><td>188 m <code>PE100 Ø40 PN16</code> alimentario (opc. Ø50) + 185 m cable <code>RV-K 3G6 mm²</code> + 176 m tubo rojo <code>Ø63</code> + cinta aviso + arena</td><td>Lote</td></tr>
-     <tr><td><strong>B1–B5</strong></td><td>Unión reforzada en Bomba 1</td><td>Antirretorno B1 + <strong>2.º antirretorno muelle inox llegada P2</strong> + Te PE100 PN16 + filtro «Y» + ventosa bifuncional PN16 + válvula seguridad alivio + manómetro 0–16 bar</td><td>1 cjto.</td></tr>
+     <tr><td><strong>B1–B5</strong></td><td>Unión reforzada en Bomba 1</td><td>Antirretorno B1 + <strong>2.º antirretorno muelle inox llegada P2</strong> + filtro «Y» en la llegada P2 + Te PE100 PN16 + ventosa bifuncional PN16 + válvula de seguridad directa a la Te (<em>Genebre 3190 06</em>, 8 bar) + manómetro 0–16 bar</td><td>1 cjto.</td></tr>
     </tbody>
    </table>
   </div>
@@ -224,7 +224,7 @@ tr.grp td{background:#dfe9ec;font-weight:700;color:var(--ink);font-size:14.5px}
     <h3>Checklist de pruebas finales de entrega</h3>
     <ul class="acta">
      <li>☐ 1. <code>GEN</code> sigue activo con batería al 100 % y sol, y corta al 78 %.</li>
-     <li>☐ 2. Parada automática por sonda (92 %) y levantando boya (96 %).</li>
+     <li>☐ 2. Parada automática por sonda (92 %) y levantando boya (96 %, en el siguiente envío: máx. 10 min).</li>
      <li>☐ 3. Pausa automática al superar casa + bomba los 5,3 kW (10 s).</li>
      <li>☐ 4. Disparo independiente de Dif. 1 y Dif. 2 (sin tumbar el otro pozo).</li>
      <li>☐ 5. Arranque suave VFD Pozo 2 (&gt;25 s) sin falso corte en <code>EM-50</code>.</li>

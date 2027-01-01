@@ -1,86 +1,69 @@
 /**
- * ChirpStack v4 Payload Codec — Dragino PS-LB-I5 (Depósito unificado 37.700 L)
+ * ChirpStack v4 — Codec del nodo Dragino PS-LB-I5 (depósito de 37.700 L)
  *
- * Entradas conectadas a la misma sonda Dragino PS-LB-I5:
- *  - Sonda hidrostática sumergible 0–5 m: mide altura de agua (0–300 cm -> 0–37.700 L, 125,66 L/cm).
- *  - IN1 (PA4, configurado con AT+INTMOD=4,0): pulsos del contador agua potable 1¼" MID (1 pulso = 10 L).
- *  - IN2 (PB15): boya de seguridad de nivel muy alto ajustada al 96 % (~288 cm / 36.200 L).
+ * Formato oficial de Dragino (fPort 2, firmware >= 1.2.1 con AT+INTMOD=4):
+ *   b[0..1]  tensión de pila (mV)
+ *   b[2..3]  modelo de sonda (I5 = 0x0005, AT+PROBE=0005)
+ *   b[4..5]  corriente de la sonda 4-20 mA (µA)
+ *   b[6..7]  entrada de tensión VDC (mV, sin usar)
+ *   b[8]     estados: 0x08 = IN1, 0x04 = IN2, 0x02 = GPIO_EXTI, 0x01 = envío por interrupción
+ *   b[9..12] pulsos acumulados (solo en modo contador)
+ *
+ * Cableado:
+ *   - Contador de agua (Reed, 1 pulso = 10 L): borna GPIO_EXTI.
+ *   - Boya del 96 %: borna IN2, contacto cerrado en reposo (NC). Al subir la boya
+ *     o romperse el cable, el contacto abre y se interpreta como depósito lleno.
  */
 
-const TANK_HEIGHT_CM = 300.0;
-const LITERS_PER_CM = 125.6637; // V = pi * (2 m)^2 * 3 m = 37.699,1 L -> 125,6637 L/cm
-const LITERS_PER_PULSE = 10.0;  // Contador chorro múltiple DN32 (1¼"): 1 pulso = 10 L
+var ALTURA_CM = 300;          // altura útil del depósito
+var LITROS_POR_CM = 125.6637; // pi * (2 m)^2 * 1 cm
+var LITROS_POR_PULSO = 10;
+// Nivel de IN2 con la boya en REPOSO (depósito sin llenar). Comprobar al montar:
+// si "boya_96_activa" sale true con el depósito bajo, cambiar este valor.
+var IN2_ALTO_EN_REPOSO = true;
 
 function decodeUplink(input) {
-  const b = input.bytes;
-  if (!b || b.length < 7) {
-    return { errors: ["Payload PS-LB demasiado corto"] };
-  }
+  var b = input.bytes;
+  // fPort 5 = estado del equipo, 3 = histórico: no llevan el nivel actual
+  if (input.fPort !== 2) return { data: { tipo: "otro_mensaje" } };
+  if (!b || b.length < 9) return { errors: ["Mensaje PS-LB demasiado corto"] };
 
-  // Bytes 0..1: Tensión de pila (mV) en 14 bits inferiores + flag de interrupción
-  const batMv = ((b[0] << 8) | b[1]) & 0x3FFF;
-  const bateria_v = Math.round((batMv / 1000) * 100) / 100;
-  const disparo_interrupcion = ((b[0] & 0x40) !== 0);
+  var mA = ((b[4] << 8) | b[5]) / 1000;
+  var fondoEscalaCm = (b[2] === 0 && b[3] > 0 ? b[3] : 5) * 100;
+  var in2Alto = (b[8] & 0x04) !== 0;
 
-  // Estado digital de pines IN1 / IN2 y lectura analógica de la sonda 0-5 m (4-20 mA / IDC)
-  // En modo PS-LB estándar (fPort 2):
-  //   b[2]: estado pines (bit 1: IN1, bit 2: IN2, bit 0: salida)
-  //   b[3..4]: corriente de lazo IDC (uA / 10) o altura mm según firmware PS-LB
-  //   b[5..6] (y opcional b[7..10] en modo contador AT+INTMOD=4): conteo acumulado de pulsos IN1
-  const in2Closed = ((b[2] & 0x04) === 0); // Contacto boya cerrado a GND al flotar al 96 %
-
-  // Corriente sonda 4-20 mA (rango 0-5 m = 0-500 cm): H_cm = ((I_mA - 4.0) / 16.0) * 500
-  const idc_mA = ((b[3] << 8) | b[4]) / 1000.0;
-  let columna_cm = 0;
-  if (idc_mA >= 3.8 && idc_mA <= 22.0) {
-    columna_cm = Math.max(0, ((idc_mA - 4.0) / 16.0) * 500.0);
-  } else {
-    // Fallback por si el submodelo envía directamente milímetros en bytes 5..6
-    columna_cm = (((b[5] << 8) | b[6]) / 10.0);
-  }
-  columna_cm = Math.round(columna_cm * 10) / 10;
-
-  const hUtil = Math.min(TANK_HEIGHT_CM, Math.max(0, columna_cm));
-  const litros_deposito = Math.round(hUtil * LITERS_PER_CM);
-  const nivel_pct = Math.round((hUtil / TANK_HEIGHT_CM) * 1000) / 10;
-
-  // Pulsos acumulados en IN1 (soporta registro de 16 bits o 32 bits según versión firmware Dragino)
-  let pulsos_in1 = 0;
-  if (b.length >= 11) {
-    pulsos_in1 = ((b[7] << 24) >>> 0) + ((b[8] << 16) | (b[9] << 8) | b[10]);
-  } else if (b.length >= 9) {
-    pulsos_in1 = ((b[5] << 24) >>> 0) + ((b[6] << 16) | (b[7] << 8) | b[8]);
-  } else if (idc_mA >= 3.8 && b.length >= 7) {
-    pulsos_in1 = (b[5] << 8) | b[6];
-  }
-
-  const litros_contador = pulsos_in1 * LITERS_PER_PULSE;
-  const m3_contador = Math.round((litros_contador / 1000.0) * 100) / 100;
-
-  return {
-    data: {
-      bateria_v: bateria_v,
-      corriente_sonda_ma: Math.round(idc_mA * 100) / 100,
-      columna_cm: columna_cm,
-      litros_deposito: litros_deposito,
-      nivel_pct: nivel_pct,
-      boya_96_activa: in2Closed || nivel_pct >= 96.0,
-      disparo_interrupcion: disparo_interrupcion,
-      pulsos_in1: pulsos_in1,
-      litros_contador: litros_contador,
-      m3_contador: m3_contador
-    }
+  var data = {
+    bateria_v: ((b[0] << 8) | b[1]) / 1000,
+    corriente_sonda_ma: mA,
+    boya_96_activa: in2Alto !== IN2_ALTO_EN_REPOSO,
+    sonda_ok: mA >= 3.8 && mA <= 20.5
   };
+
+  // Con la sonda averiada no se publica nivel: la central lo da por caducado y para.
+  if (data.sonda_ok) {
+    var cm = Math.max(0, (mA - 4) / 16 * fondoEscalaCm);
+    var util = Math.min(ALTURA_CM, cm);
+    data.columna_cm = Math.round(cm * 10) / 10;
+    data.nivel_pct = Math.round(util / ALTURA_CM * 1000) / 10;
+    data.litros_deposito = Math.round(util * LITROS_POR_CM);
+  }
+
+  if (b.length >= 13) {
+    data.pulsos = ((b[9] << 24) | (b[10] << 16) | (b[11] << 8) | b[12]) >>> 0;
+    data.litros_contador = data.pulsos * LITROS_POR_PULSO;
+    data.m3_contador = Math.round(data.litros_contador / 10) / 100;
+  }
+  return { data: data };
 }
 
+// Órdenes: { "tdc_sec": 600 }, { "modo_contador": true } o { "reset_pulsos": true }
 function encodeDownlink(input) {
-  // Permite cambiar intervalo de envío en segundos: { "tdc_sec": 600 } o poner contador a cero: { "reset_pulsos": true }
-  if (input.data && input.data.reset_pulsos) {
-    return { fPort: 2, bytes: [0xA6, 0x01] };
-  }
-  if (input.data && input.data.tdc_sec) {
-    const s = Math.max(60, Math.round(input.data.tdc_sec));
+  var d = input.data || {};
+  if (d.reset_pulsos) return { fPort: 2, bytes: [0xA6, 0, 0, 0, 0] };
+  if (d.modo_contador) return { fPort: 2, bytes: [0x06, 0, 0, 0x04, 0x00] };
+  if (d.tdc_sec) {
+    var s = Math.max(60, Math.round(d.tdc_sec));
     return { fPort: 2, bytes: [0x01, (s >> 16) & 0xFF, (s >> 8) & 0xFF, s & 0xFF] };
   }
-  return { errors: ["Comando downlink no reconocido"] };
+  return { errors: ["Orden no reconocida"] };
 }

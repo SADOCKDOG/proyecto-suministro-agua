@@ -58,7 +58,11 @@ button[aria-pressed=true]::after{content:"";position:absolute;inset:auto 8px 3px
 .m-ins dt{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--mut)}
 .m-ins dd{margin:0}
 
-.eq-pin{cursor:pointer}
+.eq-pin,.eq-hit{cursor:pointer}
+.eq-pin.sin circle.bg{fill:#5e6f74}
+.eq-pin:focus-visible{outline:none}.eq-pin:focus-visible circle.bg{stroke:#f5a623;stroke-width:5}
+.webs{list-style:none;margin:0;padding:0;display:grid;gap:6px}.webs small{display:block;color:var(--mut);font-size:13px}.webs a{font-weight:700}
+.m-ins .webs a{display:inline-block;padding:8px 12px;border-radius:7px;background:var(--agua);color:#fff;text-decoration:none}.m-ins .webs a:hover{background:var(--deep)}
 .eq-pin circle.bg{fill:var(--deep);stroke:#fff;stroke-width:2;transition:fill .15s}
 .eq-pin:hover circle.bg{fill:var(--agua)}
 .eq-pin.sel circle.bg{fill:var(--luz);stroke:#fff;stroke-width:2.5}
@@ -77,7 +81,7 @@ button[aria-pressed=true]::after{content:"";position:absolute;inset:auto 8px 3px
 
 .scroll{overflow-x:auto;max-inline-size:100%;container-type:inline-size}
 table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}td:first-child{width:46px}tr.g td{font:700 19px var(--tit);padding-top:20px;color:var(--deep)}
-.note{font-size:14.5px;color:var(--mut)}.dark .note{color:#c7dde3}
+.note{font-size:14.5px;color:var(--mut)}.dark .note{color:#c7dde3}.dark .m-ins .note{color:var(--mut)}
 @media(max-width:980px){.m-bot{grid-template-columns:minmax(0,1fr)}.m-esc{border-right:0;border-bottom:1px solid var(--line)}}
 @container(width < 600px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:44px minmax(0,1fr);padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;grid-column:2}.stack td:first-child{grid-column:1;grid-row:1/5}.stack tr.g td{grid-column:1/3}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -96,7 +100,7 @@ table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left
 </div>
 <header class="band dark"><div class="in">
  <h1>Esquema completo animado: las 5 zonas, los 28 equipos y todos sus flujos</h1>
- <p>Todo el sistema funcionando a la vez en un único plano interactivo: <strong>reproduce los 8 escenarios</strong> para seguir el agua, los 230 V de fuerza (<code>GEN</code>), el control vivo 24/7 (<code>LOAD</code>), el cable <code>RS485</code> y la radio <code>LoRaWAN 868 MHz</code>, o <strong>pulsa cualquiera de los 28 equipos</strong> dentro del dibujo para inspeccionar su función.</p>
+ <p>Todo el sistema funcionando a la vez en un único plano interactivo: <strong>reproduce los 8 escenarios</strong> para seguir el agua, los 230 V de fuerza (<code>GEN</code>), el control vivo 24/7 (<code>LOAD</code>), el cable <code>RS485</code> y la radio <code>LoRaWAN 868 MHz</code>, o <strong>pulsa cualquier equipo nuevo</strong> dentro del dibujo para abrir la página de su producto en una ventana nueva. Debajo del dibujo queda su ficha.</p>
 
  <div class="master" id="master">
   <div class="m-top">
@@ -141,7 +145,7 @@ table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left
    <div class="m-ins" id="mins" aria-live="polite"></div>
   </div>
  </div>
- <p class="note">En gris aparecen los elementos existentes que se aprovechan (inversor Deye, baterías, Bomba 1, tubería actual ~170 m, bajada PVC y depósito); en color, los equipos nuevos y protecciones.</p>
+ <p class="note">En gris aparecen los elementos existentes que se aprovechan (inversor Deye, baterías, Bomba 1, tubería actual ~170 m, bajada PVC y depósito); en color, los equipos nuevos y protecciones. Las referencias enlazadas son orientativas: confírmalas con el instalador antes de comprar.</p>
 </div></header>
 
 <section class="band soft"><div class="in">
@@ -164,11 +168,11 @@ const C={deep:'#0a3d4d',agua:'#0b72b5',aguaFl:'#85e3ff',grav:'#6d98ab',luz:'#d94
 const EQ=[
  // ZONA D: Depósito (4)
  {id:'D1',z:'Depósito (686 m · 0 W)',n:'Sonda LoRaWAN unificada',m:'Dragino PS-LB-I5 (EU868, pila larga duración)',q:'1',x:1048,y:125,hx:1046,hy:104,hw:130,hh:44,
-  d:'Único transmisor de radio del depósito: mide columna de agua (0–5 m), acumula en IN1 los pulsos del contador 1¼" y vigila en IN2 la boya del 96 %. Envía todo junto cada 10 min a la antena del tejado.'},
- {id:'D2',z:'Depósito (686 m · 0 W)',n:'Boya de nivel muy alto (96 %)',m:'Interruptor flotante apto para agua potable en IN2',q:'1',x:1230,y:175,hx:1186,hy:162,hw:56,hh:30,
-  d:'Respaldo físico independiente al 96 % (36.200 L): si el nivel supera la parada normal del 92 %, bascula y dispara aviso inmediato en la sonda PS-LB-I5.'},
+  d:'Único transmisor de radio del depósito: mide columna de agua (0–5 m), cuenta en la borna GPIO_EXTI los pulsos del contador 1¼" y vigila en IN2 la boya del 96 %. Envía todo junto cada 10 min a la antena del tejado.'},
+ {id:'D2',z:'Depósito (686 m · 0 W)',n:'Boya de nivel muy alto (96 %)',m:'Interruptor Reed de inox para señal débil, contacto NC, en IN2',q:'1',x:1230,y:175,hx:1186,hy:162,hw:56,hh:30,
+  d:'Respaldo físico independiente al 96 % (36.200 L): si el nivel supera la parada normal del 92 %, abre su contacto y la sonda PS-LB-I5 lo comunica en el siguiente envío (10 min como máximo, unos 420 L). Un cable roto también cuenta como depósito lleno.'},
  {id:'D3',z:'Depósito (686 m · 0 W)',n:'Contador de agua potable 1¼" MID',m:'Chorro múltiple latón DN32 (1¼"), Reed 1 pulso/10 L',q:'1',x:854,y:174,hx:852,hy:172,hw:78,hh:72,
-  d:'Instalado en la entrada común sin estrangular el tubo Ø40. Certificación sanitaria MID, sin pila propia: entrega sus pulsos por cable a IN1 de la sonda PS-LB-I5 (ahorra 55–80 € frente a un segundo nodo radio).'},
+  d:'Instalado en la entrada común sin estrangular el tubo Ø40. Certificación sanitaria MID, sin pila propia: entrega sus pulsos por cable a la borna GPIO_EXTI de la sonda PS-LB-I5 (ahorra 55–80 € frente a un segundo nodo radio).'},
  {id:'D4',z:'Depósito (686 m · 0 W)',n:'Rebosadero conducido con malla',m:'Tubería de alivio superior existente revisada',q:'1',x:1318,y:235,hx:1256,hy:160,hw:78,hh:166,
   d:'Último seguro mecánico pasivo: evacúa al exterior cualquier exceso por encima del 98 % sin dañar la estructura del depósito.'},
 
@@ -186,17 +190,17 @@ const EQ=[
  {id:'S6',z:'Sala de baterías y tejado (639 m)',n:'Contactores de motor con bloqueo NC',m:'2 × Contactor 25 A carril DIN con contactos auxiliares NC cruzados',q:'2',x:600,y:190,hx:592,hy:188,hw:120,hh:146,
   d:'Soportan el arranque de los motores. La bobina de K1 pasa por el contacto cerrado (NC) de K2 y viceversa: es físicamente imposible que entren las dos bombas a la vez.'},
  {id:'S7',z:'Sala de baterías y tejado (639 m)',n:'Conmutador manual de 4 posiciones',m:'Rotativo en tapa: 0 — AUTO — MAN B1 — MAN P2',q:'1',x:706,y:394,hx:648,hy:394,hw:118,hh:76,
-  d:'Permite elegir manualmente cualquiera de los dos pozos (Bomba 1 o Pozo 2) si fallara toda la informática, manteniendo activo el interbloqueo cruzado NC.'},
- {id:'S8',z:'Sala de baterías y tejado (639 m)',n:'Central local + Mini-SAI DC 12 V',m:'Home Assistant Green / mini-PC + respaldo eficiente 12 V DC',q:'1 + 1 Mini-SAI',x:92,y:420,hx:34,hy:420,hw:116,hh:76,
+  d:'Permite elegir manualmente cualquiera de los dos pozos (Bomba 1 o Pozo 2) si fallara toda la informática, manteniendo activo el interbloqueo cruzado NC. Ojo: en manual no hay corte automático por pozo seco ni por depósito lleno.'},
+ {id:'S8',z:'Sala de baterías y tejado (639 m)',n:'Central local + Mini-SAI DC 12 V',m:'Home Assistant Green / mini-PC + respaldo DC con salidas de 12 V y 5 V',q:'1 + 1 Mini-SAI',x:92,y:420,hx:34,hy:420,hw:116,hh:76,
   d:'Une en local Deye (RS485), depósito (MQTT) y Shelly (LAN), gestionando turnos, descansos de 3 h y avisos al móvil. El Mini-SAI 12 V protege su memoria ante cortes sin pérdidas de un SAI 230 V.'},
  {id:'S9',z:'Sala de baterías y tejado (639 m)',n:'Gateway LoRaWAN + antena exterior tejado',m:'Dragino LPS8v2 (ChirpStack v4 local) + coaxial LMR-200 + antena 868 MHz',q:'1 kit',x:212,y:420,hx:158,hy:420,hw:110,hh:76,
-  d:'Decodifica en local los mensajes del depósito. Sacar la antena al brazo metálico del tejado salva los muros del cortijo y el encinar, logrando factor SF7 (8–10 años de pila en el depósito).'},
+  d:'Decodifica en local los mensajes del depósito. Sacar la antena al brazo metálico del tejado salva los muros del cortijo y el encinar, mejorando la señal y alargando la pila del depósito (hasta unos 5 años según el fabricante).'},
 
  // ZONA P: Pozo 2 (5)
  {id:'P1',z:'Pozo 2 (633 m)',n:'Variador de frecuencia (VFD) estándar IP65',m:'VFD entrada 1~230 V (1,5–2,2 kW), ej. Invertek Optidrive E3 / ATV12',q:'1',x:112,y:596,hx:40,hy:596,hw:146,hh:114,
   d:'Recibe los 230 V por el cable 3G6 y acelera la bomba en rampa suave de 12–15 s (0 picos sobre el Deye y 0 golpes de ariete). Autoarranca por puente en bornas RUN, protege en seco y tiene repuesto universal en 24 h.'},
- {id:'P2',z:'Pozo 2 (633 m)',n:'Bomba sumergible Pozo 2 (actual o inox)',m:'Opción A: bomba actual · Opción B: Inox potable 3~230 V 1,1–1,5 kW',q:'Existente o 1 nueva',x:108,y:810,hx:68,hy:732,hw:80,hh:156,
-  d:'Primero se afora y prueba la bomba ya instalada en el pozo (ahorro >500 € si alcanza ~98 m). Si requiere cambio, se monta bomba estándar en inox sanitario 3~230 V sin condensador ni ataduras propietarias.'},
+ {id:'P2',z:'Pozo 2 (633 m)',n:'Bomba sumergible Pozo 2 (actual o inox)',m:'Opción A: bomba actual si es trifásica de 230 V · Opción B: inox potable 3~230 V, 1,1–1,5 kW',q:'Existente o 1 nueva',x:108,y:810,hx:68,hy:732,hw:80,hh:156,
+  d:'Primero se afora y prueba la bomba ya instalada en el pozo (ahorro >500 € si alcanza ~98 m y su motor es trifásico de 230 V; un motor monofásico con condensador no puede ir con este variador). Si requiere cambio, se monta bomba estándar en inox sanitario 3~230 V sin condensador ni ataduras propietarias.'},
  {id:'P3',z:'Pozo 2 (633 m)',n:'1.er Antirretorno en boca de Pozo 2',m:'Válvula de retención latón / inox PN16',q:'1',x:228,y:744,hx:198,hy:742,hw:58,hh:40,
   d:'Sostiene los +53,5 m de columna estática cuando para el Pozo 2, trabajando en pareja con el 2.º antirretorno situado en la unión.'},
  {id:'P4',z:'Pozo 2 (633 m)',n:'Manómetro Pozo 2 con glicerina',m:'0 a 16 bar con llave de corte',q:'1',x:316,y:700,hx:290,hy:694,hw:52,hh:86,
@@ -223,12 +227,45 @@ const EQ=[
   d:'Se abre al bombear la Bomba 1 y se cierra hermética cuando trabaja el Pozo 2 para que el agua no baje por el pozo de la Bomba 1.'},
  {id:'B3',z:'Bomba 1 y Unión (645 m)',n:'Manómetro Bomba 1 con glicerina',m:'0 a 16 bar con llave',q:'1',x:1084,y:486,hx:1058,hy:474,hw:52,hh:86,
   d:'Control visual de la presión de trabajo de la Bomba 1 y verificación durante la prueba hidráulica de la tubería compartida.'},
- {id:'B4',z:'Bomba 1 y Unión (645 m)',n:'Te Unión PN16 + 2.º Antirretorno Pozo 2',m:'Te PE100 PN16 + antirretorno muelle inox en llegada Pozo 2',q:'1 conjunto',x:1162,y:608,hx:1128,hy:520,hw:68,hh:122,
-  d:'Punto donde confluyen ambos pozos hacia los ~170 m de subida existente. El 2.º antirretorno impide que la Bomba 1 presurice hacia atrás los 188 m de la zanja.'},
- {id:'B5',z:'Bomba 1 y Unión (645 m)',n:'Ventosa + Filtro «Y» + Válvula seguridad',m:'Conjunto PN16 de purga de aire, filtrado y alivio (>10 bar)',q:'1 conjunto',x:1292,y:558,hx:1208,hy:454,hw:134,hh:118,
-  d:'La ventosa expulsa aire amortiguando golpes de ariete; el filtro evita que arena bloquee la válvula de seguridad; y esta protege el tubo antiguo ante sobrepresión.'}
+ {id:'B4',z:'Bomba 1 y Unión (645 m)',n:'Te Unión PN16 + 2.º Antirretorno + Filtro «Y»',m:'Te PE100 PN16 + filtro «Y» y antirretorno de muelle inox en la llegada del Pozo 2',q:'1 conjunto',x:1162,y:608,hx:1128,hy:520,hw:68,hh:170,
+  d:'Punto donde confluyen ambos pozos hacia los ~170 m de subida existente. El filtro retiene la arena del Pozo 2 y el 2.º antirretorno impide que la Bomba 1 presurice hacia atrás los 188 m de la zanja.'},
+ {id:'B5',z:'Bomba 1 y Unión (645 m)',n:'Ventosa + Válvula de seguridad',m:'Conjunto PN16 de purga de aire y alivio, tarado inicial 8 bar',q:'1 conjunto',x:1292,y:558,hx:1208,hy:454,hw:134,hh:118,
+  d:'La ventosa expulsa el aire y amortigua golpes de ariete. La válvula de seguridad protege el tubo antiguo y va directa a la Te, sin filtro ni llave delante: si se atascaran, la anularían. El trabajo normal ronda 5 bar.'}
 ];
 const byId=Object.fromEntries(EQ.map(e=>[e.id,e]));
+
+// Página del producto de cada equipo nuevo: [referencia, URL, nota]. La primera es la que se abre al pulsar en el dibujo.
+// D4 y B1 son existentes y Z5 (arena) no tiene fabricante: no llevan enlace.
+const GEN='https://www.genebre.es/';
+const WEB={
+ D1:[['Dragino PS-LB-I5','https://www.dragino.com/products/ps-lb-ls','Página de la serie PS-LB/LS: elegir la sonda I5 (0–5 m) y banda EU868']],
+ D2:[['Gems Sensors LS-3','https://www.gemssensors.com/products/LS-3','Página de la serie: pedir inox, contacto NC (normalmente cerrado) y versión para agua potable']],
+ D3:[['Zenner MTK-N DN32 (1¼")','https://zenner.com/es/products/hwz_mtk-2/','Pedir la versión con emisor Reed de 10 L por pulso (la estándar es de 100 L) y certificado MID']],
+ S1:[['Waveshare USB TO RS232/485 (B)','https://www.waveshare.com/usb-to-rs232-485-b.htm','Conversor aislado; la salida Smart Load ya forma parte del inversor']],
+ S2:[['Sinotimer SVP-916 (40 A)','https://sinotimer.net/sinotimer-svp916-multiple-current-40a-63a-80a-230v-ac-adjustable-voltage-protector-auto-recover-over-under-voltage-limit-current-protection-relay/','Elegir la versión de 230 V y 40 A']],
+ S3:[['Schneider A9R61240 (Dif. 1, A-SI)','https://www.se.com/es/es/product/A9R61240/interruptor-diferencial-acti9-iid-2p-40a-30ma-asi/',''],['Hager CDF240M (Dif. 2, Tipo F)','https://hager.com/es/catalogo/producto/cdf240m-diferencial-2p-40a-30ma-tipo-f','']],
+ S4:[['Shelly Pro EM-50','https://www.shelly.com/es/products/shelly-pro-em-50','']],
+ S5:[['Shelly Pro 2','https://www.shelly.com/es/products/shelly-pro-2','']],
+ S6:[['Schneider LC1D25P7','https://www.se.com/es/es/product/LC1D25P7/contactor-tesys-d-3p3-na-ac3-440-v-25-a-230-v-ca-bobina/','Ya incluye el contacto auxiliar NC del bloqueo']],
+ S7:[['Lovato GX20108U','https://catalogue.lovatoelectric.com/es_es/GX20108U/snp','4 posiciones 0-1-2-3: confirmar el esquema de contactos con el instalador']],
+ S8:[['Home Assistant Green','https://www.home-assistant.io/green/',''],['Salicru SPS NET2 (mini-SAI)','https://www.salicru.com/sps-net2.html','Tiene salidas de 12 V y de 5 V: el LPS8v2 funciona a 5 V']],
+ S9:[['Dragino LPS8v2 (EU868)','https://www.dragino.com/products/lps8v2',''],['RAKwireless, antena 5 dBi 863–870 MHz','https://store.rakwireless.com/products/5dbi-fiber-glass-antenna-supports-863-870mhz','Conector N macho: el cable debe acabar en N hembra']],
+ P1:[['Invertek ODE-3-220070-1F4B','https://www.invertekdrives.com/variable-frequency-drives/datasheets/ODE-3-220070-1F4B','']],
+ P2:[['Pedrollo 4SR 2/17-S (1,1 kW)','https://www.pedrollo.com/en/product/submersible/borehole-pumps/4-submersible-pumps-borehole-pumps/4sr/','Solo si la bomba actual no sirve. De serie el motor es de 400 V: pedirlo trifásico de 230 V para este variador']],
+ P3:[['Genebre 3121 07 (1¼", PN18)',GEN+'valvula-de-retencion-re-ge','']],
+ P4:[['Genebre 3814 016 (0–16 bar)',GEN+'manometro-o-63-con-glicerina-salida-inferior-rosca-bsp','']],
+ P5:[['Obramat 10051916 (pica 1,5 m)','https://www.obramat.es/productos/pica-de-tierra-1-5m-10051916.html','Página de tienda: no se ha encontrado la del fabricante']],
+ Z1:[['Reboca REPOLEN PE100 Ø40 PN16, ref. 103004016','https://reboca.com/en/products/repolen-pe100-drinking-water-pipe/','Página de la gama: elegir Ø40 SDR11']],
+ Z2:[['Top Cable POWERFLEX RV-K 3G6','https://www.topcable.com/cable/powerflex-rv-k/','Página de la gama: elegir 3G6']],
+ Z3:[['Aiscan DRN63','https://www.aiscan.com/producto/drn/tubo-aiscan-dp-n-450-rollos-drn63/','']],
+ Z4:[['Obramat 10907001 (150 mm × 250 m)','https://www.obramat.es/productos/cinta-marcaje-senalizacion-cables-electricos-150-mm-x-250-m-s21-10907001.html','Página de tienda: no se ha encontrado la del fabricante']],
+ B2:[['Genebre 3121 07 (1¼", PN18)',GEN+'valvula-de-retencion-re-ge','']],
+ B3:[['Genebre 3814 016 (0–16 bar)',GEN+'manometro-o-63-con-glicerina-salida-inferior-rosca-bsp','']],
+ B4:[['Genebre 3121 07 (2.º antirretorno)',GEN+'valvula-de-retencion-re-ge',''],['Genebre 3302 07 (filtro Y 1¼")',GEN+'filtro-colador-tipo-y-laton',''],['Plasson serie 7040 (Te de 40 mm)','https://flowsolutions.plasson.com/solution/plasson-mechanical-compression-fittings/','Página general de los accesorios: elegir Te igual de 40 mm']],
+ B5:[['Genebre 3190 06 (válvula de alivio 1")',GEN+'valvula-de-alivio-de-presion-con-escape-conducido','Se regula de 0 a 10 bar: tarado inicial 8 bar, siempre por debajo de la presión probada'],['A.R.I. D-040 (ventosa)','https://www.aquestia.com/products/a-r-i-d-040-ww/','Elegir PN16']]
+};
+const SIN={D4:'Elemento existente: no hay producto que comprar.',B1:'Bomba existente: se conserva.',Z5:'Arena o tierra cribada a granel: no tiene fabricante.'};
+const enlaces=id=>WEB[id]?WEB[id].map(([ref,u,nota])=>`<li><a href="${u}" target="_blank" rel="noopener noreferrer">${ref} ↗</a>${nota?`<small>${nota}</small>`:''}</li>`).join(''):`<li><small>${SIN[id]}</small></li>`;
 
 const ESC=[
  {n:'Llenado solar con Bomba 1',
@@ -249,12 +286,12 @@ const ESC=[
  {n:'Fuga a tierra en Bomba 1 → Redundancia',
   x:'Una derivación a tierra en la Bomba 1 dispara únicamente su Diferencial 1 (A-SI). Gracias al doble diferencial independiente, el Diferencial 2 (Tipo F) mantiene operativo el Pozo 2 y la finca no se queda sin agua.',
   f:p=>({n:78+p*6,bat:90,kw:'1,6',pf:'0,96',v:230,gen:1,b1:0,p2:1,casa:1,rad:1,man:'AUTO',hz:50,fuga:1,av:'Dif. 1 disparado en Bomba 1 · Pozo 2 sigue abasteciendo'})},
- {n:'Sobrepresión en unión (>10 bar) y ventosa',
-  x:'La ventosa bifuncional purga el aire de la tubería evitando golpes de ariete. Si una obstrucción eleva la presión por encima del tarado probado de la tubería antigua, el filtro «Y» y la válvula de seguridad alivian agua limpia.',
-  f:p=>({n:88,bat:93,kw:'1,7',pf:'0,94',v:231,gen:1,b1:0,p2:1,casa:1,rad:0,man:'AUTO',hz:50,aliv:1,av:'Sobrepresión en unión: válvula de seguridad aliviando >10 bar'})},
+ {n:'Sobrepresión en unión (8 bar) y ventosa',
+  x:'La ventosa bifuncional purga el aire de la tubería evitando golpes de ariete. Si una obstrucción eleva la presión por encima del tarado probado de la tubería antigua, la válvula de seguridad, conectada directamente a la Te, suelta agua y la limita.',
+  f:p=>({n:88,bat:93,kw:'1,7',pf:'0,94',v:231,gen:1,b1:0,p2:1,casa:1,rad:0,man:'AUTO',hz:50,aliv:1,av:'Sobrepresión en unión: válvula de seguridad aliviando a 8 bar'})},
  {n:'Mando Manual 4 pos. y caducidad 25 min',
   x:'Si fallara la informática, el conmutador en tapa (0 / Auto / Man B1 / Man P2) permite arrancar cualquiera de los dos pozos a mano pasando siempre por el bloqueo NC. En automático, si cae la radio, Shelly Pro 2 se apaga solo a los 25 min.',
-  f:p=>({n:80+p*5,bat:90,kw:'1,7',pf:'0,91',v:231,gen:1,b1:1,p2:0,casa:1,rad:0,man:'MAN B1',hz:0,av:'Selector en MAN B1: bombeo manual seguro (K2 bloqueado por NC)'})}
+  f:p=>({n:80+p*5,bat:90,kw:'1,7',pf:'0,91',v:231,gen:1,b1:1,p2:0,casa:1,rad:0,man:'MAN B1',hz:0,av:'Selector en MAN B1: vigilar, sin corte por vacío ni por lleno'})}
 ];
 
 function buildMasterSVG(){
@@ -290,7 +327,7 @@ function buildMasterSVG(){
   mandoMan:'M706 394V362H652',
   // Tierra PE Pozo 2 -> Zanja -> Cuadro
   peLine:'M236 654H418V774H786',
-  // Datos: Sol, RS485, Pulsos IN1, Boya IN2, Coaxial tejado, LAN HA, Radio 868 MHz
+  // Datos: Sol, RS485, Pulsos EXTI, Boya IN2, Coaxial tejado, LAN HA, Radio 868 MHz
   solPv:'M76 124L114 196',
   rs485:'M210 290H232V506H92V494',
   lanHa:'M148 458H158 M268 458H280V482H448V468',
@@ -420,7 +457,7 @@ function buildMasterSVG(){
    +`<text id="dep-pct" x="1058" y="276" text-anchor="middle" font-size="25" font-weight="700" fill="#fff" stroke="#0a3d4d" stroke-width="4" paint-order="stroke">82 %</text>`
    +`<text id="dep-lit" x="1058" y="299" text-anchor="middle" font-size="13" font-weight="700" fill="#e3f4fc">30.900 L</text>`
    +ln('M1142 146V312',C.ink,3)+r(1135,298,14,22,C.ink,C.ink,3,1)
-   +r(1048,106,126,40,C.deep,'#fff',7,2)+tx(1115,124,'Dragino PS-LB-I5',{c:'#fff',w:700,s:12})+tx(1115,138,'1 sola pila (IN1+IN2)',{c:'#9fdcf2',s:10,w:600})
+   +r(1048,106,126,40,C.deep,'#fff',7,2)+tx(1115,124,'Dragino PS-LB-I5',{c:'#fff',w:700,s:12})+tx(1115,138,'1 sola pila (EXTI + IN2)',{c:'#9fdcf2',s:10,w:600})
    +ln('M1112 106V80',C.deep,3.5)+`<circle cx="1112" cy="78" r="4.5" fill="${C.mor}"/>`
    +`<circle id="onda-dep" cx="1112" cy="78" r="10" fill="none" stroke="${C.mor}" stroke-width="2" visibility="hidden"/>`
    +`<rect id="dep-boya" x="1192" y="168" width="32" height="18" rx="9" fill="${C.luz}" stroke="#fff" stroke-width="1.5"/>`
@@ -448,7 +485,7 @@ function buildMasterSVG(){
    +r(1140,584,44,44,'#d6a945','#7d5d14',4,2.5)+`<path d="M1152 616h20l-10-18zM1151 592h22" fill="#7d5d14" stroke="#7d5d14" stroke-width="2"/>`
    +tx(1200,606,'2.º Antirretorno',{s:12,w:700,a:'start',c:'#5a410a'})+tx(1200,621,'(aísla zanja 188 m)',{s:11,a:'start',c:C.mut})
    +ln('M1186 542H1316','#164e78',9)
-   +r(1212,526,30,30,'#d6a945','#7d5d14',4,2)+tx(1227,572,'Filtro Y',{s:11,w:600})
+   +r(1147,652,30,30,'#d6a945','#7d5d14',4,2)+`<path d="M1154 675l16-16M1162 675h8v-8" stroke="#7d5d14" stroke-width="2.5" fill="none"/>`+tx(1200,672,'Filtro Y',{s:11.5,w:600,a:'start'})
    +ln('M1262 526V500','#7d5d14',6)+r(1248,468,28,32,'#c8321f','#7e1c10',4,2)+tx(1258,459,'Seguridad',{s:11,w:700,c:C.err,a:'middle'})
    +fl('ag-aliv','agua','M1262 468V440H1346V495',C.aguaFl,6,'8 8')
    +ln('M1316 542V502','#4d6168',6)+r(1302,468,28,34,'#2b95d6',C.deep,6,2)+tx(1318,459,'Ventosa',{s:11,w:700,c:C.agua,a:'middle'})
@@ -466,7 +503,11 @@ function buildMasterSVG(){
  s+=`<rect id="eq-halo" class="halo" x="0" y="0" width="10" height="10" rx="9" fill="none" stroke="${C.luz}" stroke-width="4" stroke-dasharray="8 5" visibility="hidden"/>`;
 
  // Las 28 insignias interactivas
- s+=EQ.map(e=>`<g class="eq-pin" data-eq="${e.id}" role="button" tabindex="0" aria-label="${e.id}: ${e.n}"><circle class="bg" cx="${e.x}" cy="${e.y}" r="13.5"/><text x="${e.x}" y="${e.y+4}">${e.id}</text></g>`).join('');
+ // Cada equipo nuevo es un enlace real (dibujo + insignia) a la página de su producto; los existentes solo muestran la ficha
+ const ab=(e,cls,ex,cont)=>WEB[e.id]?`<a class="${cls}" data-eq="${e.id}" href="${WEB[e.id][0][1]}" target="_blank" rel="noopener noreferrer" ${ex}>${cont}</a>`:`<g class="${cls} sin" data-eq="${e.id}" ${ex}>${cont}</g>`;
+ const tip=e=>`<title>${e.id} · ${e.n}${WEB[e.id]?` — abrir ${WEB[e.id][0][0].replace(/"/g,'″')} en una ventana nueva`:''}</title>`;
+ s+=[...EQ].sort((a,b)=>b.hw*b.hh-a.hw*a.hh).map(e=>ab(e,'eq-hit','tabindex="-1" aria-hidden="true"',`${tip(e)}<rect x="${e.hx}" y="${e.hy}" width="${e.hw}" height="${e.hh}" fill="transparent"/>`)).join('');
+ s+=EQ.map(e=>ab(e,'eq-pin',WEB[e.id]?`aria-label="${e.id}: ${e.n}. Abre la página del producto en una ventana nueva"`:`role="button" tabindex="0" aria-label="${e.id}: ${e.n}"`,`${tip(e)}<circle class="bg" cx="${e.x}" cy="${e.y}" r="13.5"/><text x="${e.x}" y="${e.y+4}">${e.id}</text>`)).join('');
 
  $('fullsvg').innerHTML=s;
 }
@@ -476,7 +517,7 @@ buildMasterSVG();
  const groups={};
  for(const e of EQ)(groups[e.z]||(groups[e.z]=[])).push(e);
  $('idx').innerHTML=Object.entries(groups).map(([zn,arr])=>`<div class="zcard"><h3>${zn.split(' (')[0]}</h3><small>${zn.includes('(')?zn.slice(zn.indexOf('(')+1,-1):''}</small><ul>${arr.map(e=>`<li><button type="button" data-eq="${e.id}"><span class="pill">${e.id}</span><span>${e.n}</span></button></li>`).join('')}</ul></div>`).join('');
- $('lista').tBodies[0].innerHTML=Object.entries(groups).map(([zn,arr])=>`<tr class="g"><td colspan="4">${zn}</td></tr>`+arr.map(e=>`<tr><td><span class="pill" style="width:36px">${e.id}</span></td><td><strong>${e.n}</strong></td><td>${e.m}</td><td>${e.q}</td></tr>`).join('')).join('');
+ $('lista').tBodies[0].innerHTML=Object.entries(groups).map(([zn,arr])=>`<tr class="g"><td colspan="4">${zn}</td></tr>`+arr.map(e=>`<tr><td><span class="pill" style="width:36px">${e.id}</span></td><td><strong>${e.n}</strong></td><td>${e.m}<ul class="webs" style="margin-top:5px">${enlaces(e.id)}</ul></td><td>${e.q}</td></tr>`).join('')).join('');
 }
 
 let selId='S3';
@@ -490,7 +531,7 @@ function selectEq(id,scroll){
  h.setAttribute('x',e.hx-5);h.setAttribute('y',e.hy-5);
  h.setAttribute('width',e.hw+10);h.setAttribute('height',e.hh+10);
  h.setAttribute('visibility','visible');
- $('mins').innerHTML=`<span class="tagz">${e.z}</span><h3>${e.id} · ${e.n}</h3><p class="mod">${e.m}</p><dl><div><dt>Función en el esquema completo</dt><dd>${e.d}</dd></div><div><dt>Cantidad</dt><dd>${e.q}</dd></div></dl><p class="note">Pulsa cualquier otra insignia (<code>D1–D4</code>, <code>S1–S9</code>, <code>P1–P5</code>, <code>Z1–Z5</code>, <code>B1–B5</code>) en el dibujo para inspeccionarla.</p>`;
+ $('mins').innerHTML=`<span class="tagz">${e.z}</span><h3>${e.id} · ${e.n}</h3><p class="mod">${e.m}</p><dl><div><dt>Función en el esquema completo</dt><dd>${e.d}</dd></div><div><dt>Cantidad</dt><dd>${e.q}</dd></div><div><dt>Página del producto</dt><dd><ul class="webs">${enlaces(e.id)}</ul></dd></div></dl><p class="note">Pulsa cualquier otra insignia (<code>D1–D4</code>, <code>S1–S9</code>, <code>P1–P5</code>, <code>Z1–Z5</code>, <code>B1–B5</code>) en el dibujo para ver su ficha y abrir su producto.</p>`;
  if(scroll)$('master').scrollIntoView({behavior:'smooth',block:'start'});
 }
 selectEq('S3',false);
@@ -666,14 +707,14 @@ document.addEventListener('click',ev=>{
  }
 });
 document.addEventListener('keydown',ev=>{
- if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches('.eq-pin')){
+ if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches('.eq-pin.sin')){
   ev.preventDefault();selectEq(ev.target.dataset.eq,false);
  }
 });
 
 renderFrame();
 if(run)raf=requestAnimationFrame(loop);
-window.esquemaCompleto={EQ,ESC,selectEq,goStep,ver(x){setRun(false);t=x;renderFrame()}};
+window.esquemaCompleto={EQ,WEB,ESC,selectEq,goStep,ver(x){setRun(false);t=x;renderFrame()}};
 }
 </script>
 </body>

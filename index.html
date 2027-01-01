@@ -207,7 +207,7 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
    <ul>
     <li><strong>Prueba previa de presión</strong> de los ~170 m existentes y diámetro interior mínimo recomendable de ~32 mm.</li>
     <li><strong>Doble antirretorno en el ramal del Pozo 2:</strong> uno en boca del Pozo 2 y un <strong>2.º antirretorno de muelle inox PN16 justo al llegar a la Te</strong>, para que la Bomba 1 nunca presurice hacia atrás los 188 m nuevos.</li>
-    <li><strong>Ventosa bifuncional + filtro en «Y» + válvula de seguridad:</strong> la ventosa expulsa el aire que provoca golpes de ariete, el filtro evita que un grano de arena deje goteando la válvula de seguridad y esta protege el tubo antiguo si alcanza >10 bar a caudal cero.</li>
+    <li><strong>Ventosa bifuncional + válvula de seguridad:</strong> la ventosa expulsa el aire que provoca golpes de ariete y la válvula protege el tubo antiguo, tarada a 8 bar para empezar (se trabaja a unos 5 bar). Va directa a la Te, sin nada delante que pueda anularla. El <strong>filtro en «Y»</strong> se coloca en la llegada del Pozo 2.</li>
    </ul>
    <p style="margin-top:14px"><strong>Mejora opcional enterrada (+140 €):</strong> tender los 188 m nuevos en <strong>PE100 Ø50 PN16</strong> en vez de Ø40 reduce a la tercera parte la fricción de ese tramo. Si la tubería antigua no superase la prueba: línea independiente (348 m tubo / 399 m zanja).</p>
   </div>
@@ -238,7 +238,7 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
   <svg id="sol" viewBox="0 0 560 330" role="img" aria-label="Producción solar del 31 de diciembre: sube a 4,7 kW y cae a casi cero hacia las 14 horas"></svg>
   <div><h3>Aprovechar el sol que hoy se recorta a mediodía</h3>
   <p style="margin-top:10px">El 31 de diciembre la batería llegó al 100 % hacia las 14 h y la producción cayó de 4,7 kW a ~0,2 kW. Con <code>Smart Load</code> al 88–90 % y <code>Power = 0 W</code>, la bomba aprovecha toda esa tarde solar sin que el recorte del MPPT engañe al inversor.</p>
-  <p style="margin-top:10px"><strong>Enlace de radio blindado:</strong> sacar una antena exterior 868 MHz al brazo del tejado salva los muros de la sala de baterías y las encinas, alargando la única pila del depósito a 8–10 años.</p></div>
+  <p style="margin-top:10px"><strong>Enlace de radio blindado:</strong> sacar una antena exterior 868 MHz al brazo del tejado salva los muros de la sala de baterías y las encinas, alargando la única pila del depósito hasta unos 5 años.</p></div>
  </div>
  <div class="scroll" tabindex="0" role="region" aria-label="Respuesta ante fallos"><table><thead><tr><th>Si falla…</th><th>Qué ocurre</th></tr></thead><tbody>
   <tr><td>La radio o la central Home Assistant</td><td>La orden del <code>Shelly Pro 2</code> caduca sola a los 25 min: entran como máximo ~1.040 L y caben 3.000 L</td></tr>
@@ -253,8 +253,8 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
  <div class="two">
   <div><p>Según el levantamiento original de la finca, el Pozo 2 <strong>ya tiene una bomba sumergible instalada</strong> que hoy se mueve con un generador de gasolina. En lugar de desecharla de entrada o atarse a una bomba solar BLDC propietaria sin paneles en el pozo y difícil de sustituir en urgencia, aplicamos ingeniería estándar en dos escalones:</p>
    <ul>
-    <li><strong>Escenario A (si la bomba actual del Pozo 2 sirve):</strong> si su placa confirma 230 V y en el aforo alcanza los ~95–105 m requeridos, <strong>se conserva</strong> y se instala junto al pozo un <strong>Variador de Frecuencia (VFD) estándar IP65 (<code>1~230 V</code>, 1,5–2,2 kW, ~180–240 €)</strong>. Te ahorras más de 500 € en bomba nueva.</li>
-    <li><strong>Escenario B (si hay que poner bomba nueva):</strong> se monta una <strong>bomba sumergible estándar en acero inoxidable / Noryl potable <code>Trifásica 230 V</code> (1,1–1,5 kW, ej. <em>Pedrollo 4SR / Espa / Franklin</em>) + Variador estándar entrada <code>1~230 V</code> → salida <code>3~230 V</code></strong> (~520–790 € el conjunto), o una <em>Grundfos SQ 2-85/100</em> (<code>1~230 V</code> con arranque suave integrado).</li>
+    <li><strong>Escenario A (si la bomba actual del Pozo 2 sirve):</strong> si su etiqueta confirma que es <strong>trifásica de 230 V</strong> (una monofásica con condensador no puede ir con este variador) y en el aforo alcanza los ~95–105 m requeridos, <strong>se conserva</strong> y se instala junto al pozo un <strong>Variador de Frecuencia (VFD) estándar IP65 (<code>1~230 V</code>, 1,5–2,2 kW, ~180–240 €)</strong>. Te ahorras más de 500 € en bomba nueva.</li>
+    <li><strong>Escenario B (si hay que poner bomba nueva):</strong> se monta una <strong>bomba sumergible estándar en acero inoxidable / Noryl potable <code>Trifásica 230 V</code> (1,1–1,5 kW, ej. <em>Pedrollo 4SR 2/17-S</em>, pedida con motor de 230 V porque de serie es de 400 V) + Variador estándar entrada <code>1~230 V</code> → salida <code>3~230 V</code></strong> (~520–790 € el conjunto), o una <em>Grundfos SQ</em> elegida por curva (<code>1~230 V</code> con arranque suave integrado).</li>
    </ul></div>
   <div><div class="scroll" tabindex="0" role="region" aria-label="Ventajas del variador estándar frente a kit solar propietario"><table><thead><tr><th>Criterio</th><th>Bomba inox + VFD estándar (o Grundfos SQ)</th><th>Kit solar propietario BLDC sin placas</th></tr></thead><tbody>
    <tr><td>Arranque suave y cable <code>3G6</code></td><td><strong>Sí</strong> (0 picos sobre el Deye y sin golpe de ariete)</td><td>Sí</td></tr>
@@ -292,8 +292,8 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
   <ul>
    <li><strong>Ajuste Deye <code>Gen Port Use</code>:</strong> <code>SmartLoad Output</code>, <code>Power = 0 W</code> (o mín. 100 W), <code>ON = 88–90 %</code>, <code>OFF = 78 %</code>, <em>off grid immediately off</em> desmarcado. Conectar dongle aislado <code>USB-RS485</code> a puerto Modbus.</li>
    <li><strong>Pozo 2 (VFD):</strong> configurar rampa de aceleración/deceleración suave (10–15 s), autoarranque por puente en borna <code>RUN</code> al recibir 230 V, parada por subcarga (pozo seco) y pica de tierra local medida.</li>
-   <li><strong>Unión hidráulica en Bomba 1:</strong> Te <code>PN16</code>, antirretorno en Bomba 1, <strong>2.º antirretorno de muelle inox en la llegada del Pozo 2</strong>, ventosa bifuncional, filtro en «Y» y válvula de seguridad tarada tras probar la tubería existente.</li>
-   <li><strong>Depósito y antena:</strong> contador de latón agua potable MID <code>1¼" (DN32)</code> con emisor Reed (1 pulso/10 L) conectado a <code>IN1</code> (<code>AT+INTMOD=4</code>) de la sonda <code>Dragino PS-LB-I5</code>, boya alta en <code>IN2</code> y antena 868 MHz exterior en el brazo del tejado.</li></ul>
+   <li><strong>Unión hidráulica en Bomba 1:</strong> Te <code>PN16</code>, antirretorno en Bomba 1, <strong>2.º antirretorno de muelle inox en la llegada del Pozo 2</strong>, filtro en «Y» delante de ese antirretorno, ventosa bifuncional y válvula de seguridad directa a la Te (8 bar iniciales), tarada tras probar la tubería existente.</li>
+   <li><strong>Depósito y antena:</strong> contador de latón agua potable MID <code>1¼" (DN32)</code> con emisor Reed (1 pulso/10 L) conectado a <code>GPIO_EXTI</code> (<code>AT+INTMOD=4,0</code>) de la sonda <code>Dragino PS-LB-I5</code>, boya Reed de contacto cerrado en <code>IN2</code> y antena 868 MHz exterior en el brazo del tejado.</li></ul>
  </div>
  <p class="note">Desconectar campo solar, batería y salidas AC antes de intervenir en bornes del inversor, respetando el tiempo de descarga indicado por el fabricante. <strong><a href="instalador.html">Abrir el Pliego Técnico A4 imprimible con lista comercial completa (BOM) →</a></strong></p>
 </div></section>
@@ -345,9 +345,9 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
  <ul>
   <li>Inversor Deye: manuales técnicos <a href="https://www.deyeinverter.com/deyeinverter/2026/12/07/B-Manual-SUN--3-6-K-SG04LP1-EU-SM2-20261207-en-u7Aw.pdf">SUN-3/6K-SG04LP1-EU</a> (función <em>SmartLoad Output</em>, puerto RS485/Modbus y <em>Signal Island Mode</em>).</li>
   <li>Cuadro Shelly carril DIN: <a href="https://www.shelly.com/es/blogs/documentation/shelly-pro-em-50">Shelly Pro EM-50</a> (medida activa + factor de potencia <code>pf</code> y scripting local mJS), <a href="https://www.shelly.com/es/blogs/documentation/kbsa-preventing-dry-run-damage-in-home-water-pumps">guía de detección de bombeo en seco</a> y <a href="https://www.pccomponentes.com/shelly-rele-wi-fi-lan-bt-din-pro-2">Shelly Pro 2</a>.</li>
-  <li>Depósito y radio LoRaWAN 868 MHz: <a href="https://wiki.dragino.com/docs/LoRaWAN-End-Node/flow-pressure-weight-sensors/ps-lb-ps-ls/">Dragino PS-LB-I5</a> (sonda sumergible + conteo de pulsos <code>AT+INTMOD=4</code> en <code>IN1</code> + boya en <code>IN2</code>) y <a href="https://exp-tech.de/en/products/dragino-lps8v2-868mhz-indoor-lorawan-gateway">Dragino LPS8v2</a> (servidor ChirpStack v4 local + conector SMA para antena exterior).</li>
-  <li>Contador potable <code>1¼" (DN32)</code>: chorro múltiple latón certificado MID con emisor Reed (series tipo <em>B-Meters GSD8/GMDM-I</em> o <em>Zenner</em>, 1 pulso/10 L) y central <a href="https://www.domadoo.fr/es/7046-nabu-casa-box-domotique-home-assistant-green-0860011789703.html">Home Assistant Green</a>.</li>
-  <li>Bombeo estándar Pozo 2: variadores IP65/armario entrada monofásica 230 V (series <em>Invertek Optidrive E3 / Schneider ATV12</em>) con bombas multicelulares inox <em>Pedrollo 4SR / Espa / Franklin</em> o monofásica con arranque suave integrado <em>Grundfos SQ</em>.</li>
+  <li>Depósito y radio LoRaWAN 868 MHz: <a href="https://wiki.dragino.com/docs/LoRaWAN-End-Node/flow-pressure-weight-sensors/ps-lb-ps-ls/">Dragino PS-LB-I5</a> (sonda sumergible + conteo de pulsos <code>AT+INTMOD=4</code> en <code>GPIO_EXTI</code> + boya en <code>IN2</code>) y <a href="https://exp-tech.de/en/products/dragino-lps8v2-868mhz-indoor-lorawan-gateway">Dragino LPS8v2</a> (servidor ChirpStack v4 local + conector SMA para antena exterior).</li>
+  <li>Contador potable <code>1¼" (DN32)</code>: chorro múltiple latón certificado MID con emisor Reed (<em>Zenner MTK-N</em> con emisor de 10 L) y central <a href="https://www.domadoo.fr/es/7046-nabu-casa-box-domotique-home-assistant-green-0860011789703.html">Home Assistant Green</a>.</li>
+  <li>Bombeo estándar Pozo 2: variadores IP65/armario entrada monofásica 230 V (series <em>Invertek Optidrive E3 / Schneider ATV12</em>) con bombas multicelulares inox <em>Pedrollo 4SR</em> de motor 3~230 V o monofásica con arranque suave integrado <em>Grundfos SQ</em>.</li>
  </ul>
 </div></section>
 
@@ -392,8 +392,8 @@ const MEJ=[
  ['2. Control 24/7 en LOAD y doble perfil de vacío','Los Shelly se alimentan desde LOAD (no mueren cada noche) y cortan solo la fase GEN. Vigilan potencia + cos φ en Bomba 1 (15 s) y respetan 60 s de rampa suave en Pozo 2.','+8 €'],
  ['3. Dos diferenciales y mando de 4 posiciones','Un diferencial por pozo (Tipo F en Pozo 2): una fuga en un pozo no deja sin agua al otro. Selector 0 / Auto / Man B1 / Man P2 con bloqueo mecánico-eléctrico.','+28 €'],
  ['4. Depósito con 1 sola radio y contador potable 1¼"','Un contador sanitario de latón MID DN32 (1 pulso/10 L) se conecta directo a la sonda Dragino PS-LB-I5. Cero cuello de botella, apto consumo humano y 1 sola pila.','Ahorra 55–80 €'],
- ['5. Antena 868 MHz en tejado + Mini-SAI 12 V','Un coaxial saca la antena al brazo del tejado salvando muros y encinas (pila de 8–10 años en depósito). Un Mini-SAI DC 12 V evita corromper la central en apagones.','+50 €'],
- ['6. Unión hidráulica blindada contra ariete','2.º antirretorno de muelle inox al llegar el Pozo 2 a la Te de Bomba 1, ventosa bifuncional purga-aire y filtro en «Y» protegiendo la válvula de seguridad.','+40 €'],
+ ['5. Antena 868 MHz en tejado + Mini-SAI 12 V','Un coaxial saca la antena al brazo del tejado salvando muros y encinas (pila de hasta unos 5 años en depósito). Un Mini-SAI DC 12 V evita corromper la central en apagones.','+50 €'],
+ ['6. Unión hidráulica blindada contra ariete','2.º antirretorno de muelle inox al llegar el Pozo 2 a la Te de Bomba 1, ventosa bifuncional purga-aire y válvula de seguridad directa a la Te; el filtro en «Y» va en la llegada del Pozo 2.','+40 €'],
  ['7. Pozo 2 universal con variador estándar','Aprovecha la bomba actual del Pozo 2 con un VFD IP65 si da la altura, o monta bomba inox potable 3~230 V + VFD estándar: cable 3G6 válido y repuestos en 24 h.','Ahorra hasta 500 €']
 ];
 $('grid-mej').innerHTML=MEJ.map(([t,d,c])=>`<article class="card"><h3>${t}</h3><p style="font-size:15.5px">${d}</p><small>${c}</small></article>`).join('');
@@ -566,7 +566,7 @@ const hoy=Escena('anim-hoy',false,[
 ]);
 const nuevo=Escena('anim-nuevo',true,[
  {n:'1 sola radio en depósito',x:'La sonda Dragino PS-LB-I5 envía nivel y pulsos del contador potable 1¼" a la antena exterior del tejado. Al bajar del 75 %, pide llenado.',v:()=>({n0:79,n1:74,casa:1,bat:88,kw:.5,rad:{dep:-1}})},
- {n:'Smart Load + RS485',x:'Con batería ≥ 88–90 % (Power = 0 W para no bloquearse al llegar al 100 %), el Deye habilita GEN y el cuadro arranca la bomba en turno.',v:f=>({n0:74,n1:77,b1:f>.3,bat:92,kw:f>.3?1.7:.5})},
+ {n:'Smart Load + RS485',x:'Con batería ≥ 88–90 % (Power = 0 W para no bloquearse al llegar al 100 %), el Deye habilita GEN. La central comprueba que es de día y hay sol, y arranca la bomba en turno.',v:f=>({n0:74,n1:77,b1:f>.3,bat:92,kw:f>.3?1.7:.5})},
  {n:'Litros reales por pozo',x:'El contador sanitario de latón 1¼" DN32 entrega pulsos a la misma sonda PS-LB-I5: se asignan automáticamente al pozo que está bombeando.',v:()=>({n0:77,n1:91,b1:1,bat:94,kw:1.7,rad:{dep:-1}})},
  {n:'Corte: depósito lleno',x:'Al 92 % para la bomba y avisa al móvil. Si subiera al 96 %, la boya en IN2 corta, y la orden del Shelly Pro 2 caduca sola a los 25 min.',v:f=>({n0:91,n1:92,b1:f<.35,bat:95,kw:f<.35?1.7:.5,rad:{dep:-1},av:f<.35?'':'Depósito lleno (92 %): parada'})},
  {n:'Corte: reserva nocturna',x:'Si la batería baja al 78 %, el Deye corta GEN para guardar la noche. Los Shelly y la central siguen encendidos 24/7 desde LOAD + Mini-SAI 12 V.',v:f=>({n0:78,n1:80,b1:f<.4,bat:f<.4?79:77,kw:f<.4?1.8:.4,av:f<.4?'':'Reserva 78 %: GEN cortado · Control vivo'})},
@@ -692,7 +692,7 @@ $('btn-txt').onclick=()=>{
 const R=[
 ['1. Integración real con el Deye','Smart Load (88/78 %, Power = 0 W) gobierna la fuerza por hardware sin apagarse cuando el inversor recorta placas al 100 %. Además, un cable USB-RS485 aislado lee todos los datos del Deye cada 5 s en local.','<b>Doble respaldo.</b> Si la casa supera 5,3 kW, el Shelly Pro EM-50 (alimentado 24/7 desde LOAD) pausa la bomba al instante.'],
 ['2. Corte por lleno, batería baja, sobretensión o fuga','Depósito al 92 % (sonda) o 96 % (boya). Batería al 78 % (Deye). Sobretensión >255 V (protector DIN). Y dos diferenciales independientes (Tipo F en Pozo 2).','<b>Redundancia real.</b> Si un pozo sufre humedad o derivación a tierra, salta solo su diferencial y el otro pozo sigue llenando.'],
-['3. Caudal por pozo con 1 solo contador potable','Un contador sanitario de latón MID 1¼" (DN32, 1 pulso/10 L) en la entrada común entrega sus pulsos directamente a la entrada IN1 de la sonda Dragino PS-LB-I5.','<b>Más barato y mejor.</b> Ahorras comprar un segundo equipo LoRaWAN, evitas estrangular a 1" y mantienes 1 sola pila en el depósito.'],
+['3. Caudal por pozo con 1 solo contador potable','Un contador sanitario de latón MID 1¼" (DN32, 1 pulso/10 L) en la entrada común entrega sus pulsos directamente a la entrada contadora de la sonda Dragino PS-LB-I5.','<b>Más barato y mejor.</b> Ahorras comprar un segundo equipo LoRaWAN, evitas estrangular a 1" y mantienes 1 sola pila en el depósito.'],
 ['4. Vacío sin falsos disparos y cambio de pozo','El script local del Shelly Pro EM-50 aplica dos perfiles: potencia + cos φ tras 15 s en Bomba 1, y 60 s de margen para la rampa suave del VFD en Pozo 2.','<b>Sin bloqueo propietario.</b> Si un pozo se seca, descansa 3 h y entra el otro; y con VFD estándar tienes repuesto en 24 h.']];
 $('req').innerHTML=R.map(x=>`<article class="req"><h3>${x[0]}</h3><p>${x[1]}</p><p>${x[2]}</p></article>`).join('');
 
@@ -707,7 +707,7 @@ const B=[
  ['Dos diferenciales indep., térmicos, selector 4 pos. y caja','Dif. A-SI Bomba 1 + Dif. Tipo F Pozo 2 + mando 0/Auto/Man1/Man2',128,200],
  ['Central local + Mini-SAI DC 12 V','Home Assistant Green / mini-PC + respaldo 12 V DC',105,205],
  ['Gateway LoRaWAN + antena exterior tejado','Dragino LPS8v2 + antena 868 MHz en mástil y coaxial LMR-200',189,224],
- ['Sonda de nivel LoRaWAN + boya nivel alto','Dragino PS-LB-I5 (lee sonda 0-5 m, boya IN2 y pulsos IN1)',111,160],
+ ['Sonda de nivel LoRaWAN + boya nivel alto','Dragino PS-LB-I5 (lee sonda 0-5 m, boya IN2 y pulsos EXTI)',111,160],
  ['Contador de agua potable con pulsos','Chorro múltiple latón MID 1¼" (DN32), 1 pulso/10 L, a PS-LB',40,56]
 ]],
 ['2. Obra, unión reforzada y línea eléctrica del Pozo 2',[
