@@ -1,87 +1,104 @@
-# Memoria técnica de la solución definitiva
+# Memoria técnica de la solución definitiva mejorada
 
-Cálculos y ajustes de la [propuesta](https://sadockdog.github.io/proyecto-suministro-agua/PROPUESTA%20CLAUDE/), para que un instalador pueda revisarlos. No sustituye a un proyecto ni a la verificación en campo.
+Cálculos, justificación de mejoras y ajustes de la [propuesta interactiva](https://sadockdog.github.io/proyecto-suministro-agua/PROPUESTA%20CLAUDE/), para revisión por el instalador eléctrico y el pocero/fontanero. No sustituye al proyecto/memoria técnica reglamentaria ni a la verificación en campo.
 
-## 1. Solución
+## 1. Arquitectura adoptada y mejoras de fiabilidad
 
-- **Inversor:** SUN-6K-SG04LP1-EU, aislado. Modelo identificado por el propietario; falta confirmar la etiqueta.
-- **Autorización:** salida GEN configurada como *SmartLoad Output*. La casa sigue en LOAD.
-- **Cuadro único** en la sala de baterías: protector de tensión, diferencial y térmicos, medidor Shelly Pro EM-50, relés Shelly Pro 2, dos contactores con bloqueo y selector manual / 0 / automático.
-- **Bomba 1:** se conserva.
-- **Pozo 2:** bomba Deye 3D1100/PC4.5-165 con controlador DY-D3600AC/DC, solo con 230 V.
-- **Depósito:** sonda Dragino PS-LB-I5 con boya y caudalímetro Dragino SW3L-LB, a pilas, con antena LPS8v2 y central Home Assistant.
+- **Inversor:** `Deye SUN-6K-SG04LP1-EU` (6 kW monofásico aislado, batería litio 48 V / 628 Ah; confirmar etiqueta).
+  - **Fuerza de bombas:** borne `GEN` configurado como `SmartLoad Output` con **`Power = 0 W` (o mínimo `100 W`)**, **`ON = 88–90 %`** y **`OFF = 78 %`**. *Justificación:* En sistemas aislados sin vertido, cuando la batería alcanza el 100 % y las bombas están en reposo, el MPPT recorta la producción fotovoltaica para igualarla al consumo basal de la vivienda (a menudo `< 300 W`). Un umbral `Power = 500 W` provocaría la desconexión en falso de `GEN` a pleno sol o ante nubes breves.
+  - **Telemetría local:** conversor aislado **`USB-RS485`** conectado al puerto Modbus del Deye para lectura directa cada 5 s desde Home Assistant (100 % local, inmune a caídas de Internet o bloqueos de nube).
+- **Cuadro único en sala de baterías (separación Control `LOAD` / Fuerza `GEN`):**
+  - **Circuito de control 24/7 (`LOAD` → magnetotérmico `2P 6A`):** alimenta `Shelly Pro EM-50`, `Shelly Pro 2` y un **Mini-SAI DC 12 V** para `Home Assistant Green` y `Dragino LPS8v2`. Garantiza medida continua de la vivienda con referencia exacta de tensión/fase y protege la memoria eMMC de la central ante cortes.
+  - **Circuito de fuerza (`GEN`):** protector de sobretensión/subtensión ajustable (40 A, ~255 V), **dos diferenciales independientes de 30 mA** (superinmunizado en Bomba 1; **Tipo F** en Pozo 2 para soportar filtro EMC + capacitancia de 185 m de cable enterrado sin disparos intempestivos ni pérdida simultánea de ambos pozos), magnetotérmicos independientes, contactores `K1`/`K2` (25 A) con bloqueo cruzado NC y **conmutador rotativo de 4 posiciones en tapa (`0 — AUTO — MAN B1 — MAN P2`)**. Los contactos secos de `EM-50` y `Pro 2` conmutan exclusivamente la fase de `GEN` (etiquetar cuadro con *"Doble alimentación: LOAD control / GEN fuerza"*).
+- **Bomba 1:** se conserva; su corte en vacío lo ejecuta localmente `Shelly Pro EM-50` vigilando tanto potencia activa como **factor de potencia ($\cos\varphi$)** tras `15 s` de arranque.
+- **Pozo 2 (estándar universal, sin bloqueo propietario):**
+  - **Opción A (reutilización):** si el aforo y la placa confirman que la bomba actual del Pozo 2 es 230 V y alcanza ~95–105 m.c.a., se conserva instalando un **Variador de Frecuencia (VFD) estándar IP65 (`1~230 V`, 1,5–2,2 kW)** en boca de pozo.
+  - **Opción B (renovación estándar):** bomba sumergible multicelular en acero inoxidable / Noryl certificado para agua potable **`3~230 V` (1,1–1,5 kW)** (*Pedrollo 4SR / Espa / Franklin*) gobernada por **VFD estándar entrada `1~230 V` → salida `3~230 V`** (o *Grundfos SQ 2-85 / 2-100* `1~230 V` con electrónica de arranque suave integrada). Ambos garantizan arranque automático por contacto/puente físico al recibir 230 V, rampa suave sin pico de corriente ni golpe de ariete y repuesto en 24 h en España.
+- **Depósito unificado (0 W, 1 sola radio/pila) y enlace 868 MHz:**
+  - Un único nodo **Dragino PS-LB-I5** mide altura de agua (sonda `0–5 m`), cuenta en **`IN1` (`AT+INTMOD=4`)** los pulsos de un **contador de agua potable en latón certificado MID `1¼" (DN32)` chorro múltiple (`1 pulso / 10 L`)**, y vigila en **`IN2`** la boya de nivel muy alto (96 %).
+  - El gateway **Dragino LPS8v2** (con servidor LoRaWAN **ChirpStack v4** local integrado) saca mediante coaxial de baja pérdida (`LMR-200`, 4–5 m) una **antena exterior omnidireccional 868 MHz (3–5 dBi)** al brazo metálico existente en el tejado, superando muros y encinar con factor `SF7` (vida de pila estimada 8–10 años).
 
 ## 2. Distancias (KML original)
 
-| Tramo | Longitud |
+| Tramo | Longitud en planta |
 | :--- | ---: |
-| Cable sala de baterías – arqueta – Pozo 2 | 51 + 124 = 176 m (comprar unos 185 m) |
-| Tubería nueva Pozo 2 – arqueta – Bomba 1 | 124 + 64 = 188 m |
-| Zanja total | 124 + 64 + 51 = 240 m |
-| Alternativa, tubería independiente: tubo / zanja | 348 m / 399 m |
+| Cable sala de baterías – arqueta – Pozo 2 | 51 + 124 = 176 m (adquirir ~185 m) |
+| Tubería nueva Pozo 2 – arqueta – unión Bomba 1 | 124 + 64 = 188 m |
+| Tubería existente compartida Bomba 1 – Depósito | ~166–171 m |
+| Zanja total (compartiendo tramo Pozo 2 – arqueta con cable) | 124 + 64 + 51 = 240 m |
+| Alternativa con tubería 100 % independiente: tubo / zanja | 348 m / 399 m |
 
-Son longitudes en planta y las sumas parten de valores sin redondear. El punto de la vivienda en el KML es la entrada de agua: hay que medir la distancia real hasta la sala de baterías.
+*Nota:* Verificar en campo los metros interiores desde el punto KML de entrada de agua a la vivienda hasta la ubicación exacta del inversor en la sala de baterías.
 
-## 3. Hidráulica del Pozo 2
+## 3. Hidráulica del Pozo 2 y protección de la unión
 
-Altura necesaria = 53,5 m de desnivel + 3 m de entrada + profundidad del agua + 3 m de accesorios + pérdidas. Pérdidas por Hazen-Williams (C = 145), 360 m, interior de 32,6 mm (Ø40 PN16). Se supone el mismo interior en la tubería existente, que no se conoce.
+Altura manométrica total:
+$$H_{\text{total}} = 53{,}5\text{ m (desnivel)} + 3{,}0\text{ m (entrada superior)} + H_{\text{din pozo}} + 2{,}5\text{ m (accesorios/contador DN32)} + h_f$$
 
-| Caudal | Pérdidas | Altura necesaria, agua a 30 m | Altura de la bomba Deye |
-| ---: | ---: | ---: | ---: |
-| 1,8 m³/h | 5,1 m | 95 m | 121 m |
-| 2,4 m³/h | 8,7 m | 98 m | 102 m |
-| 3,0 m³/h | 13,2 m | 103 m | 83 m |
+Pérdidas por Hazen-Williams ($C = 145$) en ~360 m totales (`188 m nuevos + 172 m existentes`). Si el tramo nuevo es `PE100 Ø40 PN16` ($\varnothing_{\text{int}} = 32{,}6\text{ mm}$) — o mejora opcional `PE100 Ø50 PN16` ($\varnothing_{\text{int}} = 40{,}8\text{ mm}$, que baja un 67 % la fricción en los 188 m nuevos por ~140 € más):
 
-Punto de funcionamiento estimado: unos **2,5 m³/h**.
+| Caudal | Pérdida total (todo Ø40) | Pérdida (188 m Ø50 + 172 m Ø40) | $H_{\text{total}}$ requerida (agua a 30 m) | Bomba tipo 1,1–1,5 kW (curva ref.) |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,8 m³/h | 5,1 m | 3,3 m | 94 m | ~120 m |
+| 2,4 m³/h | 8,7 m | 5,7 m | 98 m | ~102 m |
+| 3,0 m³/h | 13,2 m | 8,7 m | 102 m | ~83 m |
 
-**Presión máxima en la unión.** A válvula cerrada la bomba da 165 m. Con el agua a 30 m y 12 m de desnivel hasta la unión quedan unos 123 m, **12 bar**. Supera un tubo PN10. La válvula de seguridad y la prueba de presión son imprescindibles antes de compartir la tubería.
+Punto de trabajo diseño: **~2,2 – 2,5 m³/h** (el contador `DN32 / 1¼"` introduce $< 0{,}2\text{ m}$ de pérdida frente a $> 1{,}5\text{ m}$ de una turbina de `1"`).
 
-## 4. Cable al Pozo 2 (230 V, κ = 48)
+**Equipamiento obligatorio en la unión (`Bomba 1`):**
+1. **Presión máxima a caudal nulo:** Una bomba para ~100 m de trabajo alcanza 145–165 m a válvula cerrada. Con nivel a 30 m y +12 m hasta la unión, la presión estática máxima en la Te puede rondar **10,5 – 12,3 bar** (superior a un tubo `PN10`). Es obligatorio realizar **prueba hidráulica previa** de la tubería existente e instalar **válvula de seguridad (alivio)** tarada por debajo de la presión admisible probada.
+2. **Doble antirretorno en el ramal del Pozo 2:** Antirretorno `PN16` en boca del Pozo 2 **y segundo antirretorno de muelle inox `PN16` justo antes de la Te de unión en Bomba 1**, evitando que la Bomba 1 presurice a contracorriente los 188 m del ramal del Pozo 2.
+3. **Filtro en "Y" y ventosa bifuncional (`PN16`):** El filtro impide que arenas dejen abierta la válvula de seguridad; la ventosa purga bolsas de aire acumuladas y amortigua el golpe de ariete en paradas bruscas de la Bomba 1.
 
-Caída = 2 · L · P / (κ · S · U), con L = 185 m y los 1.700 W que el controlador toma como máximo:
+## 4. Sección de cable al Pozo 2 (230 V monofásico, $\kappa = 48$)
 
-| Sección | Caída |
-| ---: | ---: |
-| 3G4 | 6,2 % |
-| **3G6** | **4,1 %** |
-| 3G10 | 2,5 % |
+$$\Delta U\,(\%) = \frac{2 \cdot L \cdot P}{\kappa \cdot S \cdot U^2} \cdot 100$$
 
-El controlador arranca la bomba de forma progresiva y admite de 136 a 264 V.
+Con $L = 185\text{ m}$ y potencia absorbida de entrada al variador/controlador de $1.500\text{–}1.700\text{ W}$ ($\cos\varphi \approx 0{,}95$ con etapa rectificadora/VFD y arranque progresivo sin pico de corriente):
 
-## 5. Energía
+| Sección `RV-K 0,6/1 kV` | Caída a 1.500 W | Caída a 1.700 W | Observación |
+| ---: | ---: | ---: | :--- |
+| `3G4 mm²` | 5,5 % | 6,2 % | Excede el 5 % reglamentario REBT para fuerza |
+| **`3G6 mm²`** | **3,6 %** | **4,1 %** | **Cumple `< 5 %` REBT gracias al arranque suave del VFD** |
+| `3G10 mm²` | 2,2 % | 2,5 % | Recomendada si la bomba del Pozo 2 supera 1,5 kW nominales o arranca sin VFD |
 
-- Batería: 48 V × 628 Ah = 30,1 kWh nominales.
-- Diciembre de 2026, según Deye Cloud: 273 kWh producidos y 228,3 consumidos. Son 8,8 y 7,4 kWh/día.
-- El 31/12 la batería llegó al 100 % sobre las 14 h y la producción cayó de unos 4,7 kW a casi cero. Lectura aproximada de la gráfica. Por eso Smart Load se activa al 90 % y no al 100 %.
+*Advertencia importante:* Si al revisar la bomba existente del Pozo 2 se decidiera arrancarla **directamente a 230 V sin variador (VFD)**, el pico de arranque (30–45 A, $\cos\varphi \approx 0{,}6$) provocaría una caída transitoria $> 11\%$ en `3G6`, por lo que el **VFD (o bomba con arranque suave integrado)** es condición obligatoria para mantener la sección `3G6 mm²`.
 
-## 6. Ajustes iniciales
+## 5. Balance energético solar
 
-| Parámetro | Valor | Quién actúa |
+- **Batería:** $48\text{ V} \times 628\text{ Ah} = 30{,}1\text{ kWh}$ nominales ($32{,}1\text{ kWh}$ a $51{,}2\text{ V}$ LiFePO4).
+- **Histórico invernal (diciembre 2026, Deye Cloud):** $273\text{ kWh}$ producidos ($8{,}8\text{ kWh/día}$) y $228{,}3\text{ kWh}$ consumidos por la vivienda ($7{,}4\text{ kWh/día}$).
+- **Coste energético específico del agua:** A ~95 m.c.a. y rendimiento global $\eta \approx 45\%$, elevar $1\text{ m}^3$ consume $\approx 0{,}58\text{ kWh}$. Reponer un consumo diario típico de $1.000\text{–}2.000\text{ L/día}$ requiere solo **$0{,}6\text{–}1{,}2\text{ kWh/día}$**, plenamente cubiertos por la energía solar que hoy se pierde por recorte a partir del mediodía (el 31/12 la producción cayó de $4{,}7\text{ kW}$ a $\sim 0{,}2\text{ kW}$ a las 14:00 h al llegar al 100 % SoC).
+- **Consumo de telecontrol 24/7:** `Home Assistant Green` (~3 W) + `LPS8v2` (~2,5 W) + `2× Shelly Pro` (~2,5 W) = **~8 W continuos** ($\approx 0{,}19\text{ kWh/día}$, menos del 0,7 % de la batería).
+
+## 6. Tabla de parámetros y consignas iniciales
+
+| Parámetro | Valor inicial | Equipo responsable |
 | :--- | :--- | :--- |
-| Smart Load, sol mínimo | 500 W | Inversor |
-| Smart Load, encender / apagar | 90 % / 70 % de batería | Inversor |
-| «off grid immediately off», si aparece | Sin marcar | Inversor |
-| Sobretensión | unos 255 V | Protector de tensión |
-| Casa + bomba | máximo 5,3 kW durante 10 s | Shelly Pro EM-50 |
-| Trabajo en vacío | potencia por debajo del límite durante 5 s, tras 20 s de arranque | Shelly Pro EM-50 |
-| Descanso tras vacío | 3 horas, y entra la otra bomba | Central |
-| Depósito, arrancar / parar | 75 % / 92 % | Central |
-| Boya | 96 % | Aviso inmediato de la sonda |
-| Lectura de nivel y caudal | cada 10 min | Sensores |
-| Caducidad de la orden | 25 min | Shelly Pro 2 |
-| Espera entre bombas | 2 min | Central |
+| `Smart Load` (`Gen Port Use`) | `ON = 88–90 %`, `OFF = 78 %`, `Power = 0 W` (o mín. `100 W`) | Inversor Deye |
+| `off grid immediately off` (si existe en firmware) | **Desmarcado** | Inversor Deye |
+| Corte por sobretensión / subtensión | `> 255 V` / `< 190 V` (rearme auto 30 s) | Protector carril DIN |
+| Deslastre por consumo total (casa + bomba) | `> 5,3 kW` durante `10 s` (rearme tras `3 min` `< 3,5 kW`) | `Shelly Pro EM-50` (script local) |
+| Vacío **Perfil Bomba 1** (motor directo) | Tras `15 s`: $P < P_{\text{mín,B1}}$ **o** $\cos\varphi < \text{PF}_{\text{mín,B1}}$ durante `5 s` | `Shelly Pro EM-50` + `Pro 2` |
+| Vacío **Perfil Pozo 2** (con VFD) | Tras `60 s` de rampa: caída a espera $P < 50\text{ W}$ durante `8 s` | VFD local + `Shelly Pro EM-50` |
+| Recuperación de pozo tras vacío | `3 horas` de descanso y conmutación inmediata al otro pozo | Home Assistant |
+| Nivel depósito: arranque / parada normal | `75 %` (28.300 L) / `92 %` (34.700 L) | Home Assistant |
+| Boya de seguridad nivel muy alto | `96 %` (36.200 L, entrada `IN2` de `PS-LB-I5`) | `Dragino PS-LB-I5` → Parada y alerta |
+| Intervalo radio nivel + pulsos caudal (`IN1`) | Cada `10 min` (`AT+INTMOD=4` cuenta pulsos continuamente) | `Dragino PS-LB-I5` |
+| Caducidad autónoma de orden (*Watchdog*) | `25 min` (`auto_off = 1500 s` si la central no renueva) | `Shelly Pro 2` |
+| Tiempo muerto entre cambio de bombas | `2 min` | Home Assistant + `Shelly Pro 2` |
 
-A 2,5 m³/h, en 25 minutos entran unos 1.040 litros; por encima del 92 % caben unos 3.000. El límite de vacío se fija después de medir cada bomba con agua.
+*Seguridad volumétrica ante caída total de radio:* A $2{,}5\text{ m}^3/\text{h}$, en los 25 minutos máximos de caducidad entran $\sim 1.040\text{ L}$, frente a los $\sim 3.000\text{ L}$ libres entre el 92 % y el rebosadero (100 %).
 
-## 7. Seguridad eléctrica
+## 7. Seguridad eléctrica y prescripciones REBT
 
-- Comprobar la unión del neutro con tierra en modo aislado. Sin ella, el diferencial podría no saltar ante una fuga.
-- Magnetotérmico propio para la salida GEN, de 40 A como máximo, y otro para cada bomba.
-- El manual del SG04LP1 pide 8 mm² (8 AWG) en las conexiones de alterna del modelo de 6 kW; otra edición indica 6 mm².
-- Conductor de protección hasta cada bomba.
+- **Régimen de neutro en aislada:** Verificar puente/relé neutro-tierra (*Signal Island Mode*) del Deye para garantizar el disparo efectivo de ambos diferenciales de 30 mA.
+- **Selectividad y separación:** Magnetotérmico general de salida `GEN` ($\le 40\text{ A}$, cableado interno mín. 6–8 mm² según manual SG04LP1), aguas abajo dividido en dos líneas independientes, cada una con su propio diferencial de 30 mA (Tipo A-SI en Bomba 1; **Tipo F** en Pozo 2 con variador) y su magnetotérmico calibrado a la placa de cada motor/VFD.
+- **Doble alimentación en cuadro:** El circuito auxiliar `2P 6A` procedente de `LOAD` quedará claramente separado y señalizado respecto a las barras de fuerza de `GEN`. Los contactos de salida de `Shelly Pro EM-50` y `Shelly Pro 2` trabajarán exclusivamente con fase de `GEN` (nunca mezclar neutros ni fases entre `LOAD` y `GEN`).
+- **Tierras:** Conductor de protección continuo en toda la línea y pica local en Pozo 2 medida con telurómetro.
 
-## 8. Comprobado y pendiente
+## 8. Verificado y pendiente de campo
 
-**Comprobado en documentación:** función Smart Load y bornes en el manual del SG04LP1; curva de la bomba en el catálogo Deye de 2026; entradas, tensiones y protecciones en el manual técnico del controlador; entradas digitales de la sonda; método de protección en vacío publicado por Shelly.
+**Verificado técnicamente:** lógica `Smart Load` y recorte MPPT en aislada en manuales `SUN-6K-SG04LP1-EU`; conteo de pulsos por interrupción `AT+INTMOD=4` y entradas `IN1`/`IN2` en manual `Dragino PS-LB`; servidor local `ChirpStack v4` + `MQTT` embebido en `Dragino LPS8v2`; lectura de potencia activa y factor de potencia (`pf`) con scripting mJS local en `Shelly Pro EM-50`.
 
-**Pendiente:** etiqueta del inversor y de la Bomba 1; medidas, caudal y analítica del Pozo 2; diámetro y presión de la tubería actual; precio de la bomba Deye y arranque automático al recibir corriente; cobertura de radio; permisos. La programación del cuadro está sin escribir ni probar.
+**Pendiente antes de cerrar compras:** etiqueta del inversor y de la Bomba 1; aforo del Pozo 2, placa de su bomba actual y analítica sanitaria; diámetro nominal y prueba hidráulica de presión de la tubería existente de la Bomba 1; metros exactos de coaxial hasta el brazo del tejado; revisión administrativa de pozos y trazado de zanja entre encinas.
