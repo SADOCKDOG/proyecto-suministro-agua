@@ -61,7 +61,7 @@ const VEL={agua:1100,grav:800,gen:2200,ctrl:800,mor:800,ok:700,sol:800,err:700};
 
 /* ---------- Estado ---------- */
 let D=null,gl=null,modo='demo',capa='all',t=0,marcha=!quieto,zona=0,equipo=-1,visible=false,cargando=false,ultimo=0,sucio=true,prevEsc=-1;
-const INICIO={c:[100,-1500,2150],az:8,el:14,d:25500};
+const INICIO={c:[100,-1500,1950],az:8,el:14,d:25500};
 const cam={c:[...INICIO.c],az:INICIO.az,el:INICIO.el,d:INICIO.d};let meta=null;
 
 /* ---------- Matrices ---------- */
@@ -223,7 +223,6 @@ function verZona(i,e=-1){
  // la zanja mide varios metros: sus piezas se ven mejor con la zona entera
  if(e<0)encuadrar(z.piezas,az,el,1500);else encuadrar([z.e[e].p],az,el,zona===1?3000:900);
  ponerRotulos();pintarPanel();
- const f=panel.querySelector('.v3-ficha');panel.scrollTop=e<0?0:Math.max(0,f.offsetTop-panel.offsetTop-12);
 }
 
 /* ---------- Voz ---------- */
@@ -267,6 +266,7 @@ function pintarBarra(){
  barra.hidden=modo!=='demo';if(barra.hidden||!D)return;
  const{i}=escena(),f=frase&&frase.i===i?NARRA[i][frase.k]:null,ids=f?f[2]:[...new Set(NARRA[i].flatMap(s=>s[2]))];
  q('.v3-puntos').innerHTML=ESCENAS.map((e,j)=>`<button type="button" data-esc="${j}" aria-pressed="${j===i}" title="${texto(e.n)}" aria-label="${j<8?`Escenario ${j+1}`:'Extra'}: ${texto(e.n)}">${j<8?j+1:'+'}</button>`).join('');
+ textoSobre(ESCENAS[i].n,f&&f[1]);
  q('.v3-sub').textContent=f?f[1]:'Equipos que intervienen en este punto:';
  q('.v3-int').innerHTML=ids.map(id=>`<button type="button" data-ir="${EQ3[id].ir}"><span class="pill">${id}</span>${texto(EQ3[id].n)}</button>`).join('');
  const tx=voz?'Quitar la voz':'Explicar con voz';if(bVoz.textContent!==tx)bVoz.textContent=tx;bVoz.setAttribute('aria-pressed',voz);
@@ -275,22 +275,26 @@ if(!hay)bVoz.hidden=true;
 addEventListener('pagehide',()=>hay&&speechSynthesis.cancel());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)callar()});
 
+// la explicación también se ve sobre el dibujo, sin tener que bajar hasta el texto
+const sobre=q('.v3-texto');
+function textoSobre(t,x){sobre.hidden=!x;if(x)sobre.innerHTML=`<b>${texto(t)}</b>${texto(x)}`}
+
 /* ---------- Panel ---------- */
 const texto=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function pintarPanel(){
  if(modo==='demo'){
-  panel.innerHTML=`<div class="m-est" data-est></div><div><div class="m-kicker" data-k></div><h3 data-t></h3><p data-x></p></div>
+  panel.innerHTML=`<div class="m-est" data-est></div><div class="v3-txt"><div class="m-kicker" data-k></div><h3 data-t></h3><p data-x></p></div>
    <div class="m-ctl"><button type="button" data-v3="prev">Anterior</button><button type="button" data-v3="play"></button><button type="button" data-v3="next">Siguiente</button></div>
    <div class="m-pasos">${ESCENAS.map((e,i)=>`<button type="button" data-esc="${i}">${i<8?`${i+1}. `:''}${texto(e.n)}</button>`).join('')}</div>`;
   prevEsc=-1;pintarEstado();
  }else{
   const z=D.zonas[zona],e=z.e[equipo],w=e&&WEB[e.id];
   panel.innerHTML=`<div class="m-pasos" role="group" aria-label="Zonas, en el orden del agua">${D.zonas.map((a,i)=>`<button type="button" data-ir="z${i}" aria-pressed="${i===zona}">${i+1}.ª parada · ${texto(a.n.split(': ')[1])}</button>`).join('')}</div>
-   <div><div class="m-kicker">Parada ${zona+1} de ${D.zonas.length} · siguiendo el agua</div><h3>${texto(z.n)}</h3><p>${texto(z.nota)}</p></div>
+   <div class="v3-txt"><div class="m-kicker">Parada ${zona+1} de ${D.zonas.length} · siguiendo el agua</div><h3>${texto(z.n)}</h3><p>${texto(z.nota)}</p></div>
    <div class="v3-ficha" aria-live="polite">${e?`<h4>${e.id} · ${texto(e.n)}</h4><p>${texto(e.d)}</p>${w?`<p><a href="${texto(w[0][1])}" target="_blank" rel="noopener noreferrer">${texto(w[0][0])} ↗</a></p>`:''}`:'<p>Pulsa un equipo para acercarte y ver qué hace.</p>'}</div>
    <div class="v3-eqs">${z.e.map((a,i)=>`<button type="button" data-ir="e${i}" aria-pressed="${i===equipo}"><span class="pill">${a.id}</span><span>${texto(a.n)}</span></button>`).join('')}</div>
    <div class="m-ctl"><button type="button" data-v3="prev">Parada anterior</button><button type="button" data-v3="next">Parada siguiente</button></div>`;
-  aviso.hidden=true;
+  aviso.hidden=true;textoSobre(e?`${e.id} · ${e.n}`:z.n,e?e.d:z.nota);
  }
 }
 function pintarEstado(){
