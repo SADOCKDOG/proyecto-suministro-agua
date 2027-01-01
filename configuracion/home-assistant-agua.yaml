@@ -1,0 +1,294 @@
+# =============================================================================
+# Paquete Home Assistant — Abastecimiento de Agua Finca (100 % Local)
+# Guardar en /config/packages/agua_finca.yaml y activar packages en configuration.yaml
+# =============================================================================
+
+# 1. Lectura local directa por cable USB-RS485 aislado del Inversor Deye SUN-6K-SG04LP1-EU
+modbus:
+  - name: deye_aislado
+    type: serial
+    port: /dev/ttyUSB0
+    baudrate: 9600
+    bytesize: 8
+    method: rtu
+    parity: N
+    stopbits: 1
+    sensors:
+      - name: "Deye Batería SoC"
+        unique_id: deye_bateria_soc
+        slave: 1
+        address: 184
+        input_type: holding
+        unit_of_measurement: "%"
+        device_class: battery
+        scan_interval: 5
+      - name: "Deye Tensión Salida AC"
+        unique_id: deye_tension_ac
+        slave: 1
+        address: 154
+        input_type: holding
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "V"
+        device_class: voltage
+        scan_interval: 5
+      - name: "Deye Potencia Consumo Casa"
+        unique_id: deye_potencia_casa
+        slave: 1
+        address: 178
+        input_type: holding
+        unit_of_measurement: "W"
+        device_class: power
+        scan_interval: 5
+      - name: "Deye Potencia Solar PV1"
+        unique_id: deye_pv1_w
+        slave: 1
+        address: 186
+        input_type: holding
+        unit_of_measurement: "W"
+        device_class: power
+        scan_interval: 5
+      - name: "Deye Potencia Solar PV2"
+        unique_id: deye_pv2_w
+        slave: 1
+        address: 187
+        input_type: holding
+        unit_of_measurement: "W"
+        device_class: power
+        scan_interval: 5
+
+# 2. Lectura MQTT local desde el servidor ChirpStack v4 integrado en Dragino LPS8v2
+#    (Sustituir <DEV_EUI_PS_LB> por el DevEUI en minúsculas de la sonda del depósito)
+mqtt:
+  sensor:
+    - name: "Depósito Nivel"
+      unique_id: deposito_nivel_pct
+      state_topic: "application/+/device/<DEV_EUI_PS_LB>/event/up"
+      value_template: "{{ value_json.object.nivel_pct }}"
+      unit_of_measurement: "%"
+      icon: mdi:water-percent
+    - name: "Depósito Litros"
+      unique_id: deposito_litros
+      state_topic: "application/+/device/<DEV_EUI_PS_LB>/event/up"
+      value_template: "{{ value_json.object.litros_deposito }}"
+      unit_of_measurement: "L"
+      icon: mdi:storage-tank
+    - name: "Depósito Contador Potable 1¼ Total"
+      unique_id: deposito_contador_m3
+      state_topic: "application/+/device/<DEV_EUI_PS_LB>/event/up"
+      value_template: "{{ value_json.object.m3_contador }}"
+      unit_of_measurement: "m³"
+      device_class: water
+      state_class: total_increasing
+    - name: "Depósito Pila Sonda PS-LB"
+      unique_id: deposito_pila_v
+      state_topic: "application/+/device/<DEV_EUI_PS_LB>/event/up"
+      value_template: "{{ value_json.object.bateria_v }}"
+      unit_of_measurement: "V"
+      device_class: voltage
+  binary_sensor:
+    - name: "Depósito Boya Nivel Muy Alto 96%"
+      unique_id: deposito_boya_96
+      state_topic: "application/+/device/<DEV_EUI_PS_LB>/event/up"
+      value_template: "{{ 'ON' if value_json.object.boya_96_activa else 'OFF' }}"
+      device_class: safety
+
+# 3. Contadores y estados para repartir el único contador 1¼" entre Bomba 1 y Pozo 2
+input_boolean:
+  bomba_1_en_descanso_vacio:
+    name: "Bomba 1 en descanso por vacío (3 h)"
+    icon: mdi:timer-sand
+  pozo_2_en_descanso_vacio:
+    name: "Pozo 2 en descanso por vacío (3 h)"
+    icon: mdi:timer-sand
+
+input_select:
+  ultimo_pozo_usado:
+    name: "Último pozo utilizado"
+    options:
+      - "Bomba 1"
+      - "Pozo 2"
+  pozo_tarifa_contador:
+    name: "Pozo al que se imputan los litros actuales"
+    options:
+      - "ninguno"
+      - "bomba_1"
+      - "pozo_2"
+
+utility_meter:
+  agua_aportada_por_pozo:
+    source: sensor.deposito_contador_potable_1_total
+    name: "Agua aportada por pozo"
+    tariffs:
+      - ninguno
+      - bomba_1
+      - pozo_2
+
+# 4. Automatizaciones principales de llenado solar, turnos, caducidad y relevo por vacío
+automation:
+  - id: agua_asignar_contador_a_pozo_activo
+    alias: "Agua — Asignar contador 1¼ al pozo en marcha"
+    trigger:
+      - platform: state
+        entity_id:
+          - switch.shelly_pro_2_switch_0
+          - switch.shelly_pro_2_switch_1
+    action:
+      - service: input_select.select_option
+        target:
+          entity_id: input_select.pozo_tarifa_contador
+        data:
+          option: >-
+            {% if is_state('switch.shelly_pro_2_switch_0', 'on') %}
+              bomba_1
+            {% elif is_state('switch.shelly_pro_2_switch_1', 'on') %}
+              pozo_2
+            {% else %}
+              ninguno
+            {% endif %}
+
+  - id: agua_arranque_solar_y_turnos
+    alias: "Agua — Arranque automático (<75 % con excedente solar y alternancia)"
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.deposito_nivel
+        below: 75
+      - platform: numeric_state
+        entity_id: sensor.deye_bateria_soc
+        above: 88
+      - platform: time_pattern
+        minutes: "/5"
+    condition:
+      - condition: numeric_state
+        entity_id: sensor.deposito_nivel
+        below: 75
+      - condition: state
+        entity_id: binary_sensor.deposito_boya_nivel_muy_alto_96
+        state: "off"
+      - condition: numeric_state
+        entity_id: sensor.deye_bateria_soc
+        above: 88
+      - condition: numeric_state
+        entity_id: sensor.deye_potencia_consumo_casa
+        below: 3600
+      - condition: state
+        entity_id: switch.shelly_pro_2_switch_0
+        state: "off"
+        for: "00:02:00"
+      - condition: state
+        entity_id: switch.shelly_pro_2_switch_1
+        state: "off"
+        for: "00:02:00"
+    action:
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: input_boolean.bomba_1_en_descanso_vacio
+                state: "off"
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity_id: input_select.ultimo_pozo_usado
+                    state: "Pozo 2"
+                  - condition: state
+                    entity_id: input_boolean.pozo_2_en_descanso_vacio
+                    state: "on"
+            sequence:
+              - service: switch.turn_on
+                target:
+                  entity_id: switch.shelly_pro_2_switch_0
+              - service: input_select.select_option
+                target:
+                  entity_id: input_select.ultimo_pozo_usado
+                data:
+                  option: "Bomba 1"
+          - conditions:
+              - condition: state
+                entity_id: input_boolean.pozo_2_en_descanso_vacio
+                state: "off"
+            sequence:
+              - service: switch.turn_on
+                target:
+                  entity_id: switch.shelly_pro_2_switch_1
+              - service: input_select.select_option
+                target:
+                  entity_id: input_select.ultimo_pozo_usado
+                data:
+                  option: "Pozo 2"
+
+  - id: agua_parada_deposito_lleno
+    alias: "Agua — Parada por depósito lleno (92 % sonda o 96 % boya)"
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.deposito_nivel
+        above: 91.9
+      - platform: state
+        entity_id: binary_sensor.deposito_boya_nivel_muy_alto_96
+        to: "on"
+    action:
+      - service: switch.turn_off
+        target:
+          entity_id:
+            - switch.shelly_pro_2_switch_0
+            - switch.shelly_pro_2_switch_1
+      - service: notify.notify
+        data:
+          title: "Depósito de agua lleno"
+          message: "Parada automática al {{ states('sensor.deposito_nivel') }} % ({{ states('sensor.deposito_litros') }} L)."
+
+  - id: agua_relevo_por_pozo_seco
+    alias: "Agua — Descanso de 3 h y cambio automático al otro pozo tras vacío"
+    trigger:
+      - platform: webhook
+        webhook_id: alerta_pozo_agua
+        local_only: true
+    action:
+      - variables:
+          motivo: "{{ trigger.json.motivo }}"
+      - choose:
+          - conditions: "{{ motivo == 'vacio_bomba_1' }}"
+            sequence:
+              - service: input_boolean.turn_on
+                target:
+                  entity_id: input_boolean.bomba_1_en_descanso_vacio
+              - service: notify.notify
+                data:
+                  title: "Alerta: Bomba 1 sin agua"
+                  message: "Corte por vacío (cos φ = {{ trigger.json.cos_phi }}). Descansa 3 h y entra el Pozo 2 en 2 minutos."
+              - delay: "00:02:00"
+              - condition: state
+                entity_id: input_boolean.pozo_2_en_descanso_vacio
+                state: "off"
+              - condition: numeric_state
+                entity_id: sensor.deposito_nivel
+                below: 90
+              - service: switch.turn_on
+                target:
+                  entity_id: switch.shelly_pro_2_switch_1
+              - delay: "03:00:00"
+              - service: input_boolean.turn_off
+                target:
+                  entity_id: input_boolean.bomba_1_en_descanso_vacio
+          - conditions: "{{ motivo == 'vacio_pozo_2' }}"
+            sequence:
+              - service: input_boolean.turn_on
+                target:
+                  entity_id: input_boolean.pozo_2_en_descanso_vacio
+              - service: notify.notify
+                data:
+                  title: "Alerta: Pozo 2 sin agua"
+                  message: "El variador del Pozo 2 cortó por falta de agua. Descansa 3 h y entra la Bomba 1 en 2 minutos."
+              - delay: "00:02:00"
+              - condition: state
+                entity_id: input_boolean.bomba_1_en_descanso_vacio
+                state: "off"
+              - condition: numeric_state
+                entity_id: sensor.deposito_nivel
+                below: 90
+              - service: switch.turn_on
+                target:
+                  entity_id: switch.shelly_pro_2_switch_0
+              - delay: "03:00:00"
+              - service: input_boolean.turn_off
+                target:
+                  entity_id: input_boolean.pozo_2_en_descanso_vacio

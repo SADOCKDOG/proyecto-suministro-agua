@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pliego técnico A4 para Instalador y Pocero — Agua en la finca</title>
+<meta name="description" content="Dosier técnico imprimible en A4 para electricista autorizado y fontanero/pocero: esquema unifilar de doble alimentación, croquis hidráulico PN16, lista comercial con referencias exactas y acta de pruebas.">
+<style>
+:root{color-scheme:light;--deep:#0a3d4d;--agua:#0b72b5;--luz:#d9480f;--ink:#12262d;--mut:#4d6168;--line:#cfd8dc;--soft:#f3f7f8;--ok:#1b7a43;--tit:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--soft);color:var(--ink);font:15.5px/1.48 "Segoe UI",Roboto,system-ui,sans-serif}
+h1,h2,h3{font-family:var(--tit);line-height:1.12;margin:0}
+h1{font-size:clamp(26px,3.2vw,36px)}h2{font-size:21px;color:var(--deep);border-bottom:2px solid var(--deep);padding-bottom:4px;margin-bottom:10px}h3{font-size:17px}
+p{margin:0}a{color:var(--agua)}
+code{font:600 .9em/1.2 Consolas,ui-monospace,monospace;background:#e6eff2;color:#0a3d4d;padding:1px 5px;border-radius:4px}
+
+/* Barra superior unificada de toda la app */
+.appbar{position:sticky;top:0;z-index:10;background:var(--deep);color:#fff;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding:8px max(4vw,16px);border-bottom:1px solid #ffffff26}
+.appbar .brand{font:700 16px/1.2 var(--tit);color:#fff;text-decoration:none;letter-spacing:.02em}
+.applinks{display:flex;flex-wrap:wrap;gap:6px}
+.applinks a{color:#d9f2fa;text-decoration:none;font-size:14px;font-weight:600;padding:6px 11px;border-radius:6px}
+.applinks a:hover{background:#ffffff1a}
+.applinks a[aria-current=page]{background:#fff;color:var(--deep)}
+
+.toolbar{max-width:1120px;margin:18px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.btn-print{font:700 15px/1.2 inherit;padding:11px 18px;border-radius:8px;border:0;background:var(--agua);color:#fff;cursor:pointer;box-shadow:0 4px 12px #0b72b533}
+.btn-print:hover{background:#095d94}
+
+.sheet{max-width:1120px;margin:14px auto 40px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:clamp(20px,3.5vw,38px);display:grid;gap:24px;box-shadow:0 8px 26px #00000012}
+.head-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;padding-bottom:14px;border-bottom:3px solid var(--deep)}
+.meta{font-size:13.5px;background:var(--soft);padding:10px 12px;border-radius:6px;border:1px solid var(--line);display:grid;gap:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+ul{margin:6px 0 0;padding-left:18px}li{margin:4px 0}
+.warn{padding:10px 14px;border-left:4px solid var(--luz);background:#fff6f1;font-size:14.5px;border-radius:0 6px 6px 0}
+svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+svg text{font-family:"Segoe UI",Roboto,sans-serif}
+
+.scroll{overflow-x:auto;container-type:inline-size}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:7px 9px;border-bottom:1px solid var(--line)}
+th{background:#eef4f6;font-weight:700;color:var(--deep)}
+tr.grp td{background:#dfe9ec;font-weight:700;color:var(--ink);font-size:14.5px}
+.blank{display:inline-block;min-width:70px;border-bottom:1px dashed #4d6168;height:1.1em}
+.acta li{list-style:none;margin:6px 0}.acta{padding-left:0}
+
+@media(max-width:820px){.head-grid,.two{grid-template-columns:minmax(0,1fr)}}
+@page{size:A4;margin:11mm}
+@media print{
+ body{background:#fff;font-size:11.2px;line-height:1.35}
+ .appbar,.toolbar{display:none!important}
+ .sheet{margin:0;padding:0;border:0;box-shadow:none;gap:14px;max-width:none}
+ h1{font-size:20px}h2{font-size:14.5px;margin-bottom:6px}
+ table{font-size:10.5px}th,td{padding:4px 6px}
+ .warn{background:#fff;border:1px solid #12262d;border-left-width:4px}
+ .pbreak{break-before:page}
+ tr,svg,.two{break-inside:avoid}
+ a{color:#000;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="appbar" role="navigation" aria-label="Navegación principal de la aplicación">
+ <a class="brand" href="./">Agua en la finca · Cortijo Miracielo</a>
+ <div class="applinks">
+  <a href="./">1. Propuesta y Costes</a>
+  <a href="equipos.html">2. Esquema Completo (28 Equipos)</a>
+  <a href="instalador.html" aria-current="page">3. Pliego Instalador A4 y BOM</a>
+  <a href="https://github.com/SADOCKDOG/proyecto-suministro-agua/tree/main/configuracion">4. Código y Scripts</a>
+ </div>
+</div>
+
+<div class="toolbar">
+ <p style="font-size:14.5px;color:var(--mut)">Ficha técnica lista para entregar en mano o enviar en PDF al <strong>instalador eléctrico autorizado</strong> y al <strong>fontanero / pocero</strong>.</p>
+ <button type="button" class="btn-print" onclick="window.print()">Imprimir / Guardar PDF A4</button>
+</div>
+
+<main class="sheet">
+ <header class="head-grid">
+  <div>
+   <h1>Pliego Técnico de Obra: Cuadro Único, Pozo 2 y Depósito</h1>
+   <p style="margin-top:6px">Automatización local de abastecimiento de agua (~37.700 L) integrada con inversor aislado <strong>Deye SUN-6K-SG04LP1-EU (6 kW / 48 V)</strong>, conservando Bomba 1 e incorporando Pozo 2 mediante zanja compartida de 240 m.</p>
+  </div>
+  <div class="meta">
+   <div><strong>Emplazamiento:</strong> Cortijo Miracielo (Arroyomolinos de León)</div>
+   <div><strong>Cotas KML:</strong> Casa 639 m · B1 645 m · P2 633 m · Depósito 686 m</div>
+   <div><strong>Revisión:</strong> Solución definitiva mejorada (01/01/2027)</div>
+   <div><strong>Web / Planos:</strong> sadockdog.github.io/proyecto-suministro-agua</div>
+  </div>
+ </header>
+
+ <section>
+  <h2>1. Parte Eléctrica (Instalador Autorizado REBT) — Cuadro Único y Línea Pozo 2</h2>
+  <div class="warn"><strong>Prescripción crítica de seguridad (Doble alimentación en cuadro):</strong> El cuadro recibe dos circuitos distintos del inversor Deye: <code>LOAD</code> (control y medida 24/7, protegido a 6 A) y <code>GEN</code> (fuerza de bombas). <strong>Prohibido unir fases o neutros entre <code>LOAD</code> y <code>GEN</code>.</strong> Los relés de <code>Shelly Pro EM-50</code> y <code>Shelly Pro 2</code> trabajan como contactos secos libres de potencial cortando exclusivamente la fase de <code>GEN</code>. Rotular en tapa.</div>
+
+  <svg viewBox="0 0 1020 310" style="margin-top:12px" role="img" aria-label="Esquema unifilar de principio para el instalador">
+   <rect x="155" y="10" width="710" height="288" rx="8" fill="#fafafa" stroke="#12262d" stroke-width="2"/>
+   <text x="170" y="30" font-size="13" font-weight="700" fill="#12262d">CUADRO ÚNICO JUNTO AL INVERSOR DEYE (SALA DE BATERÍAS)</text>
+   <!-- Deye -->
+   <rect x="12" y="20" width="122" height="52" rx="5" fill="#fff" stroke="#0b72b5" stroke-width="2"/><text x="73" y="43" text-anchor="middle" font-size="13" font-weight="700">Deye LOAD</text><text x="73" y="60" text-anchor="middle" font-size="11">Casa + Control 24/7</text>
+   <rect x="12" y="96" width="122" height="60" rx="5" fill="#fff" stroke="#12262d" stroke-width="2"/><text x="73" y="121" text-anchor="middle" font-size="13" font-weight="700">Deye GEN</text><text x="73" y="139" text-anchor="middle" font-size="11">Smart Load 88/78%</text>
+   <rect x="12" y="182" width="122" height="48" rx="5" fill="#fff" stroke="#1b7a43" stroke-width="2"/><text x="73" y="204" text-anchor="middle" font-size="12.5" font-weight="700">Puerto RS485</text><text x="73" y="220" text-anchor="middle" font-size="11">USB aislado a HA</text>
+   <!-- Líneas -->
+   <path d="M134 46H172M146 46V255H175M134 126H175M285 126H322M322 126V86H345M322 126V166H345M525 86H610M525 166H610M735 86H882M735 166H882" fill="none" stroke="#12262d" stroke-width="2.5"/>
+   <path d="M134 206H175" fill="none" stroke="#1b7a43" stroke-width="2" stroke-dasharray="5 4"/>
+   <path d="M585 255H845M672 114V138" fill="none" stroke="#4d6168" stroke-width="2" stroke-dasharray="4 3"/>
+   <!-- Pinzas -->
+   <circle cx="146" cy="46" r="7" fill="none" stroke="#6b3fb5" stroke-width="3"/><text x="150" y="64" font-size="10.5" font-weight="700" fill="#6b3fb5">CT0 Casa</text>
+   <circle cx="304" cy="126" r="7" fill="none" stroke="#6b3fb5" stroke-width="3"/><text x="304" y="150" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6b3fb5">CT1 Bombas</text>
+   <!-- Bloques fuerza GEN -->
+   <rect x="175" y="96" width="110" height="60" rx="5" fill="#fff" stroke="#12262d" stroke-width="2"/><text x="230" y="121" text-anchor="middle" font-size="12" font-weight="700">Térm. ≤40A +</text><text x="230" y="138" text-anchor="middle" font-size="11.5">Prot. V (255 V)</text>
+   <rect x="345" y="58" width="180" height="56" rx="5" fill="#fff" stroke="#12262d" stroke-width="2"/><text x="435" y="82" text-anchor="middle" font-size="12" font-weight="700">Dif. 1 (30 mA A-SI) + Térm.</text><text x="435" y="99" text-anchor="middle" font-size="11">Línea exclusiva Bomba 1</text>
+   <rect x="345" y="138" width="180" height="56" rx="5" fill="#fff" stroke="#0b72b5" stroke-width="2"/><text x="435" y="162" text-anchor="middle" font-size="12" font-weight="700">Dif. 2 (30 mA Tipo F) + Térm.</text><text x="435" y="179" text-anchor="middle" font-size="11">Línea exclusiva Pozo 2 (VFD)</text>
+   <rect x="610" y="58" width="125" height="56" rx="5" fill="#fff" stroke="#12262d" stroke-width="2"/><text x="672" y="82" text-anchor="middle" font-size="12" font-weight="700">Contactor K1 (25A)</text><text x="672" y="99" text-anchor="middle" font-size="11">Aux. NC bloquea K2</text>
+   <rect x="610" y="138" width="125" height="56" rx="5" fill="#fff" stroke="#12262d" stroke-width="2"/><text x="672" y="162" text-anchor="middle" font-size="12" font-weight="700">Contactor K2 (25A)</text><text x="672" y="179" text-anchor="middle" font-size="11">Aux. NC bloquea K1</text>
+   <!-- Salidas a campo -->
+   <rect x="882" y="58" width="126" height="56" rx="5" fill="#f3f7f8" stroke="#12262d" stroke-width="2"/><text x="945" y="82" text-anchor="middle" font-size="12" font-weight="700">Bomba 1 actual</text><text x="945" y="99" text-anchor="middle" font-size="11">Línea existente + PE</text>
+   <rect x="882" y="138" width="126" height="56" rx="5" fill="#f3f7f8" stroke="#0b72b5" stroke-width="2"/><text x="945" y="160" text-anchor="middle" font-size="12" font-weight="700">Pozo 2 + VFD IP65</text><text x="945" y="177" text-anchor="middle" font-size="11">185 m RV-K 3G6 + Pica</text>
+   <!-- Control LOAD 24/7 -->
+   <rect x="175" y="182" width="160" height="44" rx="5" fill="#fff" stroke="#1b7a43" stroke-width="2"/><text x="255" y="202" text-anchor="middle" font-size="11.5" font-weight="700">Mini-SAI 12V + HA Green</text><text x="255" y="218" text-anchor="middle" font-size="10.5">+ LPS8v2 (coaxial a tejado)</text>
+   <rect x="175" y="236" width="102" height="48" rx="5" fill="#fff" stroke="#0b72b5" stroke-width="2"/><text x="226" y="257" text-anchor="middle" font-size="11.5" font-weight="700">IGA Control</text><text x="226" y="273" text-anchor="middle" font-size="11">2P 6A (LOAD)</text>
+   <rect x="292" y="236" width="150" height="48" rx="5" fill="#fff" stroke="#6b3fb5" stroke-width="2"/><text x="367" y="257" text-anchor="middle" font-size="11.5" font-weight="700">Shelly Pro EM-50</text><text x="367" y="273" text-anchor="middle" font-size="10.5">Contacto 2A permiso GEN</text>
+   <rect x="456" y="236" width="135" height="48" rx="5" fill="#fff" stroke="#6b3fb5" stroke-width="2"/><text x="523" y="257" text-anchor="middle" font-size="11.5" font-weight="700">Shelly Pro 2</text><text x="523" y="273" text-anchor="middle" font-size="10.5">O1→K1 · O2→K2 (25 min)</text>
+   <rect x="605" y="236" width="242" height="48" rx="5" fill="#fff" stroke="#12262d" stroke-width="2"/><text x="726" y="257" text-anchor="middle" font-size="11.5" font-weight="700">Selector Tapa 4 Posiciones</text><text x="726" y="273" text-anchor="middle" font-size="11">0 — AUTO — MAN B1 — MAN P2 (vía NC)</text>
+  </svg>
+
+  <div class="two" style="margin-top:12px">
+   <div>
+    <h3>Ajustes obligatorios en Inversor Deye</h3>
+    <ul>
+     <li><strong>Neutro-Tierra en aislada:</strong> Verificar unión/relé <em>Signal Island Mode</em> y comprobar disparo real con medidor de diferenciales en ambas ramas.</li>
+     <li><strong>Menú <code>Gen Port Use</code>:</strong> Seleccionar <code>SmartLoad Output</code> con <code>ON = 88–90 %</code>, <code>OFF = 78 %</code> y <strong><code>Solar Power = 0 W</code></strong> (o mín. 100 W). Casilla <em>off grid immediately off</em>: <strong>desmarcada</strong>.</li>
+     <li><strong>Sección bornes AC Deye:</strong> 6 a 8 mm² Cu según calibre de protección general de <code>GEN</code> (máx. 40 A).</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Línea subterránea y Variador VFD en Pozo 2</h3>
+    <ul>
+     <li><strong>Tendido subterráneo:</strong> 185 m <code>RV-K 0,6/1 kV 3G6 mm²</code> bajo tubo corrugado doble pared rojo <code>Ø63 mm</code> (20–30 cm sobre tubería de agua + cinta señalizadora) + pica de tierra local en Pozo 2.</li>
+     <li><strong>Parámetros VFD IP65 (Pozo 2):</strong> Rampa aceleración/deceleración <code>12–15 s</code> (elimina pico de arranque y valida sección 3G6 con caída &lt; 4,1 %); puente físico de autoarranque en bornas <code>RUN</code> al recibir 230 V; corte automático por subcarga (pozo seco).</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section>
+  <h2>2. Parte Hidráulica (Fontanero / Pocero) — Unión Reforzada y Depósito</h2>
+  <div class="two">
+   <div>
+    <h3>Arqueta de Unión junto a Bomba 1 (PN16)</h3>
+    <ul>
+     <li><strong>1. Prueba previa de presión:</strong> Antes de conectar el Pozo 2, someter a prueba hidráulica los ~170 m actuales (Bomba 1 → Depósito) para fijar el tarado seguro de la válvula de alivio.</li>
+     <li><strong>2. Doble retención en ramal Pozo 2:</strong> Instalar 1.er antirretorno PN16 en boca del Pozo 2 y <strong>2.º antirretorno de muelle inox PN16 inmediatamente antes de la Te de unión</strong> (impide que Bomba 1 presurice hacia atrás los 188 m nuevos).</li>
+     <li><strong>3. Protección contra ariete y sobrepresión:</strong> En la unión montar <strong>ventosa bifuncional PN16</strong> (purga de aire), <strong>filtro de malla en «Y»</strong> y <strong>válvula de seguridad</strong> (a caudal cero la presión en la unión puede rondar 11–12 bar).</li>
+     <li><strong>4. Prohibición absoluta:</strong> Jamás conectar impulsión a la tubería PVC de bajada por gravedad a la vivienda.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Entrada Común del Depósito (37.700 L · 0 W)</h3>
+    <ul>
+     <li><strong>Contador único sanitario:</strong> Contador de agua potable en latón de chorro múltiple certificado MID de <strong><code>1¼" (DN32)</code></strong> con emisor de pulsos Reed (<code>1 pulso / 10 L</code>) en la entrada común superior.</li>
+     <li><strong>Conexión a la única sonda LoRaWAN (<code>Dragino PS-LB-I5</code>):</strong>
+      <ul>
+       <li>Hilos del emisor Reed del contador <code>1¼"</code> → bornes <strong><code>IN1</code> y <code>GND</code></strong> (modo <code>AT+INTMOD=4,0</code>).</li>
+       <li>Hilos de la boya de nivel muy alto (ajustada al <code>96 %</code>, ~2,88 m) → bornes <strong><code>IN2</code> y <code>GND</code></strong>.</li>
+      </ul>
+     </li>
+     <li><strong>Rebosadero:</strong> Revisar evacuación libre (&gt; 3,5 m³/h) y colocar malla inox antiinsectos.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="pbreak">
+  <h2>3. Lista de Materiales con Referencias Comerciales de Referencia (BOM — 28 Códigos)</h2>
+  <div class="scroll" tabindex="0" role="region" aria-label="Tabla comercial de materiales con referencias">
+   <table>
+    <thead><tr><th>Cód.</th><th>Elemento</th><th>Marca / Referencia comercial orientativa (o equivalente)</th><th>Ud.</th></tr></thead>
+    <tbody>
+     <tr class="grp"><td colspan="4">Zona 1 · Sala de Baterías y Brazo Tejado</td></tr>
+     <tr><td><strong>S1</strong></td><td>Conexión Smart Load + RS485 Deye</td><td>Térmico 2P 25–32 A curva C + Conversor industrial <em>Waveshare USB-to-RS485 aislado</em></td><td>1 kit</td></tr>
+     <tr><td><strong>S2</strong></td><td>Protector sobretensión/subtensión</td><td>Relé supervisor tensión carril DIN 40 A rearmable (<em>Toscano Vigivolt / Sinotimer SVP-916</em>, corte 255 V)</td><td>1</td></tr>
+     <tr><td><strong>S3</strong></td><td>2 Diferenciales indep. + IGA control</td><td>1× Dif. 2P 40A 30mA Clase A-SI (<em>Schneider A9R61240</em>, B1) + 1× <strong>Dif. 2P 40A 30mA Tipo F</strong> (<em>Schneider A9R31240 / Hager CD240F</em>, P2) + Térmicos motor + 1× Térmico <code>2P 6A</code> (LOAD)</td><td>1 cjto.</td></tr>
+     <tr><td><strong>S4</strong></td><td>Medidor potencia/cos φ doble pinza</td><td><em>Shelly Pro EM-50</em> (incluye 2 pinzas 50 A + salida contacto seco 2 A, Ethernet/WiFi DIN)</td><td>1</td></tr>
+     <tr><td><strong>S5</strong></td><td>Selector de bomba (relés secos)</td><td><em>Shelly Pro 2</em> (2 canales contacto libre de potencial carril DIN, Ethernet/WiFi)</td><td>1</td></tr>
+     <tr><td><strong>S6</strong></td><td>Contactores motor con bloqueo NC</td><td>2× Contactor modular/industrial 25 A AC-3 bobina 230 V + bloques aux. NC cruzados (<em>Schneider TeSys / Finder</em>)</td><td>2</td></tr>
+     <tr><td><strong>S7</strong></td><td>Conmutador manual 4 posiciones</td><td>Conmutador levas rotativo panel 20 A 4 pos. <code>0 - AUTO - MAN1 - MAN2</code> + cofre estanco IP65 24–36 mód.</td><td>1</td></tr>
+     <tr><td><strong>S8</strong></td><td>Central local + Mini-SAI 12 V DC</td><td><em>Home Assistant Green</em> (o Mini-PC N100) + Mini-UPS DC 12 V (<em>Salicru SPS Net / Eaton 3S Mini</em>)</td><td>1 + 1</td></tr>
+     <tr><td><strong>S9</strong></td><td>Gateway LoRaWAN + Antena tejado</td><td><em>Dragino LPS8v2-EU868</em> + Antena ext. fibra vidrio 868 MHz 5 dBi + latiguillo coaxial <em>LMR-200</em> (4–6 m)</td><td>1 kit</td></tr>
+
+     <tr class="grp"><td colspan="4">Zona 2 · Depósito en Cota Alta (37.700 L · 0 W)</td></tr>
+     <tr><td><strong>D1</strong></td><td>Sonda nivel LoRaWAN unificada</td><td><em>Dragino PS-LB-I5 (EU868)</em>, sonda sumergible inox IP68 0–5 m, batería 8.500 mAh Li-SOCl2</td><td>1</td></tr>
+     <tr><td><strong>D2</strong></td><td>Boya seguridad nivel muy alto (96 %)</td><td>Interruptor de nivel flotante certificado ACS agua potable con contrapeso (<em>Mac3 / Toscano</em>)</td><td>1</td></tr>
+     <tr><td><strong>D3</strong></td><td>Contador agua potable 1¼" pulsos</td><td>Chorro múltiple latón MID <code>DN32 (1¼")</code> con emisor Reed <code>1 pulso/10 L</code> (<em>B-Meters GSD8-R / GMDM-I</em> o <em>Zenner</em>)</td><td>1</td></tr>
+     <tr><td><strong>D4</strong></td><td>Acondicionamiento rebosadero</td><td>Revisión pasamuros existente y malla inox antiinsectos</td><td>1</td></tr>
+
+     <tr class="grp"><td colspan="4">Zona 3 · Pozo 2 (Opción 3A conservando bomba actual vs Opción 3B bomba nueva)</td></tr>
+     <tr><td><strong>P1</strong></td><td>Variador de frecuencia (VFD) IP65</td><td><em>Invertek Optidrive E3 IP66</em> (<code>ODE-3-220070-1F4B</code>, 1,5 kW, ent. 1~230 V) o <em>Schneider ATV12</em> en cofre IP65 ventilado</td><td>1</td></tr>
+     <tr><td><strong>P2</strong></td><td>Bomba sumergible Pozo 2</td><td><strong>3A:</strong> Actual si cumple ~98 m.c.a. · <strong>3B:</strong> Inox potable <code>3~230 V</code> 1,1–1,5 kW (<em>Pedrollo 4SR2/20-PD / Espa / Franklin</em>) o <em>Grundfos SQ 2-85</em></td><td>Exist./1</td></tr>
+     <tr><td><strong>P3–P5</strong></td><td>Hidráulica cabeza Pozo 2 + Tierra</td><td>Antirretorno muelle inox <code>1¼" PN16</code> + válvula bola + manómetro glicerina 0–16 bar + pica tierra cobre 1,5 m</td><td>1 cjto.</td></tr>
+
+     <tr class="grp"><td colspan="4">Zona 4 y 5 · Zanja (240 m) y Unión Reforzada junto a Bomba 1</td></tr>
+     <tr><td><strong>Z1–Z5</strong></td><td>Tubería y canalización subterránea</td><td>188 m <code>PE100 Ø40 PN16</code> alimentario (opc. Ø50) + 185 m cable <code>RV-K 3G6 mm²</code> + 176 m tubo rojo <code>Ø63</code> + cinta aviso + arena</td><td>Lote</td></tr>
+     <tr><td><strong>B1–B5</strong></td><td>Unión reforzada en Bomba 1</td><td>Antirretorno B1 + <strong>2.º antirretorno muelle inox llegada P2</strong> + Te PE100 PN16 + filtro «Y» + ventosa bifuncional PN16 + válvula seguridad alivio + manómetro 0–16 bar</td><td>1 cjto.</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </section>
+
+ <section>
+  <h2>4. Toma de Datos en Visita de Obra y Acta de Pruebas de Aceptación</h2>
+  <div class="two">
+   <div>
+    <h3>Datos medidos en campo antes de pedir P1/P2</h3>
+    <ul>
+     <li><strong>Modelo exacto etiqueta Deye:</strong> <span class="blank"></span></li>
+     <li><strong>Bomba 1 con agua:</strong> <span class="blank"></span> W · <span class="blank"></span> A · cos φ <span class="blank"></span></li>
+     <li><strong>Tubería actual B1:</strong> Ø ext/int <span class="blank"></span> mm · Prueba a <span class="blank"></span> bar</li>
+     <li><strong>Placa bomba actual Pozo 2:</strong> <span class="blank"></span> kW · <span class="blank"></span> V · H máx <span class="blank"></span> m</li>
+     <li><strong>Aforo Pozo 2:</strong> Ø <span class="blank"></span> mm · Nivel din. <span class="blank"></span> m · Q <span class="blank"></span> L/min</li>
+     <li><strong>Resistencia tierra cuadro / Pozo 2:</strong> <span class="blank"></span> Ω / <span class="blank"></span> Ω</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Checklist de pruebas finales de entrega</h3>
+    <ul class="acta">
+     <li>☐ 1. <code>GEN</code> sigue activo con batería al 100 % y sol, y corta al 78 %.</li>
+     <li>☐ 2. Parada automática por sonda (92 %) y levantando boya (96 %).</li>
+     <li>☐ 3. Pausa automática al superar casa + bomba los 5,3 kW (10 s).</li>
+     <li>☐ 4. Disparo independiente de Dif. 1 y Dif. 2 (sin tumbar el otro pozo).</li>
+     <li>☐ 5. Arranque suave VFD Pozo 2 (&gt;25 s) sin falso corte en <code>EM-50</code>.</li>
+     <li>☐ 6. Simulación de vacío corta pozo activo y arranca el otro a los 2 min.</li>
+     <li>☐ 7. Selector <code>0/Auto/Man1/Man2</code> nunca permite ambas bombas a la vez.</li>
+     <li>☐ 8. Con central apagada, <code>Shelly Pro 2</code> corta solo antes de 25 min.</li>
+     <li>☐ 9. Litros del contador <code>1¼"</code> cuadran con subida de nivel (~125,7 L/cm).</li>
+     <li>☐ 10. Unión PN16 estanca, ventosa purga y válvula seguridad tarada.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+</main>
+</body>
+</html>

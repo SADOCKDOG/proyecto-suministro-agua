@@ -1,6 +1,6 @@
 # Memoria técnica de la solución definitiva mejorada
 
-Cálculos, justificación de mejoras y ajustes de la [propuesta interactiva](https://sadockdog.github.io/proyecto-suministro-agua/PROPUESTA%20CLAUDE/), para revisión por el instalador eléctrico y el pocero/fontanero. No sustituye al proyecto/memoria técnica reglamentaria ni a la verificación en campo.
+Cálculos, justificación de mejoras y ajustes de la [propuesta interactiva](https://sadockdog.github.io/proyecto-suministro-agua/), del [esquema completo animado de 28 equipos](https://sadockdog.github.io/proyecto-suministro-agua/equipos.html) y del [pliego técnico A4 para instalador y pocero](https://sadockdog.github.io/proyecto-suministro-agua/instalador.html). No sustituye al proyecto/memoria reglamentaria ni a la verificación en campo.
 
 ## 1. Arquitectura adoptada y mejoras de fiabilidad
 
@@ -10,15 +10,15 @@ Cálculos, justificación de mejoras y ajustes de la [propuesta interactiva](htt
 - **Cuadro único en sala de baterías (separación Control `LOAD` / Fuerza `GEN`):**
   - **Circuito de control 24/7 (`LOAD` → magnetotérmico `2P 6A`):** alimenta `Shelly Pro EM-50`, `Shelly Pro 2` y un **Mini-SAI DC 12 V** para `Home Assistant Green` y `Dragino LPS8v2`. Garantiza medida continua de la vivienda con referencia exacta de tensión/fase y protege la memoria eMMC de la central ante cortes.
   - **Circuito de fuerza (`GEN`):** protector de sobretensión/subtensión ajustable (40 A, ~255 V), **dos diferenciales independientes de 30 mA** (superinmunizado en Bomba 1; **Tipo F** en Pozo 2 para soportar filtro EMC + capacitancia de 185 m de cable enterrado sin disparos intempestivos ni pérdida simultánea de ambos pozos), magnetotérmicos independientes, contactores `K1`/`K2` (25 A) con bloqueo cruzado NC y **conmutador rotativo de 4 posiciones en tapa (`0 — AUTO — MAN B1 — MAN P2`)**. Los contactos secos de `EM-50` y `Pro 2` conmutan exclusivamente la fase de `GEN` (etiquetar cuadro con *"Doble alimentación: LOAD control / GEN fuerza"*).
-- **Bomba 1:** se conserva; su corte en vacío lo ejecuta localmente `Shelly Pro EM-50` vigilando tanto potencia activa como **factor de potencia ($\cos\varphi$)** tras `15 s` de arranque.
+- **Bomba 1:** se conserva; su corte en vacío lo ejecuta localmente `Shelly Pro EM-50` ([`configuracion/shelly-em50-doble-perfil.js`](configuracion/shelly-em50-doble-perfil.js)) vigilando tanto potencia activa como **factor de potencia ($\cos\varphi$)** tras `15 s` de arranque.
 - **Pozo 2 (estándar universal, sin bloqueo propietario):**
   - **Opción A (reutilización):** si el aforo y la placa confirman que la bomba actual del Pozo 2 es 230 V y alcanza ~95–105 m.c.a., se conserva instalando un **Variador de Frecuencia (VFD) estándar IP65 (`1~230 V`, 1,5–2,2 kW)** en boca de pozo.
   - **Opción B (renovación estándar):** bomba sumergible multicelular en acero inoxidable / Noryl certificado para agua potable **`3~230 V` (1,1–1,5 kW)** (*Pedrollo 4SR / Espa / Franklin*) gobernada por **VFD estándar entrada `1~230 V` → salida `3~230 V`** (o *Grundfos SQ 2-85 / 2-100* `1~230 V` con electrónica de arranque suave integrada). Ambos garantizan arranque automático por contacto/puente físico al recibir 230 V, rampa suave sin pico de corriente ni golpe de ariete y repuesto en 24 h en España.
 - **Depósito unificado (0 W, 1 sola radio/pila) y enlace 868 MHz:**
-  - Un único nodo **Dragino PS-LB-I5** mide altura de agua (sonda `0–5 m`), cuenta en **`IN1` (`AT+INTMOD=4`)** los pulsos de un **contador de agua potable en latón certificado MID `1¼" (DN32)` chorro múltiple (`1 pulso / 10 L`)**, y vigila en **`IN2`** la boya de nivel muy alto (96 %).
-  - El gateway **Dragino LPS8v2** (con servidor LoRaWAN **ChirpStack v4** local integrado) saca mediante coaxial de baja pérdida (`LMR-200`, 4–5 m) una **antena exterior omnidireccional 868 MHz (3–5 dBi)** al brazo metálico existente en el tejado, superando muros y encinar con factor `SF7` (vida de pila estimada 8–10 años).
+  - Un único nodo **Dragino PS-LB-I5** mide altura de agua (sonda `0–5 m`), cuenta en **`IN1` (`AT+INTMOD=4`)** los pulsos de un **contador de agua potable en latón certificado MID `1¼" (DN32)` chorro múltiple (`1 pulso / 10 L`)**, y vigila en **`IN2`** la boya de nivel muy alto (96 %), decodificado mediante [`configuracion/chirpstack-ps-lb-codec.js`](configuracion/chirpstack-ps-lb-codec.js).
+  - El gateway **Dragino LPS8v2** (con servidor LoRaWAN **ChirpStack v4** local integrado) saca mediante coaxial de baja pérdida (`LMR-200`, 4–6 m) una **antena exterior omnidireccional 868 MHz (5 dBi)** al brazo metálico existente en el tejado, superando muros y encinar con factor `SF7` (vida de pila estimada 8–10 años).
 
-## 2. Distancias (KML original)
+## 2. Distancias (KML original en [`cartografia/emplazamiento-original.kml`](cartografia/emplazamiento-original.kml))
 
 | Tramo | Longitud en planta |
 | :--- | ---: |
@@ -54,7 +54,7 @@ Punto de trabajo diseño: **~2,2 – 2,5 m³/h** (el contador `DN32 / 1¼"` intr
 
 $$\Delta U\,(\%) = \frac{2 \cdot L \cdot P}{\kappa \cdot S \cdot U^2} \cdot 100$$
 
-Con $L = 185\text{ m}$ y potencia absorbida de entrada al variador/controlador de $1.500\text{–}1.700\text{ W}$ ($\cos\varphi \approx 0{,}95$ con etapa rectificadora/VFD y arranque progresivo sin pico de corriente):
+Con $L = 185\text{ m}$ y potencia absorbida de entrada al variador de $1.500\text{–}1.700\text{ W}$ ($\cos\varphi \approx 0{,}95$ con etapa rectificadora/VFD y arranque progresivo sin pico de corriente):
 
 | Sección `RV-K 0,6/1 kV` | Caída a 1.500 W | Caída a 1.700 W | Observación |
 | ---: | ---: | ---: | :--- |
@@ -78,13 +78,13 @@ Con $L = 185\text{ m}$ y potencia absorbida de entrada al variador/controlador d
 | `Smart Load` (`Gen Port Use`) | `ON = 88–90 %`, `OFF = 78 %`, `Power = 0 W` (o mín. `100 W`) | Inversor Deye |
 | `off grid immediately off` (si existe en firmware) | **Desmarcado** | Inversor Deye |
 | Corte por sobretensión / subtensión | `> 255 V` / `< 190 V` (rearme auto 30 s) | Protector carril DIN |
-| Deslastre por consumo total (casa + bomba) | `> 5,3 kW` durante `10 s` (rearme tras `3 min` `< 3,5 kW`) | `Shelly Pro EM-50` (script local) |
+| Deslastre por consumo total (casa + bomba) | `> 5,3 kW` durante `10 s` (rearme tras `3 min` `< 3,5 kW`) | `Shelly Pro EM-50` ([script](configuracion/shelly-em50-doble-perfil.js)) |
 | Vacío **Perfil Bomba 1** (motor directo) | Tras `15 s`: $P < P_{\text{mín,B1}}$ **o** $\cos\varphi < \text{PF}_{\text{mín,B1}}$ durante `5 s` | `Shelly Pro EM-50` + `Pro 2` |
-| Vacío **Perfil Pozo 2** (con VFD) | Tras `60 s` de rampa: caída a espera $P < 50\text{ W}$ durante `8 s` | VFD local + `Shelly Pro EM-50` |
-| Recuperación de pozo tras vacío | `3 horas` de descanso y conmutación inmediata al otro pozo | Home Assistant |
+| Vacío **Perfil Pozo 2** (con VFD) | Tras `60 s` de rampa: caída a espera $P < 65\text{ W}$ durante `8 s` | VFD local + `Shelly Pro EM-50` |
+| Recuperación de pozo tras vacío | `3 horas` de descanso y conmutación inmediata al otro pozo | Home Assistant ([YAML](configuracion/home-assistant-agua.yaml)) |
 | Nivel depósito: arranque / parada normal | `75 %` (28.300 L) / `92 %` (34.700 L) | Home Assistant |
 | Boya de seguridad nivel muy alto | `96 %` (36.200 L, entrada `IN2` de `PS-LB-I5`) | `Dragino PS-LB-I5` → Parada y alerta |
-| Intervalo radio nivel + pulsos caudal (`IN1`) | Cada `10 min` (`AT+INTMOD=4` cuenta pulsos continuamente) | `Dragino PS-LB-I5` |
+| Intervalo radio nivel + pulsos caudal (`IN1`) | Cada `10 min` (`AT+INTMOD=4,0` cuenta pulsos continuamente) | `Dragino PS-LB-I5` |
 | Caducidad autónoma de orden (*Watchdog*) | `25 min` (`auto_off = 1500 s` si la central no renueva) | `Shelly Pro 2` |
 | Tiempo muerto entre cambio de bombas | `2 min` | Home Assistant + `Shelly Pro 2` |
 
@@ -97,8 +97,8 @@ Con $L = 185\text{ m}$ y potencia absorbida de entrada al variador/controlador d
 - **Doble alimentación en cuadro:** El circuito auxiliar `2P 6A` procedente de `LOAD` quedará claramente separado y señalizado respecto a las barras de fuerza de `GEN`. Los contactos de salida de `Shelly Pro EM-50` y `Shelly Pro 2` trabajarán exclusivamente con fase de `GEN` (nunca mezclar neutros ni fases entre `LOAD` y `GEN`).
 - **Tierras:** Conductor de protección continuo en toda la línea y pica local en Pozo 2 medida con telurómetro.
 
-## 8. Verificado y pendiente de campo
+## 8. Programación entregada y pendiente de campo
 
-**Verificado técnicamente:** lógica `Smart Load` y recorte MPPT en aislada en manuales `SUN-6K-SG04LP1-EU`; conteo de pulsos por interrupción `AT+INTMOD=4` y entradas `IN1`/`IN2` en manual `Dragino PS-LB`; servidor local `ChirpStack v4` + `MQTT` embebido en `Dragino LPS8v2`; lectura de potencia activa y factor de potencia (`pf`) con scripting mJS local en `Shelly Pro EM-50`.
+**Entregado y listo para cargar en [`configuracion/`](configuracion/):** script mJS de doble perfil y deslastre para `Shelly Pro EM-50`; decodificador JavaScript ChirpStack v4 para `Dragino PS-LB-I5`; paquete completo de `Home Assistant` con Modbus RS485 Deye, reparto de m³ por pozo y automatizaciones; y [pliego técnico A4 imprimible](instalador.html) con lista de referencias comerciales.
 
-**Pendiente antes de cerrar compras:** etiqueta del inversor y de la Bomba 1; aforo del Pozo 2, placa de su bomba actual y analítica sanitaria; diámetro nominal y prueba hidráulica de presión de la tubería existente de la Bomba 1; metros exactos de coaxial hasta el brazo del tejado; revisión administrativa de pozos y trazado de zanja entre encinas.
+**Pendiente de verificar en visita de obra:** etiqueta del inversor y de la Bomba 1; aforo del Pozo 2, placa de su bomba actual y analítica sanitaria; diámetro nominal y prueba hidráulica de presión de la tubería existente de la Bomba 1; metros exactos de coaxial hasta el brazo del tejado; revisión administrativa de pozos y trazado de zanja entre encinas.

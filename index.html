@@ -3,9 +3,732 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Agua en la finca</title>
-<link rel="canonical" href="https://sadockdog.github.io/proyecto-suministro-agua/PROPUESTA%20CLAUDE/">
-<meta http-equiv="refresh" content="0; url=PROPUESTA%20CLAUDE/">
+<title>Agua en la finca — Solución definitiva mejorada</title>
+<meta name="description" content="Proyecto interactivo mejorado para automatizar dos pozos y un depósito de 37.700 L con inversor Deye: cuadro único con doble diferencial, Smart Load sin bloqueo, contador potable unificado y variador estándar.">
+<style>
+:root{color-scheme:light;--deep:#0a3d4d;--deep2:#0f5366;--agua:#0b72b5;--luz:#d9480f;--ink:#12262d;--mut:#4d6168;--line:#d3dcde;--soft:#f1f5f4;--ok:#1b7a43;--mor:#6b3fb5;--tit:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--tit);line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.5vw,52px)}h2{font-size:clamp(28px,3.4vw,40px);max-width:26ch}h3{font-size:21px}
+p{margin:0;max-width:68ch}a{color:var(--agua)}
+code{font:600 .9em/1.2 Consolas,ui-monospace,monospace;background:#e5eff2;color:#0a3d4d;padding:1px 5px;border-radius:4px}
+.dark code{background:#165468;color:#e4f7fd}
+.appbar{background:#072c38;color:#fff;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding:8px max(5vw,18px);border-bottom:1px solid #ffffff24}
+.appbar .brand{font:700 16px/1.2 var(--tit);color:#fff;text-decoration:none;letter-spacing:.02em}
+.applinks{display:flex;flex-wrap:wrap;gap:6px}
+.applinks a{color:#d9f2fa;text-decoration:none;font-size:14px;font-weight:600;padding:6px 11px;border-radius:6px}
+.applinks a:hover{background:#ffffff1a}
+.applinks a[aria-current=page]{background:#fff;color:var(--deep)}
+.map img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#102229}
+.chk li{padding:11px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,3fr) minmax(220px,2fr);gap:10px 18px;align-items:center}
+.chk label{display:flex;gap:12px;margin:0;align-items:flex-start}
+.chk input[type=text]{width:100%;font:inherit;font-size:14.5px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fbfdfd;color:var(--ink)}
+.campo-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.campo-bar .ok-msg{font-size:14px;font-weight:700;color:var(--ok)}
+@media(max-width:760px){.chk li{grid-template-columns:minmax(0,1fr)}}
+.band{padding:clamp(36px,5vw,72px) max(5vw,18px)}.in{max-width:1240px;margin:auto;display:grid;gap:28px}
+.dark{background:var(--deep);color:#fff}.dark a{color:#9fdcf2}.soft{background:var(--soft)}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,18px)}
+nav a{flex:none;padding:12px 11px;color:var(--ink);text-decoration:none;font-size:15px}nav a:hover{color:var(--agua);text-decoration:underline}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:center}
+.hero .txt{display:grid;gap:18px}
+.badge{display:inline-block;width:fit-content;padding:5px 12px;border-radius:999px;background:#155a70;color:#d9f3fc;font-size:14px;font-weight:600}
+.map{background:#e4ecdf;border-radius:10px;color:var(--ink);overflow:hidden;box-shadow:0 10px 28px #00000024}
+.tabs{display:flex;overflow-x:auto;gap:6px;padding:10px;background:#fff}
+button{position:relative;flex:none;font:600 15px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--agua)}
+button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+button[aria-pressed=true]::after{content:"";position:absolute;inset:auto 8px 4px;border-block-end:3px solid currentColor}
+:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+.map svg{display:block;width:100%;height:auto}
+.anim{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 24px #00000018}
+.anim svg{display:block;width:100%;min-width:640px;height:auto}
+.prog-wrap{height:5px;background:#dfe7e9;overflow:hidden}.prog-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--agua),#24a1e8)}
+.panel{padding:18px 20px;display:grid;gap:15px}
+.est{display:flex;flex-wrap:wrap;gap:10px 26px;padding-bottom:10px;border-bottom:1px solid #e7eff1}
+.est div{min-width:86px}.est span{display:block;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}.est b{font-size:18px}
+.exp{min-height:92px}.exp .kicker{font-size:13px;font-weight:700;color:var(--agua);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}.exp p{margin-top:6px}
+.ctl,.pasos,.c-tabs{display:flex;flex-wrap:wrap;gap:8px}.pasos button{font-size:14px;font-weight:500}.ctl [data-a=play]{min-width:124px;background:var(--agua);border-color:var(--agua);color:#fff}
+.map .cap{padding:12px 16px;background:#fff;font-size:15px;min-height:78px}
+svg text{font-family:"Segoe UI",Roboto,sans-serif}
+.c-box{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#f8fbfb}
+.c-tabs{padding:12px 14px;background:#fff;border-bottom:1px solid var(--line)}
+.c-cap{padding:12px 16px;background:#fff;border-top:1px solid var(--line);font-size:15.5px;min-height:54px}
+@keyframes dashflow{from{stroke-dashoffset:28}to{stroke-dashoffset:0}}
+@keyframes pulseOp{0%,100%{opacity:.3}50%{opacity:1}}
+.c-fl{animation:dashflow .75s linear infinite}
+.c-pu{animation:pulseOp 1.1s ease-in-out infinite}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.figs b{display:block;font:700 clamp(26px,3.1vw,40px)/1.05 var(--tit);margin-bottom:6px}.figs span{font-size:15px}
+.mej{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:8px;align-content:start}
+.card small{font-weight:700;color:var(--ok);font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.cols p,.cols li{font-size:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+ul,ol{margin:8px 0 0;padding-left:20px}li{margin:5px 0}
+.bars{display:grid;gap:20px}.bar{display:grid;gap:5px}.bar div{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:10px;align-items:center;font-size:15px}
+.bar u{display:block;height:20px;border-radius:0 4px 4px 0;background:#8fa1a7;text-decoration:none}.bar .m u{background:var(--agua)}
+.scroll{overflow-x:auto;max-inline-size:100%;container-type:inline-size}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{position:sticky;inset-block-start:0;background:inherit}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}tr.t td{font-weight:700;border-top:2px solid var(--ink)}
+tr.sub td{font-weight:700;background:#eef5f7;padding-left:6px}
+.step{display:grid;grid-template-columns:220px minmax(0,1fr) minmax(0,1fr);gap:8px 28px;padding:22px 0;border-top:1px solid #ffffff44}
+.step small{font-size:15px;color:#bfe0ea;display:block;margin-top:6px}.step p,.step li{font-size:16px}
+.calc{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:40px}
+label{display:grid;gap:4px;font-size:16px;margin-bottom:14px}label output{font-weight:700;float:right}
+input[type=range]{width:100%;height:32px;accent-color:var(--agua)}
+select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);min-height:42px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:22px}.res b{display:block;font:700 32px/1.1 var(--tit)}.res span{font-size:15px;color:var(--mut)}
+#aviso{grid-column:1/3;padding:14px 16px;background:#fff;border-radius:8px;font-size:16px;border-left:4px solid var(--agua)}
+.chk{list-style:none;padding:0}.chk label{display:flex;gap:12px;margin:0;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}.chk input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--ok)}
+.note{font-size:15px;color:var(--mut)}.dark .note{color:#c7dde3}
+@media(max-width:960px){.hero,.two,.calc{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:1fr 1fr}.step{grid-template-columns:minmax(0,1fr)}}
+.avm{display:none}
+@media(max-width:600px){.exp{min-height:140px}.anim svg{min-width:0}.anim svg text{font-size:32px}.anim .tv{transform:translateY(-44px)}.anim .av{display:none}.avm:not([hidden]){display:block;color:#a01c1c;font-weight:700}}
+@media(max-width:480px){table{font-size:14px}td,th{padding-right:8px}.res{grid-template-columns:1fr}#aviso{grid-column:1}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.c-fl,.c-pu{animation:none}}
+@media print{nav,.tabs,.calc,.c-tabs{display:none}.step,tr,.card{break-inside:avoid}body{font-size:12px}.dark{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.req{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,4fr);gap:8px 28px;padding:20px 0;border-top:1px solid var(--line)}.req p{font-size:16px}.req b{color:var(--deep)}
+@media(max-width:900px){.req{grid-template-columns:minmax(0,1fr)}}
+@container(width < 600px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr 1fr;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:nth-child(-n+2){grid-column:1/3}.stack td.n{text-align:left}.stack td.n:nth-child(3)::before{content:'Desde: ';font-weight:600}.stack td.n:nth-child(4)::before{content:'Hasta: ';font-weight:600}.stack td[colspan]::before{content:''!important}}
+</style>
 </head>
-<body><p><a href="PROPUESTA%20CLAUDE/">Abrir la propuesta de abastecimiento de agua</a></p></body>
+<body>
+<div class="appbar" role="navigation" aria-label="Navegación principal de la aplicación">
+ <a class="brand" href="./">Agua en la finca · Cortijo Miracielo</a>
+ <div class="applinks">
+  <a href="./" aria-current="page">1. Propuesta y Costes</a>
+  <a href="equipos.html">2. Esquema Completo (28 Equipos)</a>
+  <a href="instalador.html">3. Pliego Instalador A4 y BOM</a>
+  <a href="https://github.com/SADOCKDOG/proyecto-suministro-agua/tree/main/configuracion">4. Código y Scripts</a>
+ </div>
+</div>
+<header class="band dark"><div class="in">
+ <div class="hero">
+  <div class="txt">
+   <span class="badge">Revisión técnica optimizada · Sin sobrecoste</span>
+   <h1>Un depósito que se llena solo con tu Deye, sin equipos propietarios</h1>
+   <p>El inversor habilita la fuerza cuando la batería está alta y se lee en local por cable RS485. Un único cuadro con <strong>doble diferencial independiente</strong> gobierna ambos pozos, vigila el trabajo en vacío con <strong>doble perfil</strong> y recibe nivel y litros desde <strong>un solo transmisor a pilas</strong> en el depósito.</p>
+   <p><strong>Los pozos:</strong> la Bomba 1 se conserva. En el Pozo 2 primero se aprovecha su bomba actual con un <strong>variador de frecuencia (VFD) estándar IP65</strong> (o bomba inox potable + VFD estándar si hiciera falta cambiarla), compartiendo la subida al depósito.</p>
+   <p class="note">Solución definitiva mejorada, 01/01/2027. Precios estimados con IVA. Pendientes la etiqueta de la Bomba 1, el aforo del Pozo 2 y la prueba de presión de la tubería actual. La ejecución eléctrica corresponde a un instalador autorizado.</p>
+  </div>
+  <div class="map">
+   <div class="tabs" id="tabs" role="group" aria-label="Vista del plano de la finca"></div>
+   <svg id="plano" viewBox="0 0 560 700" role="img" aria-label="Plano a escala de la finca"></svg>
+   <img id="foto-mapa" hidden alt="Ortofoto satelital y relieve 3D de la finca con los pozos y el depósito" loading="lazy">
+   <div class="cap" id="cap" aria-live="polite"></div>
+  </div>
+ </div>
+ <div class="figs">
+  <div><b id="k1"></b><span>control completo, antena exterior, Mini-SAI y depósito unificado</span></div>
+  <div><b id="k2"></b><span>proyecto total con Pozo 2 equipado (si vale su bomba actual + VFD)</span></div>
+  <div><b>1 cuadro + VFD</b><span>equipos estándar reparables en 24 h en cualquier almacén</span></div>
+  <div><b>37.700 L</b><span>1 sola pila en el depósito y contador de agua potable 1¼"</span></div>
+ </div>
+</div></header>
+
+<nav aria-label="Secciones"><a href="#hoy">Hoy</a><a href="#asi">Cómo funcionará</a><a href="#mejoras">7 mejoras</a><a href="equipos.html">Esquema 28 equipos</a><a href="#empieza">Smart Load</a><a href="#cuadrosec">Cuadro animado</a><a href="#solucion">Tubería</a><a href="#pozo2">Pozo 2</a><a href="#instalador">Instalador</a><a href="instalador.html">Pliego A4 PDF</a><a href="#dinero">Presupuesto</a><a href="#campo">Hoja de campo</a><a href="#fuentes">Fuentes</a></nav>
+
+<section class="band" id="hoy"><div class="in">
+ <h2>Así funciona hoy</h2>
+ <p>El agua baja bien a casa por gravedad, pero el llenado depende de un programador que solo mira el reloj. La animación avanza sola; también puedes pulsar cada paso.</p>
+ <div class="anim" id="anim-hoy"></div>
+</div></section>
+
+<section class="band dark" id="asi"><div class="in">
+ <h2>Así funcionará con las mejoras</h2>
+ <p>Los tres primeros pasos muestran el llenado normal con excedente solar. Los cinco siguientes, cada una de las protecciones automáticas.</p>
+ <div class="anim" id="anim-nuevo"></div>
+ <div class="cols">
+  <p><strong>El Deye autoriza sin bloquearse.</strong> <code>Smart Load</code> (88/78 %, 0 W) corta la fuerza por batería baja sin falsos apagones cuando el inversor recorta placas al 100 %, apoyado por lectura local RS485.</p>
+  <p><strong>El cuadro nunca queda ciego.</strong> Los Shelly y la central viven 24/7 desde <code>LOAD</code> (+ Mini-SAI 12 V), con dos diferenciales independientes y detección de vacío adaptada a cada bomba.</p>
+  <p><strong>El depósito usa una sola radio.</strong> Un contador sanitario de latón 1¼" y la boya se conectan directamente a la sonda <code>PS-LB-I5</code>, recibida por antena exterior en el tejado.</p>
+ </div>
+ <p><a href="equipos.html"><strong>Ver cada equipo por separado, con su modelo mejorado y su animación →</strong></a></p>
+</div></section>
+
+<section class="band soft" id="mejoras"><div class="in">
+ <h2>Las 7 mejoras técnicas incorporadas (sin subir el presupuesto)</h2>
+ <p>Se mantienen el cuadro único y la zanja compartida de 240 m, corrigiendo siete puntos de fallo detectados en la revisión de ingeniería:</p>
+ <div class="mej" id="grid-mej"></div>
+</div></section>
+
+<section class="band" id="requisitos"><div class="in">
+ <h2>Tus requisitos, uno a uno</h2>
+ <div id="req"></div>
+</div></section>
+
+<section class="band soft" id="empieza"><div class="in">
+ <h2>Empieza por aquí: Smart Load bien ajustado + cable RS485 local</h2>
+ <div class="two">
+  <div><p>Tu inversor es, por aspecto y características, el <strong>SUN-6K-SG04LP1-EU</strong>. Su borne <code>GEN</code> puede trabajar como salida <strong>Smart Load</strong> gobernada por la batería, pero en una instalación <strong>aislada</strong> hay una trampa habitual que hemos corregido:</p>
+   <ul>
+    <li><strong>Por qué NO poner <code>Power = 500 W</code>:</strong> cuando la batería llega al 100 % y las bombas están paradas, el Deye frena los paneles al consumo de la casa (a veces 200–300 W). Con un mínimo de 500 W, el inversor cree que se fue el sol y <strong>apaga <code>GEN</code> a mediodía</strong> o ante cualquier nube de 10 segundos.</li>
+    <li><strong>Ajuste correcto en aislada (<code>Power = 0 W</code>, <code>ON 88–90 %</code>, <code>OFF 78 %</code>):</strong> si tu batería de 30 kWh alcanza el 90 %, ya estás en excedente solar real; si la tarde se nubla, como mucho cede un pequeño colchón y corta con el 78 % intacto para la noche.</li>
+    <li><strong>Lectura directa <code>USB-RS485</code> (~10 €):</strong> un cable aislado entre el puerto Modbus del Deye y Home Assistant lee batería, placas y consumo cada 5 segundos sin nube ni WiFi.</li>
+   </ul></div>
+  <div><div class="scroll" tabindex="0" role="region" aria-label="Ajustes recomendados en Gen Port Use"><table><thead><tr><th>Ajuste en «Gen Port Use»</th><th>Valor mejorado</th></tr></thead><tbody>
+   <tr><td>Modo</td><td>SmartLoad Output</td></tr>
+   <tr><td>Power (umbral PV mínimo)</td><td><strong>0 W</strong> (o mín. permitido, 100 W)</td></tr>
+   <tr><td>ON (batería para habilitar)</td><td>88 – 90 %</td></tr>
+   <tr><td>OFF (batería para cortar)</td><td>78 %</td></tr>
+   <tr><td>off grid immediately off, si aparece</td><td><strong>Sin marcar</strong></td></tr></tbody></table></div>
+   <p class="note" style="margin-top:12px">La casilla <em>off grid immediately off</em> existe en firmwares recientes y apagaría la salida al no detectar red pública (que es tu estado permanente). Mantenerla siempre desmarcada.</p>
+   <p class="note" style="margin-top:12px"><strong>Telemetría local:</strong> conectar el conversor USB-RS485 con aislamiento galvánico al puerto RS485/Modbus del Deye evita depender de registradores WiFi Solarman que pueden bloquear consultas locales tras actualizarse.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="cuadrosec"><div class="in">
+ <h2>Esquema interactivo del cuadro único en la sala de baterías</h2>
+ <p>Pulsa cada situación para ver cómo circula la corriente entre <code>LOAD</code> (control 24/7) y <code>GEN</code> (fuerza de bombas), y cómo responden los dos diferenciales independientes y el bloqueo cruzado:</p>
+ <div class="c-box">
+  <div class="c-tabs" id="ctabs" role="group" aria-label="Escenarios del cuadro eléctrico"></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Esquema eléctrico animado del cuadro mejorado"><svg id="cuadro" viewBox="0 0 1040 465" style="min-width:860px;width:100%" role="img" aria-label="Esquema animado del cuadro único con doble diferencial, control 24/7 y selector de 4 posiciones"></svg></div>
+  <div class="c-cap" id="ccap" aria-live="polite"></div>
+ </div>
+ <div class="two">
+  <p><strong>Control siempre vivo y doble perfil de vacío.</strong> Alimentados desde <code>LOAD</code>, los Shelly miden la casa día y noche. Sus contactos secos cortan únicamente la fase de <code>GEN</code>, aplicando cos φ en la Bomba 1 (15 s) y margen de rampa suave de 60 s en el Pozo 2.</p>
+  <p><strong>Redundancia real entre pozos.</strong> Dos diferenciales independientes (Tipo F en Pozo 2) impiden que una fuga en un pozo apague el otro. El conmutador <code>0 / Auto / Man B1 / Man P2</code> pasa siempre por el bloqueo cruzado NC de los contactores.</p>
+ </div>
+ <p class="note">Esquema funcional de principio. Etiquetar en tapa: «Doble alimentación: Circuito Control LOAD (6 A) y Circuito Fuerza GEN». Revisión, secciones internas y boletín por instalador eléctrico autorizado.</p>
+</div></section>
+
+<section class="band soft" id="solucion"><div class="in">
+ <h2>Una sola subida al depósito, con unión hidráulica reforzada</h2>
+ <p>El Pozo 2 se une a la impulsión existente junto a la Bomba 1. En el depósito, un único contador sanitario de latón <code>1¼" (DN32)</code> mide el agua de la bomba activa sin frenar el paso.</p>
+ <div class="scroll" tabindex="0" role="region" aria-label="Perfil topográfico e hidráulico"><svg id="perfil" viewBox="0 0 1100 400" style="min-width:760px;width:100%" role="img" aria-label="Perfil del terreno desde el Pozo 2 hasta el depósito"></svg></div>
+ <div class="two">
+  <div class="bars" id="bars"></div>
+  <div>
+   <h3>Protecciones obligatorias en el punto de unión</h3>
+   <ul>
+    <li><strong>Prueba previa de presión</strong> de los ~170 m existentes y diámetro interior mínimo recomendable de ~32 mm.</li>
+    <li><strong>Doble antirretorno en el ramal del Pozo 2:</strong> uno en boca del Pozo 2 y un <strong>2.º antirretorno de muelle inox PN16 justo al llegar a la Te</strong>, para que la Bomba 1 nunca presurice hacia atrás los 188 m nuevos.</li>
+    <li><strong>Ventosa bifuncional + filtro en «Y» + válvula de seguridad:</strong> la ventosa expulsa el aire que provoca golpes de ariete, el filtro evita que un grano de arena deje goteando la válvula de seguridad y esta protege el tubo antiguo si alcanza >10 bar a caudal cero.</li>
+   </ul>
+   <p style="margin-top:14px"><strong>Mejora opcional enterrada (+140 €):</strong> tender los 188 m nuevos en <strong>PE100 Ø50 PN16</strong> en vez de Ø40 reduce a la tercera parte la fricción de ese tramo. Si la tubería antigua no superase la prueba: línea independiente (348 m tubo / 399 m zanja).</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="control"><div class="in">
+ <h2>Un depósito con una sola pila, antena exterior y respaldo 12 V</h2>
+ <div class="two">
+  <svg id="tanque" viewBox="0 0 520 430" role="img" aria-label="Niveles de funcionamiento del depósito y conexión unificada"></svg>
+  <div>
+   <h3>Cuándo arranca una bomba</h3>
+   <ol>
+    <li>El Deye tiene activa <code>Smart Load</code> (batería ≥ 88–90 %).</li>
+    <li>El depósito baja del 75 % (28.300 L).</li>
+    <li>La casa deja margen suficiente debajo de los 6 kW del inversor.</li>
+    <li>La otra bomba lleva parada al menos 2 minutos.</li></ol>
+   <h3 style="margin-top:22px">Cuándo se para sola</h3>
+   <ul>
+    <li>Depósito al 92 % (sonda), o al 96 % (boya en <code>IN2</code> de la misma sonda).</li>
+    <li>Batería al 78 % (el Deye corta <code>GEN</code> y guarda la noche).</li>
+    <li>Casa + bomba superan 5,3 kW durante 10 s (<code>Shelly Pro EM-50</code>).</li>
+    <li>Sobretensión (> 255 V) o disparo del diferencial propio de ese pozo.</li>
+    <li>Trabajo en vacío (por cos φ / potencia en Bomba 1 o parada del VFD en Pozo 2): descansa 3 h y entra el otro pozo.</li></ul>
+  </div>
+ </div>
+ <div class="two">
+  <svg id="sol" viewBox="0 0 560 330" role="img" aria-label="Producción solar del 31 de diciembre: sube a 4,7 kW y cae a casi cero hacia las 14 horas"></svg>
+  <div><h3>Aprovechar el sol que hoy se recorta a mediodía</h3>
+  <p style="margin-top:10px">El 31 de diciembre la batería llegó al 100 % hacia las 14 h y la producción cayó de 4,7 kW a ~0,2 kW. Con <code>Smart Load</code> al 88–90 % y <code>Power = 0 W</code>, la bomba aprovecha toda esa tarde solar sin que el recorte del MPPT engañe al inversor.</p>
+  <p style="margin-top:10px"><strong>Enlace de radio blindado:</strong> sacar una antena exterior 868 MHz al brazo del tejado salva los muros de la sala de baterías y las encinas, alargando la única pila del depósito a 8–10 años.</p></div>
+ </div>
+ <div class="scroll" tabindex="0" role="region" aria-label="Respuesta ante fallos"><table><thead><tr><th>Si falla…</th><th>Qué ocurre</th></tr></thead><tbody>
+  <tr><td>La radio o la central Home Assistant</td><td>La orden del <code>Shelly Pro 2</code> caduca sola a los 25 min: entran como máximo ~1.040 L y caben 3.000 L</td></tr>
+  <tr><td>Un pozo por derivación eléctrica a tierra</td><td>Salta solo el diferencial de ese pozo; el otro pozo sigue operativo automáticamente</td></tr>
+  <tr><td>Internet por satélite</td><td>Todo el control, RS485, ChirpStack y scripts Shelly siguen funcionando 100 % en local</td></tr>
+  <tr><td>Microcorte o apagón del inversor</td><td>Las bombas paran sin golpe y el Mini-SAI 12 V mantiene viva la central evitando corromper su memoria</td></tr>
+  <tr><td>La automatización completa</td><td>El selector de 4 posiciones permite arrancar en <code>MAN B1</code> o <code>MAN P2</code> (nunca ambas a la vez)</td></tr></tbody></table></div>
+</div></section>
+
+<section class="band soft" id="pozo2"><div class="in">
+ <h2>Pozo 2: solución estándar con variador (VFD), sin ataduras propietarias</h2>
+ <div class="two">
+  <div><p>Según el levantamiento original de la finca, el Pozo 2 <strong>ya tiene una bomba sumergible instalada</strong> que hoy se mueve con un generador de gasolina. En lugar de desecharla de entrada o atarse a una bomba solar BLDC propietaria sin paneles en el pozo y difícil de sustituir en urgencia, aplicamos ingeniería estándar en dos escalones:</p>
+   <ul>
+    <li><strong>Escenario A (si la bomba actual del Pozo 2 sirve):</strong> si su placa confirma 230 V y en el aforo alcanza los ~95–105 m requeridos, <strong>se conserva</strong> y se instala junto al pozo un <strong>Variador de Frecuencia (VFD) estándar IP65 (<code>1~230 V</code>, 1,5–2,2 kW, ~180–240 €)</strong>. Te ahorras más de 500 € en bomba nueva.</li>
+    <li><strong>Escenario B (si hay que poner bomba nueva):</strong> se monta una <strong>bomba sumergible estándar en acero inoxidable / Noryl potable <code>Trifásica 230 V</code> (1,1–1,5 kW, ej. <em>Pedrollo 4SR / Espa / Franklin</em>) + Variador estándar entrada <code>1~230 V</code> → salida <code>3~230 V</code></strong> (~520–790 € el conjunto), o una <em>Grundfos SQ 2-85/100</em> (<code>1~230 V</code> con arranque suave integrado).</li>
+   </ul></div>
+  <div><div class="scroll" tabindex="0" role="region" aria-label="Ventajas del variador estándar frente a kit solar propietario"><table><thead><tr><th>Criterio</th><th>Bomba inox + VFD estándar (o Grundfos SQ)</th><th>Kit solar propietario BLDC sin placas</th></tr></thead><tbody>
+   <tr><td>Arranque suave y cable <code>3G6</code></td><td><strong>Sí</strong> (0 picos sobre el Deye y sin golpe de ariete)</td><td>Sí</td></tr>
+   <tr><td>Autoarranque al recibir 230 V</td><td><strong>100 % garantizado</strong> (puente físico en bornas RUN)</td><td>Por confirmar según versión</td></tr>
+   <tr><td>Certificación agua potable</td><td><strong>Sí</strong> (acero inox AISI 304 / Noryl sanitario)</td><td>Impulsores plásticos sin cert. UE</td></tr>
+   <tr><td>Repuesto en avería de agosto</td><td><strong>En 24 h</strong> (cualquier VFD o bomba universal sirve)</td><td>Bloqueo cruzado motor-controlador</td></tr></tbody></table></div>
+   <p class="note" style="margin-top:12px">Un motor sumergible trifásico 230 V alimentado desde un VFD monofásico-trifásico no lleva condensador de arranque (la pieza que más falla en pozos), tiene mayor par y cualquier pocero de la comarca trabaja con él a diario.</p></div>
+ </div>
+ <h3>Calculadora hidráulica del Pozo 2 (con comparativa Ø40 vs Ø50)</h3>
+ <p>Ajusta la profundidad dinámica del agua, el consumo diario y compara el efecto de tender los 188 m nuevos en Ø40 o en Ø50 PN16 (curva tipo 1,1–1,5 kW de ~102 m a 2,4 m³/h):</p>
+ <div class="calc">
+  <form id="f">
+   <label><span>Profundidad del agua bombeando <output id="o1"></output></span><input id="prof" type="range" min="5" max="95" value="30"></label>
+   <label><span>Consumo de agua al día <output id="o4"></output></span><input id="con" type="range" min="200" max="6000" step="100" value="1000"></label>
+   <label><span>Tubería nueva de 188 m (Pozo 2 → unión)</span>
+    <select id="tubo">
+     <option value="0.0326">PE100 Ø40 PN16 (interior 32,6 mm — base)</option>
+     <option value="0.0408">PE100 Ø50 PN16 (interior 40,8 mm — +140 €, menos fricción)</option>
+    </select>
+   </label>
+  </form>
+  <div class="res" id="res" aria-live="polite"></div>
+ </div>
+</div></section>
+
+<section class="band" id="instalador"><div class="in">
+ <h2>Hoja directa para el instalador y el fontanero</h2>
+ <div class="two">
+  <ul>
+   <li><strong>Inversor:</strong> <code>SUN-6K-SG04LP1-EU</code> en aislada (confirmar etiqueta). Comprobar unión neutro-tierra (<em>Signal Island Mode</em>) para disparo real de diferenciales.</li>
+   <li><strong>Separación <code>LOAD</code> / <code>GEN</code>:</strong> la casa sigue en <code>LOAD</code>, de donde sale un magnetotérmico <code>2P 6A</code> para alimentar 24/7 los dos Shelly y el Mini-SAI 12 V. Las bombas cuelgan de <code>GEN</code> (térmico general ≤ 40 A, sección interna 6–8 mm²).</li>
+   <li><strong>Contactos libres de potencial:</strong> las salidas de <code>Shelly Pro EM-50</code> y <code>Shelly Pro 2</code> conmutan <strong>únicamente fase de <code>GEN</code></strong> hacia las bobinas de <code>K1</code> y <code>K2</code>. Prohibido cruzar fases o neutros entre <code>LOAD</code> y <code>GEN</code>.</li>
+   <li><strong>Dos diferenciales independientes (30 mA):</strong> Tipo A-SI para Bomba 1 y <strong>Tipo F</strong> para Pozo 2 (línea de 185 m <code>RV-K 3G6</code> con variador VFD).</li>
+   <li><strong>Mando en tapa:</strong> conmutador rotativo de 4 posiciones (<code>0 / Auto / Man B1 / Man P2</code>) pasando siempre por los auxiliares NC cruzados de <code>K1</code> y <code>K2</code>.</li></ul>
+  <ul>
+   <li><strong>Ajuste Deye <code>Gen Port Use</code>:</strong> <code>SmartLoad Output</code>, <code>Power = 0 W</code> (o mín. 100 W), <code>ON = 88–90 %</code>, <code>OFF = 78 %</code>, <em>off grid immediately off</em> desmarcado. Conectar dongle aislado <code>USB-RS485</code> a puerto Modbus.</li>
+   <li><strong>Pozo 2 (VFD):</strong> configurar rampa de aceleración/deceleración suave (10–15 s), autoarranque por puente en borna <code>RUN</code> al recibir 230 V, parada por subcarga (pozo seco) y pica de tierra local medida.</li>
+   <li><strong>Unión hidráulica en Bomba 1:</strong> Te <code>PN16</code>, antirretorno en Bomba 1, <strong>2.º antirretorno de muelle inox en la llegada del Pozo 2</strong>, ventosa bifuncional, filtro en «Y» y válvula de seguridad tarada tras probar la tubería existente.</li>
+   <li><strong>Depósito y antena:</strong> contador de latón agua potable MID <code>1¼" (DN32)</code> con emisor Reed (1 pulso/10 L) conectado a <code>IN1</code> (<code>AT+INTMOD=4</code>) de la sonda <code>Dragino PS-LB-I5</code>, boya alta en <code>IN2</code> y antena 868 MHz exterior en el brazo del tejado.</li></ul>
+ </div>
+ <p class="note">Desconectar campo solar, batería y salidas AC antes de intervenir en bornes del inversor, respetando el tiempo de descarga indicado por el fabricante. <strong><a href="instalador.html">Abrir el Pliego Técnico A4 imprimible con lista comercial completa (BOM) →</a></strong></p>
+</div></section>
+
+<section class="band dark" id="fases"><div class="in">
+ <h2>Ejecución en 4 fases sin quedarte nunca sin agua</h2>
+ <p>Primero se protege y mide con la Bomba 1; solo se cava cuando los datos reales del Pozo 2 están confirmados.</p>
+ <div id="pasos"></div>
+</div></section>
+
+<section class="band" id="dinero"><div class="in">
+ <h2>Lista de compra mejorada y presupuesto completo</h2>
+ <div class="scroll" tabindex="0" role="region" aria-label="Tabla detallada de presupuesto"><table class="stack" id="pre"></table></div>
+ <p class="note">Precios orientativos con IVA incluido. El ahorro al eliminar el segundo transmisor LoRaWAN del depósito financia la antena exterior en el tejado, el cable RS485, el Mini-SAI 12 V y el doble diferencial independiente. Contratar la excavación a terceros añade ~3.000 – 5.300 €.</p>
+</div></section>
+
+<section class="band soft"><div class="in">
+ <div class="two">
+  <div><h2>De qué prescindimos para contener el coste</h2><ul>
+   <li>Cuadros de telecontrol, fuentes y radios en los dos pozos.</li>
+   <li>Segundo transmisor LoRaWAN a pilas en el depósito (<code>SW3L-LB 1"</code>): sus pulsos los cuenta la propia sonda <code>PS-LB-I5</code>.</li>
+   <li>Bomba solar BLDC propietaria sin paneles solares: usamos variador y bombas estándar universales.</li>
+   <li>SAI grande de 230 V (que gasta batería en vacío): basta un Mini-SAI eficiente de 12 V DC para central y gateway.</li>
+   <li>Segunda tubería de subida al depósito (ahorro de 160 m de zanja y 160 m de tubo si supera la prueba de presión).</li></ul></div>
+  <div><h2>En qué NO recortamos</h2><ul>
+   <li><strong>Dos diferenciales independientes</strong> (Tipo F en Pozo 2), magnetotérmicos, protector 255 V y tomas de tierra medidas.</li>
+   <li><strong>Contactores de 25 A con bloqueo eléctrico NC</strong> y selector manual para cualquiera de los dos pozos.</li>
+   <li><strong>Certificación de agua potable</strong> en el contador <code>1¼" (DN32)</code> y analítica previa del Pozo 2 antes de mezclar aguas.</li>
+   <li><strong>Doble antirretorno, ventosa, filtro «Y» y válvula de seguridad</strong> en la unión de tuberías.</li>
+   <li><strong>Antena exterior 868 MHz en el tejado</strong> y rebosadero libre en el depósito como seguro físico final.</li></ul></div>
+ </div>
+</div></section>
+
+<section class="band" id="campo"><div class="in">
+ <h2>Hoja de campo interactiva: anota tus medidas desde el móvil</h2>
+ <p>Marca cada comprobación y escribe al lado el valor medido en la finca. Se guarda automáticamente en este dispositivo y puedes copiarlo o descargarlo para enviarlo al instalador o al pocero.</p>
+ <div class="campo-bar">
+  <button type="button" id="btn-copy" style="background:var(--agua);color:#fff;border-color:var(--agua)">Copiar resumen (WhatsApp / Correo)</button>
+  <button type="button" id="btn-txt">Descargar datos (.txt)</button>
+  <a href="instalador.html" style="font-weight:700;padding:8px 10px">Abrir Pliego A4 para imprimir →</a>
+  <span class="ok-msg" id="copy-ok" aria-live="polite"></span>
+ </div>
+ <ul class="chk" id="chk"></ul>
+</div></section>
+
+<section class="band soft" id="fuentes"><div class="in">
+ <h2>Documentación, scripts y referencias</h2>
+ <p>Distancias calculadas sobre el KML del emplazamiento; arbolado y parcelas verificados en SIGPAC/Catastro; histórico energético de diciembre de 2026 leído de Deye Cloud. Cálculos detallados en <a href="MEMORIA_TECNICA.md">la memoria técnica mejorada</a>, lista comercial e impresión A4 en <a href="instalador.html">el pliego del instalador</a>, código listo para cargar en <a href="https://github.com/SADOCKDOG/proyecto-suministro-agua/tree/main/configuracion">la carpeta <code>configuracion/</code></a> y trazado en <a href="cartografia/trazado-solucion-definitiva.kml">el archivo KML para Google Earth</a>.</p>
+ <ul>
+  <li>Inversor Deye: manuales técnicos <a href="https://www.deyeinverter.com/deyeinverter/2026/12/07/B-Manual-SUN--3-6-K-SG04LP1-EU-SM2-20261207-en-u7Aw.pdf">SUN-3/6K-SG04LP1-EU</a> (función <em>SmartLoad Output</em>, puerto RS485/Modbus y <em>Signal Island Mode</em>).</li>
+  <li>Cuadro Shelly carril DIN: <a href="https://www.shelly.com/es/blogs/documentation/shelly-pro-em-50">Shelly Pro EM-50</a> (medida activa + factor de potencia <code>pf</code> y scripting local mJS), <a href="https://www.shelly.com/es/blogs/documentation/kbsa-preventing-dry-run-damage-in-home-water-pumps">guía de detección de bombeo en seco</a> y <a href="https://www.pccomponentes.com/shelly-rele-wi-fi-lan-bt-din-pro-2">Shelly Pro 2</a>.</li>
+  <li>Depósito y radio LoRaWAN 868 MHz: <a href="https://wiki.dragino.com/docs/LoRaWAN-End-Node/flow-pressure-weight-sensors/ps-lb-ps-ls/">Dragino PS-LB-I5</a> (sonda sumergible + conteo de pulsos <code>AT+INTMOD=4</code> en <code>IN1</code> + boya en <code>IN2</code>) y <a href="https://exp-tech.de/en/products/dragino-lps8v2-868mhz-indoor-lorawan-gateway">Dragino LPS8v2</a> (servidor ChirpStack v4 local + conector SMA para antena exterior).</li>
+  <li>Contador potable <code>1¼" (DN32)</code>: chorro múltiple latón certificado MID con emisor Reed (series tipo <em>B-Meters GSD8/GMDM-I</em> o <em>Zenner</em>, 1 pulso/10 L) y central <a href="https://www.domadoo.fr/es/7046-nabu-casa-box-domotique-home-assistant-green-0860011789703.html">Home Assistant Green</a>.</li>
+  <li>Bombeo estándar Pozo 2: variadores IP65/armario entrada monofásica 230 V (series <em>Invertek Optidrive E3 / Schneider ATV12</em>) con bombas multicelulares inox <em>Pedrollo 4SR / Espa / Franklin</em> o monofásica con arranque suave integrado <em>Grundfos SQ</em>.</li>
+ </ul>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id), nf=(n,d=0)=>n.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'});
+const S=1.75,X=m=>120+m*S,Y=m=>615-m*S;
+const P={D:[0,0],V:[148.2,238.1],A:[109.2,204.6],B1:[95.2,141.9],P2:[33.2,302.9]};
+const pt=k=>X(P[k][0])+','+Y(P[k][1]);
+const ln=(ks,c,w,d='',o='')=>`<polyline points="${ks.map(pt).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${d&&`stroke-dasharray="${d}"`} ${o&&`transform="translate(${o})"`}/>`;
+const tag=(x,y,t,c,a='start')=>`<text x="${x}" y="${y}" fill="${c}" text-anchor="${a}" font-size="15.5" font-weight="700" paint-order="stroke" stroke="#e4ecdf" stroke-width="5">${t}</text>`;
+const agua='#0b72b5',luz='#d9480f',mor='#6b3fb5';
+const esc={
+ cla:{n:'Solución mejorada',c:'240 m de zanja unen el Pozo 2 (con VFD estándar y cable 3G6) a la subida de la Bomba 1 con doble antirretorno, ventosa y válvula de seguridad. Antena exterior 868 MHz en tejado hacia 1 solo nodo en el depósito.',s:()=>ln(['P2','A','B1'],agua,6,'12 9','-7,2')+ln(['V','A','P2'],luz,4,'','4,-7')+`<line x1="${X(148.2)}" y1="${Y(238.1)}" x2="${X(0)}" y2="${Y(0)}" stroke="${mor}" stroke-width="2.5" stroke-dasharray="4 8"/>`+tag(56,296,'Tubería nueva',agua)+tag(56,315,'188 m Ø40/50',agua)+tag(248,148,'Cable 3G6 · 176 m',luz)+tag(132,390,'Radio 868 MHz (antena tejado)',mor)+`<circle cx="${X(95.2)-6}" cy="${Y(141.9)}" r="16" fill="none" stroke="${agua}" stroke-width="3"/>`+tag(312,470,'Unión reforzada + subida compartida',agua)},
+ hoy:{n:'Hoy',c:'Un programador horario enciende la Bomba 1 a ciegas. El agua baja a casa por gravedad. El Pozo 2 tiene bomba con generador de gasolina y sin tubería al depósito.',s:()=>tag(325,470,'Impulsión actual, 166 m',agua)},
+ sat:{n:'Satélite real',img:'cartografia/mapa-satelite.png',c:'Ortofoto real de Google Earth del Cortijo Miracielo con los puntos levantados: se observa el encinar que justifica usar radio 868 MHz con antena exterior en el tejado y alejar la zanja de las copas.'},
+ rel:{n:'Vista 3D real',img:'cartografia/mapa-3d.png',c:'Perspectiva 3D del relieve real: +47 m desde la vivienda al depósito (281 m) y +53,5 m desde el Pozo 2 al depósito, con visión directa desde el brazo del tejado por encima de la ladera.'}
+};
+const arb=[[40,60],[90,110],[470,90],[510,150],[480,330],[520,390],[430,520],[500,560],[60,470],[45,540],[210,560],[330,600],[395,640],[60,395],[380,545],[430,55],[225,640],[190,470]];
+function plano(k){
+ const e=esc[k]||esc.cla,im=$('foto-mapa'),sv=$('plano');
+ if(e.img){
+  sv.style.display='none';im.hidden=false;im.src=e.img;
+ }else{
+  im.hidden=true;sv.style.display='block';
+  let s=`<rect width="560" height="700" fill="#e4ecdf"/><path d="M0 700V520Q180 430 330 560T560 600V700Z" fill="#d3dfca"/><path d="M0 700V610Q150 520 270 640T560 680V700Z" fill="#c3d2b8"/>`;
+  s+=arb.map(([x,y])=>`<ellipse cx="${x+4}" cy="${y+5}" rx="17" ry="13" fill="#a9bd9c"/><circle cx="${x}" cy="${y}" r="14" fill="#7d9a70"/>`).join('');
+  s+=ln(['D','A','V'],'#94a3a8',5,'2 8')+ln(['B1','D'],agua,7)+e.s();
+  const pin=(k,t,u,dx,dy,a='start',c='#0a3d4d')=>{const[x,y]=[X(P[k][0]),Y(P[k][1])];return `<circle cx="${x}" cy="${y}" r="10" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${x+dx}" y="${y+dy}" text-anchor="${a}" font-size="18" font-weight="700" fill="#12262d" paint-order="stroke" stroke="#e4ecdf" stroke-width="5">${t}<tspan x="${x+dx}" dy="18" font-size="14" font-weight="400">${u}</tspan></text>`};
+  s+=pin('P2','Pozo 2','633 m · VFD estándar',-4,-38,'middle')+pin('V','Vivienda','639 m · Deye + Antena',16,0)+pin('A','Arqueta','640 m',20,12)+pin('B1','Bomba 1','645 m · Unión',20,2)+pin('D','Depósito','686 m · 37.700 L · 1 nodo',18,16);
+  s+=`<path d="M430 672h87.5M430 666v12M517.5 666v12" stroke="#12262d" stroke-width="2"/><text x="474" y="660" font-size="14" text-anchor="middle">50 m</text><path d="M525 60l-9 24 9-6 9 6z" fill="#12262d"/><text x="525" y="52" font-size="14" text-anchor="middle">N</text>`;
+  sv.innerHTML=s;
+ }
+ $('cap').textContent=e.c;
+ for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.k===k);
+}
+$('tabs').innerHTML=Object.entries(esc).map(([k,e])=>`<button type="button" data-k="${k}">${e.n}</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)plano(b.dataset.k)};plano('cla');
+
+const MEJ=[
+ ['1. Smart Load sin bloqueo + RS485','Poner Power = 0 W (ON 88–90 % / OFF 78 %) evita que el Deye apague las bombas cuando la batería llega al 100 % y recorta placas. Un cable USB-RS485 aislado da lectura local cada 5 s.','+10 €'],
+ ['2. Control 24/7 en LOAD y doble perfil de vacío','Los Shelly se alimentan desde LOAD (no mueren cada noche) y cortan solo la fase GEN. Vigilan potencia + cos φ en Bomba 1 (15 s) y respetan 60 s de rampa suave en Pozo 2.','+8 €'],
+ ['3. Dos diferenciales y mando de 4 posiciones','Un diferencial por pozo (Tipo F en Pozo 2): una fuga en un pozo no deja sin agua al otro. Selector 0 / Auto / Man B1 / Man P2 con bloqueo mecánico-eléctrico.','+28 €'],
+ ['4. Depósito con 1 sola radio y contador potable 1¼"','Un contador sanitario de latón MID DN32 (1 pulso/10 L) se conecta directo a la sonda Dragino PS-LB-I5. Cero cuello de botella, apto consumo humano y 1 sola pila.','Ahorra 55–80 €'],
+ ['5. Antena 868 MHz en tejado + Mini-SAI 12 V','Un coaxial saca la antena al brazo del tejado salvando muros y encinas (pila de 8–10 años en depósito). Un Mini-SAI DC 12 V evita corromper la central en apagones.','+50 €'],
+ ['6. Unión hidráulica blindada contra ariete','2.º antirretorno de muelle inox al llegar el Pozo 2 a la Te de Bomba 1, ventosa bifuncional purga-aire y filtro en «Y» protegiendo la válvula de seguridad.','+40 €'],
+ ['7. Pozo 2 universal con variador estándar','Aprovecha la bomba actual del Pozo 2 con un VFD IP65 si da la altura, o monta bomba inox potable 3~230 V + VFD estándar: cable 3G6 válido y repuestos en 24 h.','Ahorra hasta 500 €']
+];
+$('grid-mej').innerHTML=MEJ.map(([t,d,c])=>`<article class="card"><h3>${t}</h3><p style="font-size:15.5px">${d}</p><small>${c}</small></article>`).join('');
+
+{const x=d=>70+d*2.55,y=z=>350-(z-600)*3.1,T=[[0,632.6],[124.3,640.4],[188.5,644.6],[359.4,686.2]];
+const tr=T.map(([d,z])=>x(d)+','+y(z)).join(' ');
+const lab=(d,z,t,u,a='middle',dx=0,dy=-46)=>`<circle cx="${x(d)}" cy="${y(z)}" r="7" fill="#0a3d4d" stroke="#fff" stroke-width="2"/><text x="${x(d)+dx}" y="${y(z)+dy}" text-anchor="${a}" font-size="17" font-weight="700" fill="#12262d">${t}<tspan x="${x(d)+dx}" dy="19" font-size="14" font-weight="400">${u}</tspan></text>`;
+$('perfil').innerHTML=`<polygon points="${x(0)-60},${y(631)} ${tr} ${x(359.4)+90},${y(687)} ${x(359.4)+90},400 ${x(0)-60},400" fill="#c9b79a"/>
+<rect x="${x(0)-6}" y="${y(632.6)}" width="12" height="88" fill="#fff"/><rect x="${x(0)-6}" y="${y(632.6)+58}" width="12" height="30" fill="${agua}"/>
+<polyline points="${T.slice(0,3).map(([d,z])=>x(d)+','+(y(z)+9)).join(' ')}" fill="none" stroke="${agua}" stroke-width="6" stroke-dasharray="12 8"/>
+<polyline points="${T.slice(2).map(([d,z])=>x(d)+','+(y(z)+9)).join(' ')}" fill="none" stroke="${agua}" stroke-width="7"/>
+<rect x="${x(359.4)-4}" y="${y(686.2)-34}" width="70" height="34" fill="#fff" stroke="#0a3d4d" stroke-width="3"/><rect x="${x(359.4)-2}" y="${y(686.2)-24}" width="66" height="23" fill="${agua}"/>
+${lab(0,632.6,'Pozo 2 + VFD','633 m','start',14)}${lab(124.3,640.4,'Arqueta','640 m')}${lab(188.5,644.6,'Unión reforzada (Bomba 1)','645 m · 2.º antirret. + ventosa + seg.')}
+<text x="${x(359.4)-16}" y="${y(686.2)-24}" text-anchor="end" font-size="17" font-weight="700" fill="#12262d">Depósito + Contador 1¼"<tspan x="${x(359.4)-16}" dy="19" font-size="14" font-weight="400">686 m · Sonda PS-LB-I5</tspan></text>
+<text x="${x(94)}" y="${y(620)}" text-anchor="middle" font-size="16" font-weight="700" fill="#12262d">Tubería nueva, 188 m (Ø40 o Ø50)</text>
+<text x="${x(300)}" y="${y(645)}" text-anchor="middle" font-size="16" font-weight="700" fill="#12262d">Tubería existente probada, ~170 m</text>
+<text x="${x(300)}" y="${y(620)}" text-anchor="middle" font-size="14" fill="#12262d">Escala vertical ampliada. Profundidad del pozo ilustrativa.</text>`;}
+
+const uni=[['Zanja total',399,240,20],['Tubería nueva',348,188,1.75]];
+const eur=[348*1.75+399*20,188*1.75+240*20];
+$('bars').innerHTML=[...uni.map(u=>[u[0],u[1],u[2],'m']),['Obra estimada si se contrata zanja',Math.round(eur[0]/100)*100,Math.round(eur[1]/100)*100,'€']].map(([t,a,b,u])=>`<div class="bar"><strong>${t}</strong><div><u style="width:100%"></u><span>${nf(a)} ${u}</span></div><div class="m"><u style="width:${b/a*100}%"></u><span>${nf(b)} ${u}</span></div></div>`).join('')+'<p class="note">Gris: tubería independiente. Azul: tubería compartida con unión reforzada. Referencia con zanja contratada a 20 €/m y tubo Ø40 a 1,75 €/m (si cavas por cuenta propia, ahorras mano de obra y maquinaria).</p>';
+
+{const y=p=>390-p*3.4,n=[[100,'Rebosadero libre, 3 m','',0],[96,'Boya en IN2 de sonda','36.200 L · para y alerta',-4],[92,'Parada normal','34.700 L',18],[75,'Arranque con excedente','28.300 L',0],[30,'Aviso de reserva baja','11.300 L',0]];
+$('tanque').innerHTML=`<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3b9bd3"/><stop offset="1" stop-color="#0a4f80"/></linearGradient></defs><ellipse cx="150" cy="400" rx="140" ry="14" fill="#d3dcde"/><rect x="30" y="50" width="240" height="345" fill="#eef2f2" stroke="#5e6f74" stroke-width="5"/><rect x="33" y="${y(84)}" width="234" height="${392-y(84)}" fill="url(#ag)"/><path d="M150 50V360" stroke="#12262d" stroke-width="3"/><rect x="143" y="350" width="14" height="30" rx="4" fill="#12262d"/><rect x="118" y="20" width="64" height="28" rx="5" fill="#0a3d4d"/><text x="150" y="39" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">PS-LB-I5</text><rect x="34" y="22" width="54" height="24" rx="4" fill="#d6a945" stroke="#7d5d14" stroke-width="2"/><text x="61" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="#12262d">1¼" MID</text><path d="M88 34H118" stroke="#6b3fb5" stroke-width="2.5" stroke-dasharray="4 3"/><text x="150" y="338" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1 sola pila (nivel + boya + litros)</text>`+n.map(([p,t,u,d])=>`<path d="M30 ${y(p)}H270L300 ${y(p)+d}" fill="none" stroke="${p==96?luz:'#12262d'}" stroke-width="2" stroke-dasharray="6 4"/><text x="306" y="${y(p)+d+(p==100?-6:5)}" font-size="15" fill="#12262d"><tspan font-weight="700">${p} %</tspan> ${t}${p==100?'':`<tspan x="306" dy="17" font-size="13">${u}</tspan>`}</text>`).join('');}
+
+{const x=h=>50+(h-8)*49,y=k=>280-k*46,V=[[8,0],[9,0],[9.75,.5],[10.25,1.2],[10.75,2],[11.25,3.1],[11.75,4],[12.25,4.5],[13,4.75],[13.25,4.6],[13.5,3.3],[13.75,1.7],[14,.2],[16.5,.3],[18,0]],L=V.map(([h,k])=>x(h)+','+y(k)).join(' ');
+$('sol').innerHTML=`<text x="50" y="18" font-size="15" font-weight="700" fill="#12262d">Producción solar en aislada, 31 de diciembre (kW)</text>`+[0,2,4].map(k=>`<path d="M50 ${y(k)}H540" stroke="#d3dcde"/><text x="40" y="${y(k)+5}" text-anchor="end" font-size="14" fill="#4d6168">${k}</text>`).join('')+[8,10,12,14,16,18].map(h=>`<text x="${x(h)}" y="302" text-anchor="middle" font-size="14" fill="#4d6168">${h} h</text>`).join('')+`<rect x="${x(14)}" y="${y(4.75)}" width="${x(17)-x(14)}" height="${y(0)-y(4.75)}" fill="#fff0c9"/><polygon points="${x(8)},${y(0)} ${L}" fill="${agua}" opacity=".15"/><polyline points="${L}" fill="none" stroke="${agua}" stroke-width="3"/><text font-size="14.5" fill="#12262d" y="${y(3.8)}"><tspan x="${x(14)+8}" font-weight="700">100 %: recorte a ~0,2 kW</tspan><tspan x="${x(14)+8}" dy="19">Con Power = 0 W y ON 88 %,</tspan><tspan x="${x(14)+8}" dy="19">GEN sigue activo y bombea</tspan></text><text x="50" y="324" font-size="13" fill="#4d6168">Valores aproximados leídos de la gráfica histórica de Deye Cloud.</text>`;}
+
+// ---------- Animaciones principales mejoradas ----------
+const AZ='#0b72b5',NA='#d9480f',TI='#12262d',MO='#6b3fb5',OK='#1b7a43';
+const TR=[[0,414],[85,406],[270,395],[430,385],[580,352],[740,228],[800,205],[1000,200]];
+const yT=x=>{for(let i=1;i<TR.length;i++)if(x<=TR[i][0]){const[a,b]=TR[i-1],[c,d]=TR[i];return b+(d-b)*(x-a)/(c-a)}return 200};
+const via=(xs,h)=>xs.map(x=>x+','+(yT(x)+h)).join(' ');
+const CAM={
+ b1:`580,${yT(580)+20} `+via([740],20)+` 785,${yT(785)+20} 785,62 830,62 830,84`,
+ p2:via([85,270,430,580],20),
+ casa:`875,205 875,${yT(875)+42} `+via([800,740,580,430,300],42)+' 300,392',
+ luz:via([200,430,580],9),luz2:via([200,85],9),
+ sol:'122,110 232,292',
+ pul:'802,112 880,68'};
+const RAD={dep:[904,40],ant:[268,218]};
+function Escena(id,nueva,pasos){
+ const el=$(id),S=7,uid=id;
+ const tx=(x,y,t,a='middle',s=20,w=700,c=TI)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${s}" font-weight="${w}" fill="${c}">${t}</text>`;
+ const pozo=(k,x)=>{const y=yT(x);return `<rect x="${x-17}" y="${y}" width="34" height="150" fill="#fff" stroke="#6d5b41" stroke-width="3"/><rect data-e="agua-${k}" x="${x-15}" y="${y+66}" width="30" height="82" fill="#5fb0dd"/><rect data-e="mot-${k}" x="${x-9}" y="${y+98}" width="18" height="40" rx="5" fill="#5e6f74"/><path d="M${x} ${y+98}V${y+20}" stroke="#5e6f74" stroke-width="5"/><g data-e="gira-${k}"><path d="M${x-7} ${y+118}h14M${x} ${y+111}v14" stroke="#fff" stroke-width="3"/></g><rect x="${x-24}" y="${y-8}" width="48" height="10" rx="3" fill="#8b7a5e"/>`};
+ const tubo=(p,c,w)=>`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+ const flujo=(e,p,c='#8fe0ff',w=5,d='14 14')=>`<polyline data-e="${e}" points="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="${d}" stroke-linejoin="round" visibility="hidden"/>`;
+ const arco=(a,b)=>`M${a[0]} ${a[1]}Q${(a[0]+b[0])/2} ${Math.min(a[1],b[1])-68} ${b[0]} ${b[1]}`;
+ let s=`<defs><linearGradient id="${uid}c" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9fd3ec"/><stop offset="1" stop-color="#edf7f5"/></linearGradient><linearGradient id="${uid}a" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3fa3de"/><stop offset="1" stop-color="#0a4f80"/></linearGradient></defs>
+ <rect width="1000" height="580" fill="url(#${uid}c)"/>
+ <g data-e="sol"><circle cx="88" cy="82" r="54" fill="#ffeba8" opacity=".65"/><circle cx="88" cy="82" r="36" fill="#ffc82c"/></g>
+ <path d="M0 330Q180 240 380 300T760 150T1000 120V580H0Z" fill="#c7dcc0"/><path d="M0 370Q240 300 460 340T1000 170V580H0Z" fill="#abc9a0"/>
+ <polygon points="0,580 ${TR.map(p=>p.join()).join(' ')} 1000,580" fill="#c9b08a"/><polyline points="${TR.map(p=>p.join()).join(' ')}" fill="none" stroke="#6f9a5c" stroke-width="11"/>`;
+ s+=[[375,388,.9],[690,262,.9],[968,200,1]].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-4 0V-34H4V0Z" fill="#6d5236"/><path d="M-34-34Q-40-62-14-68Q4-86 22-66Q42-58 32-34Q0-24-34-34Z" fill="#527c4b"/><path d="M-34-34Q0-24 32-34Q34-46 30-52Q2-36-34-44Z" fill="#3f653b"/></g>`).join('');
+ // tuberías y cables
+ s+=tubo(CAM.casa,'#8b9aa0',11)+tubo(CAM.b1,'#0a4f80',12)+tubo(CAM.luz,NA,4);
+ if(nueva)s+=tubo(CAM.p2,'#0a4f80',12)+tubo(CAM.luz2,NA,4);
+ s+=pozo('b1',580)+pozo('p2',85);
+ s+=flujo('f-casa',CAM.casa)+flujo('f-b1',CAM.b1)+(nueva?flujo('f-p2',CAM.p2+' '+CAM.b1)+flujo('f-sol',CAM.sol,'#ffb700',4,'6 14'):'');
+ // arqueta registro (x=430)
+ s+=`<rect x="412" y="${yT(430)-3}" width="36" height="62" fill="#e6e1d6" fill-opacity=".6" stroke="#6d5b41" stroke-width="3"/>`;
+ // unión reforzada en Bomba 1 (solo en nueva)
+ if(nueva){
+  const yu=yT(608);
+  s+=`<rect x="596" y="${yu-26}" width="44" height="54" rx="5" fill="#fdfaf2" fill-opacity=".9" stroke="#0a3d4d" stroke-width="2.5"/>`
+  +`<rect x="602" y="${yu+10}" width="13" height="12" rx="2" fill="#d6a945" stroke="#7d5d14" stroke-width="1.5"/>`
+  +`<rect x="604" y="${yu-18}" width="11" height="16" rx="2" fill="#c8321f"/>`
+  +`<rect x="621" y="${yu-18}" width="12" height="16" rx="3" fill="#2b95d6"/>`
+  +`<text x="618" y="${yu-32}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0a3d4d">Unión PN16</text>`;
+ }
+ // depósito
+ s+=`<rect x="812" y="84" width="150" height="120" fill="#eef2f2" stroke="#4d6168" stroke-width="5"/><rect data-e="nivel" x="815" y="150" width="144" height="52" fill="url(#${uid}a)"/><g data-e="rebosa" visibility="hidden"><path d="M962 92q20 4 20 34v70" fill="none" stroke="${AZ}" stroke-width="8" stroke-dasharray="14 8"/></g><text data-e="pct" x="${nueva?866:887}" y="185" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" stroke="#0a3d4d" stroke-width="4" paint-order="stroke"></text>`;
+ if(nueva){
+  s+=`<path d="M922 84V186" stroke="${TI}" stroke-width="3"/><rect x="916" y="180" width="12" height="20" rx="3" fill="${TI}"/>`
+  +`<rect x="876" y="54" width="58" height="26" rx="5" fill="#0a3d4d"/><text x="905" y="71" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">PS-LB</text><path d="M904 54V36" stroke="#0a3d4d" stroke-width="4"/><circle cx="904" cy="34" r="4" fill="${MO}"/>`
+  +`<circle data-e="boya" cx="942" cy="94" r="7" fill="${NA}" stroke="#fff" stroke-width="1.5"/>`
+  +`<path d="M802 112L876 68" stroke="${MO}" stroke-width="2.5" stroke-dasharray="4 4"/>`+flujo('f-pul',CAM.pul,MO,5,'4 14');
+ }
+ // vivienda + tejado
+ s+=`<rect x="215" y="322" width="112" height="74" fill="#fbf6ea"/><rect x="285" y="322" width="42" height="74" fill="#e3dac4"/><path d="M202 324L271 273L340 324Z" fill="#b9562f"/><path d="M271 273L340 324H285Z" fill="#96431f"/><path d="M221 312l36-27 12 9-36 27z" fill="#1d3f66" stroke="#dfe9f2" stroke-width="2"/><rect x="256" y="352" width="23" height="44" fill="#6d5236"/><rect x="226" y="342" width="19" height="19" fill="#8fc4dc"/>`;
+ if(nueva){
+  // Antena 868 MHz en brazo tejado + ondas
+  s+=`<path d="M268 275V222" stroke="${TI}" stroke-width="4"/><path d="M258 232h20" stroke="${TI}" stroke-width="2.5"/><circle cx="268" cy="218" r="5.5" fill="${MO}" stroke="#fff" stroke-width="2"/>`
+  +`<circle data-e="onda1" cx="268" cy="218" r="12" fill="none" stroke="${MO}" stroke-width="2" visibility="hidden"/>`
+  +`<circle data-e="onda2" cx="904" cy="34" r="12" fill="none" stroke="${MO}" stroke-width="2" visibility="hidden"/>`
+  // Deye + Batería + Mini-SAI
+  +`<g><rect x="292" y="348" width="28" height="40" rx="3" fill="#fff" stroke="#0a3d4d" stroke-width="2"/><rect data-e="bat" x="295" y="358" width="22" height="26" fill="${OK}"/><text x="306" y="344" text-anchor="middle" font-size="11" font-weight="700" fill="#0a3d4d">Deye</text></g>`
+  // VFD junto a Pozo 2 (bien separado a la izquierda, x=30)
+  +`<g><path d="M52 394V409" stroke="#5e6f74" stroke-width="4"/><rect x="26" y="344" width="52" height="50" rx="6" fill="#fff" stroke="#0a3d4d" stroke-width="3"/><rect x="33" y="352" width="38" height="14" rx="2" fill="#20292c"/><text data-e="hz" x="52" y="363" text-anchor="middle" font-size="10" font-weight="700" fill="#d9e25a">0 Hz</text><text x="52" y="378" text-anchor="middle" font-size="11.5" font-weight="700" fill="${TI}">VFD</text><circle data-e="ctl" cx="52" cy="387" r="4.5" fill="#9aa9ae"/></g>`
+  // Cuadro único con doble diferencial (x=154)
+  +`<g><rect x="154" y="326" width="54" height="66" rx="6" fill="#fff" stroke="${NA}" stroke-width="3.5"/><circle data-e="led-b1" cx="170" cy="346" r="6.5" fill="#9aa9ae"/><circle data-e="led-p2" cx="192" cy="346" r="6.5" fill="#9aa9ae"/><rect x="163" y="359" width="15" height="10" rx="2" fill="#e5eff2" stroke="#4d6168" stroke-width="1.5"/><rect x="184" y="359" width="15" height="10" rx="2" fill="#e5eff2" stroke="${AZ}" stroke-width="1.5"/><path d="M164 378h34" stroke="${OK}" stroke-width="3"/></g>`
+  // Enlace RS485 Deye <-> Cuadro
+  +`<path data-e="rs485" d="M208 380H292" stroke="${OK}" stroke-width="2.5" stroke-dasharray="5 5"/>`
+  // Contador 1¼" MID en latón en entrada depósito
+  +`<g><rect x="766" y="94" width="36" height="38" rx="6" fill="#f6e5b8" stroke="#7d5d14" stroke-width="3"/><g data-e="rueda"><path d="M775 113h18M784 104v18" stroke="#12262d" stroke-width="3.5"/></g><text x="760" y="118" text-anchor="end" font-size="13" font-weight="700" fill="#7d5d14" paint-order="stroke" stroke="#eaf6f3" stroke-width="4">1¼" MID</text></g>`
+  +flujo('w-b1',CAM.luz,'#ffd9a8',5)+flujo('w-p2',CAM.luz2,'#ffd9a8',5);
+ } else {
+  s+=`<rect x="162" y="334" width="44" height="52" rx="5" fill="#fff" stroke="#4d6168" stroke-width="3"/><circle cx="184" cy="353" r="14" fill="#eef2f2" stroke="#20292c" stroke-width="4"/><path data-e="palanca" d="M184 353L176 346" stroke="${NA}" stroke-width="4" stroke-linecap="round"/><circle data-e="led-b1" cx="184" cy="377" r="5" fill="#9aa9ae"/><g data-e="gen"><rect x="102" y="372" width="54" height="34" rx="5" fill="#c43d2b"/><rect x="108" y="379" width="20" height="15" fill="#7e2418"/><circle cx="143" cy="387" r="7" fill="#2b2b2b"/></g><g data-e="humo" visibility="hidden" fill="#7d8b90"><circle cx="148" cy="362" r="7" opacity=".7"/><circle cx="154" cy="346" r="10" opacity=".45"/></g><path d="M85 ${yT(85)-6}H46V${yT(46)-34}" fill="none" stroke="#0a4f80" stroke-width="8"/><path data-e="suelto" d="M46 ${yT(46)-34}q-20 0-22 34" fill="none" stroke="#5fb0dd" stroke-width="7" stroke-dasharray="10 7" visibility="hidden"/><g data-e="per" fill="${TI}"><circle cx="0" cy="-46" r="9"/><path d="M-8-35h16l3 20h-6v15h-4V-14h-2V0h-4V-15h-6z"/></g>`;
+ }
+ if(nueva)s+=`<path data-e="r-dep" d="${arco(RAD.ant,RAD.dep)}" fill="none" stroke="${MO}" stroke-width="2.8" stroke-dasharray="4 8" visibility="hidden"/><circle data-e="pk-dep" r="8.5" fill="${MO}" stroke="#fff" stroke-width="2.5" visibility="hidden"/>`;
+ // rótulos limpios sin solapes
+ s+=(nueva?tx(85,328,'Pozo 2')+tx(181,316,'Cuadro único','middle',16)+tx(268,204,'Antena 868','middle',14,700,MO):tx(85,345,'Pozo 2'))+tx(346,308,'Vivienda','start').replace('<text','<text class="tv"')+tx(454,434,'Arqueta','start',18)+tx(566,nueva?324:326,'Bomba 1','end')+tx(887,nueva?24:44,'Depósito 37.700 L','middle',19);
+ s+=tx(985,566,'Esquema funcional interactivo','end',15,400,'#3b4e54');
+ s+=`<g class="av" data-e="av" visibility="hidden"><rect x="305" y="16" width="490" height="48" rx="8" fill="#fff" stroke="#c02626" stroke-width="3"/><text data-e="avt" x="550" y="47" text-anchor="middle" font-size="20" font-weight="700" fill="#a01c1c"></text></g>`;
+ el.innerHTML=`<div class="scroll"><svg viewBox="0 0 1000 580" role="img" aria-label="${nueva?'Animación del sistema mejorado':'Animación del sistema actual'}">${s}</svg></div>
+ <div class="prog-wrap"><div class="prog-bar" data-e="prog"></div></div>
+ <div class="panel"><p class="avm" hidden></p><div class="est"></div><div class="exp"><div class="kicker"></div><h3></h3><p></p></div>
+ <div class="ctl"><button type="button" data-a="prev" aria-label="Paso anterior">Anterior</button><button type="button" data-a="play"></button><button type="button" data-a="next" aria-label="Paso siguiente">Siguiente</button></div>
+ <div class="pasos">${pasos.map((p,i)=>`<button type="button" data-i="${i}">${i+1}. ${p.n}</button>`).join('')}</div></div>`;
+ const E={};el.querySelectorAll('[data-e]').forEach(n=>E[n.dataset.e]=n);
+ const q=c=>el.querySelector(c),ver=(k,v)=>E[k]&&E[k].setAttribute('visibility',v?'visible':'hidden');
+ let t=0,run=false,last=0,raf=0,prev=-1;const T=pasos.length*S;
+ function pinta(){
+  const i=Math.min(pasos.length-1,Math.floor(t/S)),f=(t-i*S)/S,p=pasos[i],
+  v=typeof p.v==='function'?p.v(f):p,n=v.n0+(v.n1-v.n0)*f,off=-t*72;
+  if(E.prog)E.prog.style.width=((t/T)*100).toFixed(1)+'%';
+  E.nivel.setAttribute('height',n*1.14);E.nivel.setAttribute('y',201-n*1.14);E.pct.textContent=nueva||v.ve?Math.round(n)+' %':'¿?';
+  for(const k of['casa','b1','p2']){const on=k==='casa'?v.casa:k==='b1'?v.b1:v.p2;ver('f-'+k,on);if(E['f-'+k])E['f-'+k].setAttribute('stroke-dashoffset',off)}
+  if(nueva){
+   const haySol=!v.noche&&v.bat>=78;ver('f-sol',haySol);if(E['f-sol'])E['f-sol'].setAttribute('stroke-dashoffset',off*.7);
+   const entra=Boolean(v.b1||v.p2);ver('f-pul',entra);if(E['f-pul'])E['f-pul'].setAttribute('stroke-dashoffset',off*.8);
+   if(E.rs485)E.rs485.setAttribute('stroke-dashoffset',off*.5);
+   if(E.hz)E.hz.textContent=v.p2?(Math.min(50,Math.round(25+f*45))+' Hz'):'0 Hz';
+   if(E.boya)E.boya.setAttribute('fill',n>=95?'#c02626':NA);
+  }
+  for(const k of['b1','p2']){const on=v[k]||(k==='p2'&&v.gen)||(k==='b1'&&v.seco1&&!nueva);E['mot-'+k].setAttribute('fill',on?OK:'#5e6f74');const x=k==='b1'?580:85;E['gira-'+k].setAttribute('transform',on?`rotate(${t*400%360} ${x} ${yT(x)+118})`:'');
+   const sec=v['seco'+(k==='b1'?1:2)],h=sec?14:82;E['agua-'+k].setAttribute('height',h);E['agua-'+k].setAttribute('y',yT(x)+148-h);
+   if(E['led-'+k])E['led-'+k].setAttribute('fill',sec?'#d92b2b':on?'#25b45b':'#9aa9ae')}
+  for(const k of['b1','p2']){ver('w-'+k,v[k]);if(E['w-'+k])E['w-'+k].setAttribute('stroke-dashoffset',off)}
+  if(E.rueda)E.rueda.setAttribute('transform',v.b1||v.p2?`rotate(${t*300%360} 784 113)`:'');
+  if(E.ctl)E.ctl.setAttribute('fill',v.p2?'#25b45b':'#9aa9ae');
+  ver('rebosa',v.reb);ver('humo',v.gen);ver('suelto',v.gen);
+  if(E.palanca)E.palanca.setAttribute('d',v.b1||v.seco1?'M184 353L193 346':'M184 353L176 346');
+  if(E.per){const x=v.per===undefined?340:v.per;E.per.setAttribute('transform',`translate(${x} ${yT(Math.min(x,1000))-3})`)}
+  E.sol.setAttribute('opacity',v.noche?.25:1);
+  if(E.bat){const h=26*v.bat/100;E.bat.setAttribute('height',h);E.bat.setAttribute('y',384-h);E.bat.setAttribute('fill',v.bat<=78?'#d9480f':OK)}
+  if(nueva){
+   const d=v.rad&&v.rad.dep;ver('r-dep',d);ver('pk-dep',d);ver('onda1',d);ver('onda2',d);
+   if(d){
+    const g=E['r-dep'],L=g.getTotalLength();let z=(t*.6)%1;if(d<0)z=1-z;const c=g.getPointAtLength(z*L);
+    E['pk-dep'].setAttribute('cx',c.x);E['pk-dep'].setAttribute('cy',c.y);
+    const rw=8+((t*18)%22),op=Math.max(0,1-((t*18)%22)/22).toFixed(2);
+    E.onda1.setAttribute('r',rw);E.onda1.setAttribute('opacity',op);
+    E.onda2.setAttribute('r',rw);E.onda2.setAttribute('opacity',op);
+   }
+  }
+  ver('av',v.av);q('.avm').hidden=!v.av;q('.avm').textContent=v.av||'';if(v.av)E.avt.textContent=v.av;
+  const m=k=>v['seco'+(k==='b1'?1:2)]?(nueva?'Vacío: cortada':'En seco'):v[k]?'Bombeando':(k==='p2'&&v.gen)?'Con generador':k==='p2'?'En espera':'En espera';
+  const L=nueva?[['Nivel',Math.round(n)+' %'],['Batería (RS485)',v.bat+' %'],['Consumo total',String(v.kw).replace('.',',')+' kW'],['Tensión',(v.v||231)+' V'],['Bomba 1',m('b1')],['Pozo 2 (VFD)',m('p2')],['Contador 1¼" MID',v.b1?'33 L/min (Bomba 1)':v.p2?'40 L/min (Pozo 2)':'0 L/min']]:[['Nivel depósito',v.ve?'Visto a pie':'Desconocido'],['Bomba 1',m('b1')],['Pozo 2',m('p2')]];
+  const h=L.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');if(q('.est').innerHTML!==h)q('.est').innerHTML=h;
+  if(i!==prev){prev=i;q('.exp .kicker').textContent=`Paso ${i+1} de ${pasos.length}`;q('.exp h3').textContent=p.n;q('.exp p').textContent=p.x;el.querySelectorAll('.pasos button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
+ }
+ function bucle(a){if(!run)return;t=(t+Math.min(.1,(a-last)/1000))%T;last=a;pinta();raf=requestAnimationFrame(bucle)}
+ function pon(r){if(r===run)return;run=r;q('[data-a=play]').textContent=r?'Pausa':'Reproducir';cancelAnimationFrame(raf);if(r){last=performance.now();raf=requestAnimationFrame(bucle)}}
+ let manual=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const ir=i=>{manual=true;pon(false);t=((i+pasos.length)%pasos.length)*S+S*.55;pinta()};
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=Math.floor(t/S);if(b.dataset.i)ir(+b.dataset.i);else if(b.dataset.a==='play'){manual=run;pon(!run)}else ir(i+(b.dataset.a==='next'?1:-1))});
+ const io=new IntersectionObserver(r=>{const v=r[r.length-1].isIntersecting;if(!v)pon(false);else if(!manual)pon(true)},{threshold:.25});io.observe(el);
+ q('[data-a=play]').textContent='Reproducir';pinta();
+ return{T,S,pasos,ir,ver(x){manual=true;pon(false);t=x;pinta()}};
+}
+
+const hoy=Escena('anim-hoy',false,[
+ {n:'La casa gasta agua',x:'El agua baja del depósito por gravedad, pasa por la arqueta y abastece la vivienda sin gastar electricidad.',v:()=>({n0:72,n1:48,casa:1})},
+ {n:'Hay que subir a mirar',x:'No hay sonda de nivel. Para saber cuánta agua queda hay que caminar hasta lo alto de la loma.',v:f=>({n0:48,n1:40,casa:1,per:340+Math.min(1,f*1.35)*440,ve:f>.74})},
+ {n:'El programador enciende',x:'Un reloj mecánico da corriente a la Bomba 1 a horas fijas, haya o no haya sol suficiente.',v:()=>({n0:40,n1:92,b1:1})},
+ {n:'No sabe si está lleno',x:'Si el depósito se llena antes de terminar la hora programada, rebosa y desperdicia agua y batería.',v:()=>({n0:97,n1:100,b1:1,reb:1,av:'Se desborda: sin paro por nivel'})},
+ {n:'Si el pozo se seca',x:'La Bomba 1 carece de corte en vacío: si falta agua sigue girando en seco hasta quemarse.',v:()=>({n0:60,n1:60,seco1:1,av:'Peligro: bomba trabajando en seco'})},
+ {n:'El Pozo 2 está aislado',x:'Tiene bomba, pero exige arrancar un generador de gasolina a mano y no tiene tubería hacia el depósito.',v:()=>({n0:60,n1:52,casa:1,gen:1,per:225})}
+]);
+const nuevo=Escena('anim-nuevo',true,[
+ {n:'1 sola radio en depósito',x:'La sonda Dragino PS-LB-I5 envía nivel y pulsos del contador potable 1¼" a la antena exterior del tejado. Al bajar del 75 %, pide llenado.',v:()=>({n0:79,n1:74,casa:1,bat:88,kw:.5,rad:{dep:-1}})},
+ {n:'Smart Load + RS485',x:'Con batería ≥ 88–90 % (Power = 0 W para no bloquearse al llegar al 100 %), el Deye habilita GEN y el cuadro arranca la bomba en turno.',v:f=>({n0:74,n1:77,b1:f>.3,bat:92,kw:f>.3?1.7:.5})},
+ {n:'Litros reales por pozo',x:'El contador sanitario de latón 1¼" DN32 entrega pulsos a la misma sonda PS-LB-I5: se asignan automáticamente al pozo que está bombeando.',v:()=>({n0:77,n1:91,b1:1,bat:94,kw:1.7,rad:{dep:-1}})},
+ {n:'Corte: depósito lleno',x:'Al 92 % para la bomba y avisa al móvil. Si subiera al 96 %, la boya en IN2 corta, y la orden del Shelly Pro 2 caduca sola a los 25 min.',v:f=>({n0:91,n1:92,b1:f<.35,bat:95,kw:f<.35?1.7:.5,rad:{dep:-1},av:f<.35?'':'Depósito lleno (92 %): parada'})},
+ {n:'Corte: reserva nocturna',x:'Si la batería baja al 78 %, el Deye corta GEN para guardar la noche. Los Shelly y la central siguen encendidos 24/7 desde LOAD + Mini-SAI 12 V.',v:f=>({n0:78,n1:80,b1:f<.4,bat:f<.4?79:77,kw:f<.4?1.8:.4,av:f<.4?'':'Reserva 78 %: GEN cortado · Control vivo'})},
+ {n:'Corte: prioridad casa',x:'El Shelly Pro EM-50 mide casa y bombas 24/7. Si superan 5,3 kW durante 10 s, pausa la bomba y deja toda la potencia del Deye a la vivienda.',v:f=>({n0:80,n1:82,b1:f<.4,bat:90,kw:f<.4?5.4:4.1,av:f<.4?'':'Consumo casa >5,3 kW: bomba en pausa'})},
+ {n:'Corte: tensión o fuga aislada',x:'El protector corta a >255 V. Además, cada pozo tiene su propio diferencial (Tipo F en Pozo 2): una fuga en uno jamás apaga el otro.',v:f=>({n0:82,n1:84,b1:f<.4,bat:90,kw:f<.4?1.7:.5,v:f<.4?232:263,av:f<.4?'':'Sobretensión >255 V: fuerza cortada'})},
+ {n:'Vacío doble perfil → otro pozo',x:'En Bomba 1 detecta caída de potencia o cos φ en 5 s; en Pozo 2 respeta 60 s de rampa suave del VFD. Para el pozo seco 3 h y entra el otro.',v:f=>f<.35?{n0:74,n1:74,seco1:1,bat:91,kw:.6,av:'Vacío en Bomba 1 (cos φ): entra Pozo 2'}:{n0:72,n1:88,seco1:1,p2:1,bat:91,kw:1.6,rad:{dep:-1}}}
+]);
+window.escenas={hoy,nuevo};
+
+// ---------- Esquema eléctrico interactivo y animado (#cuadro) ----------
+{
+ const CESC=[
+  {k:'b1',n:'1. Bomba 1 en marcha',c:'Excedente solar activo: GEN alimenta Bomba 1 por Dif. 1 y K1 (K2 queda bloqueado físicamente). LOAD mantiene vivos 24/7 los Shelly y el Mini-SAI 12 V.'},
+  {k:'p2',n:'2. Relevo a Pozo 2 (VFD)',c:'Turno del Pozo 2 (o vacío en Bomba 1): K1 abre y K2 cierra por Dif. 2 Tipo F hacia el variador VFD IP65, respetando 60 s de rampa suave.'},
+  {k:'fuga',n:'3. Fuga en Bomba 1 → Respaldo',c:'Derivación a tierra en Bomba 1: salta SOLO el Diferencial 1. El Diferencial 2 Tipo F sigue sano y el Pozo 2 abastece el depósito sin quedarte sin agua.'},
+  {k:'noche',n:'4. Reserva 78 % (Noche)',c:'La batería baja al 78 %: el Deye corta físicamente GEN (bombas apagadas), pero LOAD 2P 6A mantiene vivos toda la noche la medida de casa, central y radio.'},
+  {k:'man',n:'5. Mando Manual (4 pos.)',c:'Si fallase la central o los Shelly, giras en tapa a MAN B1 o MAN P2: das corriente directa a la bobina elegida pasando siempre por el bloqueo cruzado NC.'}
+ ];
+ $('ctabs').innerHTML=CESC.map(e=>`<button type="button" data-ck="${e.k}">${e.n}</button>`).join('');
+ function pintaCuadro(ck){
+  const e=CESC.find(x=>x.k===ck)||CESC[0];
+  const genOn=ck!=='noche',b1On=ck==='b1',p2On=ck==='p2'||ck==='fuga'||ck==='man',fuga=ck==='fuga';
+  const b=(x,y,w,h,t,u,c='#4d6168',f='#fff',cls='')=>`<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${f}" stroke="${c}" stroke-width="3"/><text x="${x+w/2}" y="${y+h/2-4}" text-anchor="middle" font-size="15" font-weight="700" fill="${TI}">${t}</text><text x="${x+w/2}" y="${y+h/2+16}" text-anchor="middle" font-size="12.5" fill="#4d6168">${u}</text>`;
+  const w=(d,c='#b5c2c7',g=4.5,ex='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${g}" stroke-linejoin="round" ${ex}/>`;
+  const fl=(d,c=NA,g=5.5)=>w(d,c,g,'class="c-fl" stroke-dasharray="14 14"');
+  const Xm=(x,y)=>`<circle cx="${x}" cy="${y}" r="14" fill="#fff" stroke="#c02626" stroke-width="4"/>`+w(`M${x-6} ${y-6}l12 12M${x+6} ${y-6}l-12 12`,'#c02626',3.5);
+  let s=`<rect x="155" y="16" width="715" height="432" rx="12" fill="#f1f5f4" stroke="#0a3d4d" stroke-width="3"/><text x="175" y="42" font-size="15.5" font-weight="700" fill="#0a3d4d">Cuadro único junto al Deye · Doble alimentación señalizada: Control LOAD (24/7) / Fuerza GEN</text>`;
+  // cables base
+  s+=w('M130 42H175M142 42V382H180','#90b8d4',4)
+    +w('M130 140H175M300 140H325M325 140V100H350M325 140V195H350M530 100H625M530 195H625M765 100H890M765 195H890')
+    +w('M130 250H180',OK,3,'stroke-dasharray="7 6"')
+    +w('M390 348V295H695V235M695 160V138',MO,2.5,'stroke-dasharray="6 6"')
+    +w('M565 348V310H725V235',MO,2.5,'stroke-dasharray="6 6"')
+    +w('M755 348V235',TI,2.5,'stroke-dasharray="6 6"');
+  // flujos activos animados
+  s+=fl('M130 42H175M142 42V382H180',AZ,4.5)+fl('M130 250H180',OK,3.5);
+  if(genOn){
+   s+=fl('M130 140H325',NA,5.5);
+   if(!fuga)s+=fl('M325 140V100H350',NA,5);
+   s+=fl('M325 140V195H350',NA,5);
+   if(b1On)s+=fl('M530 100H890',NA,6)+fl('M565 348V310H695V138',MO,3.5);
+   if(p2On)s+=fl('M530 195H890',NA,6)+(ck==='man'?fl('M755 348V235',OK,4):fl('M565 348V310H725V235',MO,3.5));
+  }
+  // bloques
+  s+=b(10,14,120,56,'Deye LOAD','casa + control 24/7',AZ,'#e7f3fa')
+    +b(10,104,120,72,'Deye GEN',genOn?'Smart Load ACTIVO':'78 %: CORTADO',genOn?OK:'#8b9aa0',genOn?'#eaf6ee':'#e5eaec')
+    +b(10,218,120,62,'Puerto RS485','Modbus local 5 s',OK,'#eaf6ee')
+    +b(175,104,125,72,'Protector V',genOn?'231 V OK':'Sin tensión',genOn?'#4d6168':'#9aa9ae')
+    +b(350,64,180,72,'Dif. 1 (A-SI) + Térm.',fuga?'¡DISPARADO POR FUGA!':'independiente Bomba 1',fuga?'#c02626':'#4d6168',fuga?'#fdecec':'#fff',fuga?'c-pu':'')
+    +b(350,160,180,72,'Dif. 2 (Tipo F) + Térm.',p2On?'ACTIVO → Pozo 2':'independiente Pozo 2',AZ,p2On?'#e7f3fa':'#fff')
+    +b(625,64,140,72,'Contactor K1',b1On?'CERRADO (bloquea K2)':'Abierto · bloq. NC',b1On?OK:NA,b1On?'#eaf6ee':'#fff')
+    +b(625,160,140,72,'Contactor K2',p2On?'CERRADO (bloquea K1)':'Abierto · bloq. NC',p2On?OK:NA,p2On?'#eaf6ee':'#fff')
+    +b(890,64,140,72,'Bomba 1',b1On?'BOMBEANDO':fuga?'Aislada por Dif. 1':'En espera',b1On?OK:'#8b9aa0',b1On?'#eaf6ee':'#dfe5e7')
+    +b(890,160,140,72,'Pozo 2 + VFD',p2On?'BOMBEANDO (50 Hz)':'En espera',p2On?OK:AZ,p2On?'#eaf6ee':'#fff')
+    +b(180,220,175,60,'Mini-SAI 12V + HA','+ LPS8v2 → antena tejado',OK,'#eaf6ee')
+    +b(180,348,130,68,'Térmico 2P 6A','control vivo 24/7',AZ,'#e7f3fa')
+    +b(325,348,165,68,'Shelly Pro EM-50','2 pinzas + cos φ / rampa',MO)
+    +b(505,348,150,68,'Shelly Pro 2',ck==='man'?'En bypass manual':'contacto seco GEN',MO)
+    +b(670,348,185,68,'Selector 4 pos.',ck==='man'?'Posición: MAN P2':'Posición: AUTO',ck==='man'?OK:'#4d6168',ck==='man'?'#eaf6ee':'#fff')
+    +`<circle cx="152" cy="42" r="9" fill="none" stroke="${MO}" stroke-width="4.5"/><text x="195" y="70" font-size="12.5" font-weight="600" fill="${MO}">↖ pinza casa</text><circle cx="313" cy="140" r="9" fill="none" stroke="${MO}" stroke-width="4.5"/><text x="274" y="200" font-size="12.5" font-weight="600" text-anchor="middle" fill="${MO}">pinza bombas ↗</text>`;
+  if(!genOn)s+=Xm(152,140);
+  if(fuga)s+=Xm(578,100);
+  if(b1On)s+=Xm(810,195);
+  if(p2On)s+=Xm(810,100);
+  $('cuadro').innerHTML=s;$('ccap').textContent=e.c;
+  for(const bt of $('ctabs').children)bt.setAttribute('aria-pressed',bt.dataset.ck===ck);
+ }
+ $('ctabs').onclick=ev=>{const bt=ev.target.closest('button');if(bt)pintaCuadro(bt.dataset.ck)};
+ pintaCuadro('b1');
+}
+
+function calc(){
+ const pr=+$('prof').value,c=+$('con').value,dNew=+$('tubo').value;
+ const K=[[0,165],[.6,146],[1.2,140],[1.8,121],[2.4,102],[3,83],[3.6,68],[3.9,51],[4.2,32]];
+ $('o1').textContent=pr+' m';$('o4').textContent=nf(c)+' L';
+ const B=q=>{for(let i=1;i<K.length;i++)if(q<=K[i][0]){const[a,b]=K[i-1],[d,e]=K[i];return b+(e-b)*(q-a)/(d-a)}return 0};
+ const hf=(L,d,q)=>10.67*L*(q/3600)**1.852/(145**1.852*d**4.87);
+ const Sy=q=>53.5+3+pr+2.5+hf(188,dNew,q)+hf(172,.0326,q);
+ let q=0;while(q<4.2&&B(q+.01)>Sy(q+.01))q+=.01;
+ const ok=q>.5,hr=c/1000/q,loss=ok?hf(188,dNew,q)+hf(172,.0326,q):0;
+ $('res').innerHTML=[[ok?nf(q,2)+' m³/h':'Insuficiente','caudal estimado al depósito'],[nf(Sy(ok?q:0),1)+' m','altura manométrica total ('+nf(loss,1)+' m fricción)'],[ok?nf(hr,1)+' h/día':'—','de bombeo solar para reponer gasto'],[nf(37700/c,0)+' días','de reserva con el depósito lleno']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')+'<div id="aviso"></div>';
+ $('aviso').textContent=!ok?'A esa profundidad hace falta una bomba multicelular de mayor altura (serie 1,5 kW / >140 m).':q<1.3?'Caudal justo: conviene elegir bomba inox de 1,5 kW y valorar Ø50 en los 188 m nuevos.':'Punto óptimo de trabajo (~'+nf(q*1000/60,0)+' L/min). Primero comprobar en el aforo si la bomba actual del Pozo 2 ya alcanza esta altura con un VFD.';
+}
+$('f').addEventListener('input',calc);$('f').addEventListener('submit',e=>e.preventDefault());calc();
+
+const F=[
+['Fase 1: Smart Load + RS485','Sin obra, trabajo de instalador',['Confirmar etiqueta del Deye y borne GEN libre','Configurar Smart Load: 0 W, ON 88–90 %, OFF 78 %','Conectar cable USB-RS485 aislado para lectura local'],'La Bomba 1 solo trabaja con excedente solar y no se bloquea al llegar la batería al 100 %.'],
+['Fase 2: Cuadro, tejado y depósito','Sin abrir zanjas',['Cuadro único con control 24/7 en LOAD, doble diferencial y mando 4 pos.','Antena 868 MHz en el brazo del tejado + Mini-SAI 12 V','Sonda PS-LB-I5 + boya + contador potable 1¼" DN32 en depósito'],'Todos los cortes, caudales y avisos funcionan con la Bomba 1. Se retira el viejo programador.'],
+['Fase 3: Medir y aforar Pozo 2','4 a 8 semanas de datos reales',['Registrar consumo real diario y curva potencia/cos φ de Bomba 1','Probar la tubería existente a presión','Aforar el Pozo 2, analizar su agua y probar su bomba actual'],'Sabes con certeza si conservas la bomba del Pozo 2 con un VFD (~210 €) o montas bomba inox nueva + VFD.'],
+['Fase 4: Zanja y conexión Pozo 2','Obra civil e hidráulica',['240 m de zanja respetando encinas (188 m PE100 PN16 + 185 m RV-K 3G6)','Variador VFD estándar IP65 junto al Pozo 2','Unión con 2.º antirretorno, ventosa, filtro «Y» y válvula de seguridad'],'Ambos pozos alternan solos, con respaldo mutuo ante vacío o disparo diferencial.'],
+['Pruebas finales','Aceptación en campo',['Verificar que el Pozo 2 arranca en rampa suave sin falso corte a los 20 s','Simular depósito lleno (sonda/boya), consumo >5,3 kW, pozo seco y pérdida de radio','Probar selector 0 / Auto / Man B1 / Man P2 y entregar esquemas y copias'],'Cada protección ha actuado de forma real y documentada.']];
+$('pasos').innerHTML=F.map(s=>`<article class="step"><div><h3>${s[0]}</h3><small>${s[1]}</small></div><ul style="margin:0">${s[2].map(x=>`<li>${x}</li>`).join('')}</ul><p><strong>Resultado.</strong> ${s[3]}</p></article>`).join('');
+
+const C=[
+ ['Inversor: foto de etiqueta para confirmar modelo y puerto RS485/Modbus','Ej: SUN-6K-SG04LP1-EU confirmado'],
+ ['Inversor: verificar borne GEN libre y unión neutro-tierra en modo aislado','Ej: GEN libre · Neutro-tierra OK'],
+ ['Bomba 1: foto de placa (kW, A, V) y medida real con agua (W y cos φ)','Ej: 1.380 W · 6,4 A · cos φ 0,91'],
+ ['Tubería actual de Bomba 1: diámetro interior, timbre PN y prueba de presión','Ej: PE Ø40 PN16 · probada a 11 bar'],
+ ['Pozo 2: placa de la bomba que ya tiene dentro (V, kW y altura máxima)','Ej: 230 V · 1,5 kW · Hmáx 115 m'],
+ ['Pozo 2: diámetro entubado, nivel estático/dinámico, caudal y arena','Ej: Ø140 mm · agua a 28 m · 42 L/min'],
+ ['Pozo 2: analítica sanitaria antes de mezclar su agua en el depósito','Ej: Apta consumo / fecha muestra'],
+ ['Depósito: confirmar radio vs diámetro (2 m radio = 37.700 L), rebosadero y rosca','Ej: Radio 2,0 m · alto 3,0 m · rosca 1¼"'],
+ ['Tejado: metros de coaxial desde sala de baterías hasta el brazo metálico','Ej: 5,5 m latiguillo LMR-200'],
+ ['Permisos: cuenca, trazado de zanja respetando encinas y paso entre parcelas','Ej: Trazado marcado sin tocar raíces']
+];
+let g={},gn={};
+try{g=JSON.parse(localStorage.getItem('campo-agua-3')||'{}');gn=JSON.parse(localStorage.getItem('campo-notas-3')||'{}')}catch{}
+$('chk').innerHTML=C.map(([c,ph],i)=>`<li><label><input type="checkbox" id="c${i}" ${g[i]?'checked':''}><span>${c}</span></label><input type="text" data-n="${i}" value="${(gn[i]||'').replace(/"/g,'&quot;')}" placeholder="${ph}" aria-label="Nota medida para punto ${i+1}"></li>`).join('');
+$('chk').addEventListener('change',e=>{if(e.target.type==='checkbox'){g[e.target.id.slice(1)]=e.target.checked;try{localStorage.setItem('campo-agua-3',JSON.stringify(g))}catch{}}});
+$('chk').addEventListener('input',e=>{if(e.target.dataset.n!==undefined){gn[e.target.dataset.n]=e.target.value;try{localStorage.setItem('campo-notas-3',JSON.stringify(gn))}catch{}}});
+function resumenCampo(){
+ return 'TOMA DE DATOS EN CAMPO — CORTIJO MIRACIELO\nFecha: '+new Date().toLocaleDateString('es-ES')+'\n\n'+C.map(([c],i)=>`[${g[i]?'X':' '}] ${i+1}. ${c}\n    Medida/Nota: ${gn[i]||'Pendiente'}`).join('\n\n');
+}
+$('btn-copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(resumenCampo());$('copy-ok').textContent='✓ Resumen copiado al portapapeles';setTimeout(()=>$('copy-ok').textContent='',3500)}catch{}
+};
+$('btn-txt').onclick=()=>{
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([resumenCampo()],{type:'text/plain;charset=utf-8'}));
+ a.download='datos-campo-agua-finca.txt';a.click();
+};
+
+const R=[
+['1. Integración real con el Deye','Smart Load (88/78 %, Power = 0 W) gobierna la fuerza por hardware sin apagarse cuando el inversor recorta placas al 100 %. Además, un cable USB-RS485 aislado lee todos los datos del Deye cada 5 s en local.','<b>Doble respaldo.</b> Si la casa supera 5,3 kW, el Shelly Pro EM-50 (alimentado 24/7 desde LOAD) pausa la bomba al instante.'],
+['2. Corte por lleno, batería baja, sobretensión o fuga','Depósito al 92 % (sonda) o 96 % (boya). Batería al 78 % (Deye). Sobretensión >255 V (protector DIN). Y dos diferenciales independientes (Tipo F en Pozo 2).','<b>Redundancia real.</b> Si un pozo sufre humedad o derivación a tierra, salta solo su diferencial y el otro pozo sigue llenando.'],
+['3. Caudal por pozo con 1 solo contador potable','Un contador sanitario de latón MID 1¼" (DN32, 1 pulso/10 L) en la entrada común entrega sus pulsos directamente a la entrada IN1 de la sonda Dragino PS-LB-I5.','<b>Más barato y mejor.</b> Ahorras comprar un segundo equipo LoRaWAN, evitas estrangular a 1" y mantienes 1 sola pila en el depósito.'],
+['4. Vacío sin falsos disparos y cambio de pozo','El script local del Shelly Pro EM-50 aplica dos perfiles: potencia + cos φ tras 15 s en Bomba 1, y 60 s de margen para la rampa suave del VFD en Pozo 2.','<b>Sin bloqueo propietario.</b> Si un pozo se seca, descansa 3 h y entra el otro; y con VFD estándar tienes repuesto en 24 h.']];
+$('req').innerHTML=R.map(x=>`<article class="req"><h3>${x[0]}</h3><p>${x[1]}</p><p>${x[2]}</p></article>`).join('');
+
+const B=[
+['1. Control, cuadro único, radio exterior y depósito unificado',[
+ ['Conexión Smart Load y circuito control 24/7','Térmico GEN ≤40 A, térmico LOAD 2P 6A y cableado',38,68],
+ ['Lectura local directa del inversor Deye','Conversor USB-RS485 con aislamiento galvánico',8,14],
+ ['Medidor con permiso general (doble perfil)','Shelly Pro EM-50 con 2 pinzas (casa y bombas)',71,103],
+ ['Selector de bomba con caducidad 25 min','Shelly Pro 2 (contactos secos sobre fase GEN)',58,70],
+ ['Dos contactores de motor con bloqueo NC','25 A carril DIN, con contactos auxiliares cruzados',40,60],
+ ['Protector de sobretensión y subtensión','40 A ajustable (~255 V), rearme automático',32,45],
+ ['Dos diferenciales indep., térmicos, selector 4 pos. y caja','Dif. A-SI Bomba 1 + Dif. Tipo F Pozo 2 + mando 0/Auto/Man1/Man2',128,200],
+ ['Central local + Mini-SAI DC 12 V','Home Assistant Green / mini-PC + respaldo 12 V DC',105,205],
+ ['Gateway LoRaWAN + antena exterior tejado','Dragino LPS8v2 + antena 868 MHz en mástil y coaxial LMR-200',189,224],
+ ['Sonda de nivel LoRaWAN + boya nivel alto','Dragino PS-LB-I5 (lee sonda 0-5 m, boya IN2 y pulsos IN1)',111,160],
+ ['Contador de agua potable con pulsos','Chorro múltiple latón MID 1¼" (DN32), 1 pulso/10 L, a PS-LB',40,56]
+]],
+['2. Obra, unión reforzada y línea eléctrica del Pozo 2',[
+ ['188 m de tubería de impulsión','PE100 Ø40 PN16 (opcional Ø50 PN16 por +140 €)',280,380],
+ ['185 m de cable subterráneo','RV-K 0,6/1 kV 3G6 mm² cobre (válido con arranque suave VFD)',655,700],
+ ['Tubo protector y señalización','Corrugado rojo doble pared Ø63 mm y cinta aviso (176 m)',200,280],
+ ['Hidráulica reforzada en pozos y unión','2 antirretornos Pozo 2 + 1 B1, Te PN16, ventosa, filtro Y, válv. seguridad y manómetros',160,245],
+ ['Alquiler de zanjadora','2–3 días realizando excavación por cuenta propia (240 m)',350,700],
+ ['Instalador eléctrico autorizado y boletín','Conexión GEN/LOAD, cuadro, pica tierra Pozo 2 y pruebas',400,900],
+ ['Analítica sanitaria del agua','Ensayo potabilidad Pozo 2 antes de mezclar',100,250]
+]]];
+let A=0,Z=0,h='<thead><tr><th>Elemento</th><th>Modelo / especificación</th><th class="n">Desde</th><th class="n">Hasta</th></tr></thead><tbody>',T=[];
+for(const[n,l]of B){let p=0,q=0;h+=l.map(x=>{p+=x[2];q+=x[3];return `<tr><td>${x[0]}</td><td>${x[1]}</td><td class="n">${nf(x[2])} €</td><td class="n">${nf(x[3])} €</td></tr>`}).join('')+`<tr class="t"><td>Subtotal ${n}</td><td></td><td class="n">${nf(p)} €</td><td class="n">${nf(q)} €</td></tr>`;A+=p;Z+=q;T.push([p,q])}
+h+=`<tr class="sub"><td colspan="2">Subtotal infraestructura y control (común, sin equipo Pozo 2)</td><td class="n">${nf(A)} €</td><td class="n">${nf(Z)} €</td></tr>`;
+h+=`<tr><td><strong>Opción 3A Pozo 2:</strong> si sirve su bomba actual</td><td>Solo Variador de Frecuencia (VFD) estándar IP65 1~230 V</td><td class="n">180 €</td><td class="n">240 €</td></tr>`;
+h+=`<tr><td><strong>Opción 3B Pozo 2:</strong> con bomba nueva universal</td><td>Bomba inox potable 3~230 V (1,1–1,5 kW) + VFD estándar (o Grundfos SQ)</td><td class="n">520 €</td><td class="n">790 €</td></tr>`;
+h+=`<tr class="t"><td>TOTAL COMPLETO (Opción 3A: conservando bomba Pozo 2 + VFD)</td><td></td><td class="n">${nf(A+180)} €</td><td class="n">${nf(Z+240)} €</td></tr>`;
+h+=`<tr class="t"><td>TOTAL COMPLETO (Opción 3B: bomba inox nueva + VFD estándar)</td><td></td><td class="n">${nf(A+520)} €</td><td class="n">${nf(Z+790)} €</td></tr></tbody>`;
+$('pre').innerHTML=h;
+const re=n=>nf(Math.round(n/50)*50);$('k1').textContent=re(T[0][0])+' – '+re(T[0][1])+' €';$('k2').textContent=re(A+180)+' – '+re(Z+240)+' €';
+}
+</script>
+</body>
 </html>
