@@ -69,6 +69,36 @@ button[aria-pressed=true]::after{content:"";position:absolute;inset:auto 8px 3px
 .eq-pin text{fill:#fff;font-size:11px;font-weight:700;text-anchor:middle;pointer-events:none}
 .halo{pointer-events:none}
 
+#master{scroll-margin-top:84px}.v3{background:#fff;color:var(--ink)}
+.m-top .leyenda{flex-basis:100%}.m-top{justify-content:flex-start}
+.vistas{padding:4px;border-radius:10px;background:#dfeaee}.vistas button{border-color:transparent;background:none}.vistas button[aria-pressed=true]{background:var(--luz)!important;border-color:var(--luz)!important}
+@media screen{.master:not([data-vista="2d"]) :is(.m-svg,.prog,.m-bot),.master[data-vista=zonas] #capas{display:none}}
+.dark .v3 a{color:var(--agua)}.dark .v3 .note{color:var(--mut)}.v3-nota{max-width:none;padding:10px 16px 14px;border-top:1px solid var(--line)}
+.v3 [hidden]{display:none!important}
+.v3-cuerpo{display:grid;grid-template-columns:minmax(0,7fr) minmax(300px,3fr)}
+.v3-vista{position:relative;height:clamp(340px,58vh,720px);background:#e8f1f3;overflow:hidden}
+.v3-vista canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y pinch-zoom}
+.v3.lista .v3-vista canvas{touch-action:pan-y}
+.v3-vista canvas:active{cursor:grabbing}.v3-vista canvas:focus-visible{outline-offset:-3px}
+.v3-rot{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.v3-rot button{position:absolute;left:0;top:0;pointer-events:auto;min-height:26px;padding:3px 9px;font-size:12.5px;font-weight:700;border-radius:999px;border:1.5px solid #fff;background:var(--deep);color:#fff;white-space:nowrap;box-shadow:0 2px 6px #0004;transition:none;visibility:hidden}
+.v3-rot button.sel{background:var(--luz);z-index:2}.v3-rot button.zona{background:#0a3d4de0}
+.v3-aviso{position:absolute;inset:10px auto auto 50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);padding:6px 12px;border:2px solid var(--err);border-radius:8px;background:#fff;color:#a01c1c;font-weight:700;font-size:14px;text-align:center}
+.v3-carga{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center;font-weight:600;color:var(--mut);background:#e8f1f3}
+.v3-zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}.v3-zoom button{min-width:40px;padding:6px 10px}
+.v3-panel{padding:16px 18px;display:grid;gap:14px;align-content:start;border-left:1px solid var(--line);height:0;min-height:100%;overflow-y:auto}
+.v3-barra{padding:12px 16px;display:grid;gap:9px;align-content:start;border-top:1px solid var(--line);min-height:176px}.v3-barra p{max-width:none}
+.v3-fila{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}.v3-puntos,.v3-int{display:flex;flex-wrap:wrap;gap:6px}
+.v3-puntos button{width:36px;min-height:36px;padding:0;border-radius:50%;font-weight:700}.v3-puntos button[aria-pressed=true]{background:#e8590c!important;border-color:#e8590c!important;box-shadow:0 0 0 4px #ffb27a80}.v3-puntos button[aria-pressed=true]::after{content:none}
+.v3-fila [data-v3=voz]{background:var(--agua);border-color:var(--agua);color:#fff}
+.v3-sub{font-size:16.5px;font-weight:600}.v3-int button{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:3px 10px 3px 4px;font-size:13.5px;font-weight:600}.v3-int .pill{padding:0 8px}
+.v3-panel h3{margin-top:3px}.v3-panel p{margin-top:5px;font-size:15px}.v3-panel .m-pasos button{text-align:left}
+.v3-eqs{display:grid;gap:4px}.v3-eqs button{display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;align-items:center;text-align:left;min-height:38px;padding:5px 9px;font-size:14.5px}
+.v3-ficha{background:var(--soft);border-radius:9px;padding:12px 14px}.v3-ficha h4{margin:0;font:700 17px/1.2 var(--tit);color:var(--deep)}.v3-ficha>p:only-child{margin:0}
+.v3:fullscreen{display:grid;grid-template-rows:auto minmax(0,1fr);border-radius:0}.v3:fullscreen .v3-izq{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}.v3:fullscreen .v3-vista{height:100%}
+@media(max-width:980px){.v3-cuerpo{grid-template-columns:minmax(0,1fr)}.v3-panel{height:auto;min-height:0;border-left:0;border-top:1px solid var(--line)}.v3-vista{height:clamp(270px,76vw,560px)}.v3-panel .v3-ficha{order:-1}.v3:fullscreen{overflow-y:auto}.v3:fullscreen .v3-vista{height:60vh}.v3:fullscreen .v3-panel{height:auto}}
+
+@media(max-width:600px){#master{scroll-margin-top:200px}.vistas{width:100%}.vistas button{flex:1}.v3-rot button{font-size:11.5px;padding:2px 7px}.v3-puntos{gap:4px}.v3-puntos button{width:31px;min-height:31px}.v3-zoom button{min-height:34px;min-width:34px;padding:4px 8px;font-size:13px}}
 .idx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .zcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:8px;align-content:start}
 .zcard h3{font-size:18px;color:var(--deep)}.zcard small{color:var(--mut);font-size:13.5px}
@@ -85,7 +115,7 @@ table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left
 @media(max-width:980px){.m-bot{grid-template-columns:minmax(0,1fr)}.m-esc{border-right:0;border-bottom:1px solid var(--line)}}
 @container(width < 600px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:44px minmax(0,1fr);padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;grid-column:2}.stack td:first-child{grid-column:1;grid-row:1/5}.stack tr.g td{grid-column:1/3}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-@media print{.m-top,.m-ctl,.m-pasos{display:none}}
+@media print{.v3,.m-top,.m-ctl,.m-pasos{display:none}}
 </style>
 </head>
 <body>
@@ -102,9 +132,9 @@ table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left
 </div>
 <header class="band dark"><div class="in">
  <h1>Esquema completo animado: las 5 zonas, los 28 equipos y todos sus flujos</h1>
- <p>Todo el sistema funcionando a la vez en un único plano interactivo: <strong>reproduce los 8 escenarios</strong> para seguir el agua, los 230 V de fuerza (<code>GEN</code>), el control vivo 24/7 (<code>LOAD</code>), el cable <code>RS485</code> y la radio <code>LoRaWAN 868 MHz</code>, o <strong>pulsa cualquier equipo nuevo</strong> dentro del dibujo para abrir la página de su producto en una ventana nueva. Debajo del dibujo queda su ficha.</p>
+ <p>Todo el sistema funcionando a la vez en un único plano interactivo: <strong>reproduce los 8 escenarios</strong> para seguir el agua, los 230 V de fuerza (<code>GEN</code>), el control vivo 24/7 (<code>LOAD</code>), el cable <code>RS485</code> y la radio <code>LoRaWAN 868 MHz</code>, o <strong>pulsa cualquier equipo nuevo</strong> dentro del dibujo para abrir la página de su producto en una ventana nueva. Debajo del dibujo queda su ficha. Con los botones <strong>Esquema 2D</strong>, <strong>Demo 3D</strong> y <strong>Recorrer zonas 3D</strong> cambias el tipo de vista.</p>
 
- <div class="master" id="master">
+ <div class="master" id="master" data-vista="2d">
   <div class="m-top">
    <div class="leyenda" aria-label="Leyenda de flujos">
     <span><i style="background:#0b72b5"></i>Impulsión agua PN16</span>
@@ -120,6 +150,11 @@ table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left
     <button type="button" data-f="gen" aria-pressed="false">Fuerza 230 V</button>
     <button type="button" data-f="ctrl" aria-pressed="false">Control 24/7</button>
     <button type="button" data-f="datos" aria-pressed="false">Radio + RS485</button>
+   </div>
+   <div class="capas vistas" id="vistas" role="group" aria-label="Tipo de vista">
+    <button type="button" data-vista="2d" aria-pressed="true">Esquema 2D</button>
+    <button type="button" data-vista="demo" aria-pressed="false">Demo 3D</button>
+    <button type="button" data-vista="zonas" aria-pressed="false">Recorrer zonas 3D</button>
    </div>
   </div>
 
@@ -145,6 +180,33 @@ table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left
    </div>
 
    <div class="m-ins" id="mins" aria-live="polite"></div>
+  </div>
+
+  <div class="v3" id="v3d" hidden>
+  <div class="v3-cuerpo">
+   <div class="v3-izq">
+   <div class="v3-vista">
+    <canvas tabindex="0" role="img" aria-label="Modelo 3D de la finca. Flechas para girar, más y menos para acercar, Inicio para volver a la vista inicial."></canvas>
+    <div class="v3-rot"></div>
+    <div class="v3-aviso" role="status" hidden></div>
+    <div class="v3-zoom">
+     <button type="button" data-v3="mas" aria-label="Acercar">+</button>
+     <button type="button" data-v3="menos" aria-label="Alejar">−</button>
+     <button type="button" data-v3="inicio">Centrar</button>
+     <button type="button" data-v3="pantalla">Pantalla completa</button>
+    </div>
+    <div class="v3-carga">Cargando el modelo 3D…</div>
+   </div>
+   <div class="v3-barra" hidden>
+    <div class="v3-fila"><div class="v3-puntos" role="group" aria-label="Escenario que se está reproduciendo"></div><button type="button" data-v3="voz" aria-pressed="false">Explicar con voz</button></div>
+    <p class="v3-sub"></p>
+    <div class="v3-int"></div>
+    <p class="note v3-avoz" role="status" hidden></p>
+   </div>
+   </div>
+   <div class="v3-panel"></div>
+  </div>
+   <p class="note v3-nota">Arrastra para girar y usa dos dedos, o la rueda tras pulsar el dibujo, para acercarte. Las zonas guardan su posición real, pero las distancias y los desniveles están acortados y los equipos pequeños, ampliados: no sirve para medir la obra. Es una ilustración, no un cálculo hidráulico ni eléctrico.</p>
   </div>
  </div>
  <p class="note">En gris aparecen los elementos existentes que se aprovechan (inversor Deye, baterías, Bomba 1, tubería actual ~170 m, bajada PVC y depósito); en color, los equipos nuevos y protecciones. Las referencias enlazadas son orientativas: confírmalas con el instalador antes de comprar.</p>
@@ -533,7 +595,7 @@ function selectEq(id,scroll){
  h.setAttribute('x',e.hx-5);h.setAttribute('y',e.hy-5);
  h.setAttribute('width',e.hw+10);h.setAttribute('height',e.hh+10);
  h.setAttribute('visibility','visible');
- $('mins').innerHTML=`<span class="tagz">${e.z}</span><h3>${e.id} · ${e.n}</h3><p class="mod">${e.m}</p><dl><div><dt>Función en el esquema completo</dt><dd>${e.d}</dd></div><div><dt>Cantidad</dt><dd>${e.q}</dd></div><div><dt>Página del producto</dt><dd><ul class="webs">${enlaces(e.id)}</ul></dd></div></dl><p class="note">Pulsa cualquier otra insignia (<code>D1–D4</code>, <code>S1–S9</code>, <code>P1–P5</code>, <code>Z1–Z5</code>, <code>B1–B5</code>) en el dibujo para ver su ficha y abrir su producto.</p>`;
+ $('mins').innerHTML=`<span class="tagz">${e.z}</span><h3>${e.id} · ${e.n}</h3><p class="mod">${e.m}</p><dl><div><dt>Función en el esquema completo</dt><dd>${e.d}</dd></div><div><dt>Cantidad</dt><dd>${e.q}</dd></div><div><dt>Página del producto</dt><dd><ul class="webs">${enlaces(e.id)}</ul></dd></div></dl><p><button type="button" data-ver3d="${e.id}">Ver ${e.id} en 3D</button></p><p class="note">Pulsa cualquier otra insignia (<code>D1–D4</code>, <code>S1–S9</code>, <code>P1–P5</code>, <code>Z1–Z5</code>, <code>B1–B5</code>) en el dibujo para ver su ficha y abrir su producto.</p>`;
  if(scroll)$('master').scrollIntoView({behavior:'smooth',block:'start'});
 }
 selectEq('S3',false);
@@ -716,8 +778,9 @@ document.addEventListener('keydown',ev=>{
 
 renderFrame();
 if(run)raf=requestAnimationFrame(loop);
-window.esquemaCompleto={EQ,WEB,ESC,selectEq,goStep,ver(x){setRun(false);t=x;renderFrame()}};
+window.esquemaCompleto={EQ,WEB,ESC,selectEq,goStep,reloj:()=>({t,run}),poner(x,r){t=x%T;setRun(r);renderFrame()},ver(x){setRun(false);t=x;renderFrame()}};
 }
 </script>
+<script src="assets/esquema-3d.js" defer></script>
 </body>
 </html>

@@ -35,6 +35,8 @@ Un programador horario da corriente a la Bomba 1 a ciegas. Nadie sabe el nivel d
 
 En **[equipos.html](https://sadockdog.github.io/proyecto-suministro-agua/equipos.html)** puedes filtrar cada capa (*Solo agua*, *Fuerza 230 V*, *Control 24/7*, *Radio + RS485*), alternar los 8 escenarios operativos y pulsar cualquiera de las **28 insignias (`D1–D4`, `S1–S9`, `P1–P5`, `Z1–Z5`, `B1–B5`)** para inspeccionar su función. Los equipos nuevos abren la página de su producto en una ventana nueva.
 
+El mismo cuadro tiene un selector de vista: **Esquema 2D** y dos vistas [en 3D](https://sadockdog.github.io/proyecto-suministro-agua/equipos.html#esquema-3d). **Demo 3D** reproduce los 8 escenarios sobre la finca, con explicación por voz opcional (en Microsoft Edge, la voz de Manuel; en otros navegadores, la voz masculina en español que haya), y **Recorrer zonas 3D** sigue el agua desde los pozos hasta la casa y explica los 28 equipos de cerca. Es una ilustración: las distancias están acortadas y los equipos pequeños, ampliados.
+
 ---
 
 ## Mejoras técnicas incorporadas
@@ -121,6 +123,7 @@ Automatizar el llenado del depósito de ~37.700 L desde la Bomba 1 y el Pozo 2, 
 | :--- | :--- |
 | [`index.html`](index.html) | **Web interactiva principal:** animaciones, plano con capa satélite/3D real, cuadro animado, calculadora Ø40/Ø50, presupuesto y hoja de campo móvil exportable. |
 | [`equipos.html`](equipos.html) | **Esquema sinóptico completo animado:** las 5 zonas, los 28 equipos (`D1–B5`) y filtros de flujo en una sola animación interactiva. |
+| [`assets/esquema-3d.js`](assets/esquema-3d.js) y [`esquema-3d-datos.js`](assets/esquema-3d-datos.js) | **Visor 3D** de `equipos.html` (WebGL, sin librerías externas), con la narración de cada escenario, y datos del modelo. |
 | [`conexionado.html`](conexionado.html) | **Esquema de conexionado borne a borne:** fuerza, mando, control y datos, Pozo 2 y depósito, con cables numerados e imprimible. |
 | [`guia-home-assistant.html`](guia-home-assistant.html) | **Guía paso a paso de Home Assistant Green** para quien empieza de cero: diez pasos con lista de tareas, comprobaciones y solución de problemas. |
 | [`instalador.html`](instalador.html) | **Pliego Técnico A4 imprimible (PDF):** esquema unifilar REBT, croquis hidráulico PN16, referencias comerciales cerradas (BOM) y acta de pruebas. |
