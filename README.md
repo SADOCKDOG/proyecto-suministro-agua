@@ -19,12 +19,12 @@ Un programador horario da corriente a la Bomba 1 a ciegas. Nadie sabe el nivel d
 
 ## Así funcionará
 
-![Animación de la solución definitiva mejorada: Smart Load + RS485, cuadro con doble diferencial, antena 868 MHz en tejado, unión reforzada y VFD en Pozo 2](assets/animacion-sistema-propuesto.gif)
+![Animación de la solución definitiva mejorada: lectura RS485 del Deye, cuadro con doble diferencial, antena 868 MHz en tejado, unión reforzada y VFD en Pozo 2](assets/animacion-sistema-propuesto.gif)
 
 | Corte o protección automática | Quién lo hace |
 | :--- | :--- |
-| Batería baja o falta de sol | Salida **Smart Load (`GEN`)** del inversor Deye (`ON 88–90 %` / `OFF 78 %`, `Power 0 W`) + **Home Assistant**, que por lectura **RS485** impide bombear de noche |
-| Consumo alto en la casa (> 5,3 kW) | Medidor **Shelly Pro EM-50** (alimentado 24/7 desde `LOAD`, corta fase `GEN`) |
+| Batería baja o falta de sol | **Home Assistant**, que lee la batería del Deye por **RS485**: arranca con ≥ 88 %, para por debajo del 80 % y no bombea de noche |
+| Consumo alto en la casa (> 5,3 kW) | Medidor **Shelly Pro EM-50** (con circuito de control propio, siempre alimentado) |
 | Depósito lleno (92 % o boya al 96 %) | **Sonda sumergible Dragino PS-LB-I5** con boya de nivel alto, a pilas y por radio. Sin datos durante 25 min, tampoco se bombea |
 | Sobretensión (> 255 V) o fuga a tierra | Protector de tensión + **2 diferenciales independientes** (uno por pozo, Tipo F en Pozo 2) |
 | Bomba en vacío (doble perfil) | **Shelly Pro EM-50** vigila potencia y $\cos\varphi$ en Bomba 1, y potencia en Pozo 2; pasa a la otra bomba |
@@ -43,8 +43,8 @@ El mismo cuadro tiene un selector de vista: **Esquema 2D** y dos vistas [en 3D](
 
 Respecto a la primera versión de cuadro único, esta revisión resuelve siete puntos críticos de campo:
 
-1. **`Smart Load` sin bloqueo por recorte solar + lectura directa `USB-RS485`:** En aislada, fijar `500 W` de sol mínimo apaga `GEN` cuando la batería llega al 100 % con bombas paradas (porque el Deye recorta placas al consumo de la casa). Se ajusta `Power = 0 W` (o mínimo `100 W`) con ventana `ON 88–90 % / OFF 78 %` y cable `USB-RS485` aislado a Home Assistant.
-2. **Separación Control (`LOAD` 24/7) y Fuerza (`GEN`) + doble perfil de vacío:** `Shelly Pro EM-50` y `Shelly Pro 2` se alimentan desde `LOAD` (`2P 6A`) para no apagarse cada noche ni perder referencia de fase, conmutando por contacto libre de potencial solo la fase `GEN`. El script local ([`shelly-em50-doble-perfil.js`](configuracion/shelly-em50-doble-perfil.js)) distingue **Bomba 1** (potencia + $\cos\varphi$ tras `15 s`) de **Pozo 2** (`60 s` de rampa del variador, sin falsos disparos en arranque).
+1. **Bombas en `LOAD` y grupo electrógeno en `GEN`:** el puerto `GEN` del Deye ya lo ocupa el grupo y no admite a la vez una carga. Las bombas salen de `LOAD` en un circuito propio, y el corte por batería baja lo hace Home Assistant con la lectura `USB-RS485`. Con el grupo en marcha también se podría bombear en una emergencia, si tiene potencia suficiente.
+2. **Circuitos separados de control y bombas + doble perfil de vacío:** `Shelly Pro EM-50` y `Shelly Pro 2` tienen su propio magnetotérmico (`2P 6A`), así que siguen vivos aunque salten las protecciones de las bombas. El script local ([`shelly-em50-doble-perfil.js`](configuracion/shelly-em50-doble-perfil.js)) distingue **Bomba 1** (potencia + $\cos\varphi$ tras `15 s`) de **Pozo 2** (`60 s` de rampa del variador, sin falsos disparos en arranque).
 3. **Dos diferenciales independientes (`2× RCBO`) + conmutador de 4 posiciones (`0 / Auto / Man B1 / Man P2`):** Una derivación en un pozo no deja fuera de servicio al otro; el Tipo F evita disparos por filtro EMC + 185 m de cable; y el mando manual permite elegir cualquiera de los dos pozos sin poder encenderlos juntos.
 4. **Un solo nodo LoRaWAN en el depósito + contador sanitario `1¼" (DN32)`:** Sustituye el segundo transmisor `SW3L-LB 1"` por un contador de chorro múltiple certificado para agua potable cableado a la entrada contadora (`GPIO_EXTI`) del `PS-LB-I5` (ahorra 55–80 €, evita pérdidas de carga y deja una sola pila que mantener).
 5. **Antena exterior 868 MHz en el brazo del tejado + Mini-SAI DC 12 V:** Saca la antena fuera de los muros de la sala de baterías para atravesar el encinar con señal limpia (pila de hasta unos 5 años en el depósito, según el fabricante) y protege la memoria de Home Assistant ante cortes bruscos sin el consumo de un SAI de 230 V.
@@ -62,7 +62,7 @@ Automatizar el llenado del depósito de ~37.700 L desde la Bomba 1 y el Pozo 2, 
 
 | Elemento | Situación actual | Qué se hace |
 | :--- | :--- | :--- |
-| Inversor | Deye de 6 kW, aislado, con batería de 48 V / 628 Ah. Modelo SUN-6K-SG04LP1-EU, por confirmar en etiqueta | Se conserva, se activa `GEN` como Smart Load y se lee por RS485 local |
+| Inversor | Deye de 6 kW, aislado, con batería de 48 V / 628 Ah. Modelo SUN-6K-SG05LP1-EU-AM2-P, confirmado en la etiqueta | Se conserva sin cambiar sus ajustes: casa y bombas en `LOAD`, grupo electrógeno en `GEN`, y lectura por RS485 local |
 | Bomba 1 | En servicio, enchufada con un programador horario junto al inversor | Se conserva y pasa al circuito 1 del cuadro nuevo |
 | Pozo 2 | Con bomba actual movida por generador de gasolina y sin tubería al depósito | Se mide/aprovecha la bomba actual con VFD (o nueva inox + VFD), cable y tubería |
 | Depósito | Unos 37.700 litros, a 281 m (+47 m), sin electricidad | Sonda LoRaWAN `PS-LB-I5` a pilas + boya + contador potable `1¼"` por pulsos |
@@ -70,8 +70,8 @@ Automatizar el llenado del depósito de ~37.700 L desde la Bomba 1 y el Pozo 2, 
 
 ### 3. Trabajos incluidos
 
-- **A. Inversor y sala de baterías:** Verificación de etiqueta, salida `GEN` (`SmartLoad Output`, `0 W`, `88/78 %`), unión neutro-tierra, circuito `2P 6A` desde `LOAD` para control 24/7 + Mini-SAI 12 V y cable aislado `USB-RS485`.
-- **B. Cuadro único de control:** Etiqueta de doble alimentación (`LOAD`/`GEN`), protector 255 V, **dos diferenciales independientes de 30 mA** (Tipo A-SI en Bomba 1 y **Tipo F** en Pozo 2), magnetotérmicos, `Shelly Pro EM-50`, `Shelly Pro 2`, contactores `K1`/`K2` (25 A) con bloqueo NC y selector rotativo `0 / Auto / Man B1 / Man P2`.
+- **A. Inversor y sala de baterías:** Comprobar qué hay en los bornes `GEN` y `LOAD`, reparto de `LOAD` hacia la casa y las bombas, unión neutro-tierra, circuito de control `2P 6A` + Mini-SAI 12 V y cable aislado `USB-RS485`.
+- **B. Cuadro único de control:** Circuito de bombas desde `LOAD`, protector 255 V, **dos diferenciales independientes de 30 mA** (Tipo A-SI en Bomba 1 y **Tipo F** en Pozo 2), magnetotérmicos, `Shelly Pro EM-50`, `Shelly Pro 2`, contactores `K1`/`K2` (25 A) con bloqueo NC y selector rotativo `0 / Auto / Man B1 / Man P2`.
 - **C. Depósito y comunicaciones:** Sonda `Dragino PS-LB-I5` + boya alta Reed NC (`IN2`, 96 %) + contador agua potable latón MID `1¼" (DN32)` (`GPIO_EXTI`, `1 pulso/10 L`), gateway `Dragino LPS8v2` con coaxial `LMR-200` a antena exterior 868 MHz en tejado, `Home Assistant Green` y revisión de rebosadero.
 - **D. Pozo 2:** Aforo, analítica sanitaria y aprovechamiento de su bomba actual, si es trifásica de 230 V, con **Variador VFD estándar IP65 (`1~230 V`)** (Opción 3A) o **bomba inox potable `3~230 V` (1,1–1,5 kW) + VFD estándar** / *Grundfos SQ* (Opción 3B), antirretorno, manómetro y pica de tierra.
 - **E. Zanja y unión hidráulica:** 240 m de zanja alejada de raíces de encinas, 188 m `PE100 Ø40 PN16` (opc. `Ø50`), 185 m `RV-K 3G6 mm²`, 176 m tubo rojo `Ø63` + cinta aviso, prueba previa de presión de la tubería actual (~170 m) y unión `Te PN16` con **filtro «Y», 2.º antirretorno, ventosa bifuncional y válvula de seguridad directa a la Te**.
@@ -79,7 +79,7 @@ Automatizar el llenado del depósito de ~37.700 L desde la Bomba 1 y el Pozo 2, 
 
 ### 4. Pruebas de aceptación
 
-- [ ] `GEN` se mantiene activo cuando la batería llega al 100 % con sol y corta al bajar del 78 %.
+- [ ] Home Assistant para la bomba cuando la batería baja del 80 % y no la arranca hasta el 88 %.
 - [ ] La bomba para al simular depósito lleno, tanto por sonda (92 %) como levantando la boya (96 %).
 - [ ] De noche, con la batería por encima del 88 % y el depósito bajo, no arranca ninguna bomba.
 - [ ] Una bomba en marcha más de 30 minutos seguidos no se detiene por caducidad: la orden se renueva.
@@ -99,7 +99,7 @@ Automatizar el llenado del depósito de ~37.700 L desde la Bomba 1 y el Pozo 2, 
 
 | Fase | Qué se hace | Termina cuando |
 | :--- | :--- | :--- |
-| 1. Smart Load y lectura Deye | El Deye habilita `GEN` (`88/78 %`, `0 W`) y se conecta lectura RS485 | La Bomba 1 solo bombea con excedente solar sin bloqueos al 100 % |
+| 1. Revisión y lectura del Deye | Identificar los cables de `GEN` y `LOAD`, revisar la tierra de la Bomba 1 y conectar la lectura RS485 | Home Assistant muestra los mismos datos que la pantalla del Deye |
 | 2. Cuadro único, antena tejado y depósito | Cuadro completo, antena 868 MHz exterior, sonda `PS-LB-I5` + boya + contador `1¼"` | Todos los cortes, caudales y avisos funcionan con la Bomba 1 sin abrir zanjas |
 | 3. Medir y aforar (4–8 semanas) | Consumo real de agua, caudal de Bomba 1 y prueba de la bomba actual del Pozo 2 | Se decide entre conservar bomba Pozo 2 + VFD o bomba inox nueva + VFD |
 | 4. Obra y conexión Pozo 2 | Zanja de 240 m, tubería, cable `3G6`, unión reforzada y VFD en Pozo 2 | Ambos pozos alternan automáticamente y hacen respaldo mutuo (*failover*) |

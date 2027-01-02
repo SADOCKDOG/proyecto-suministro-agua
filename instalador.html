@@ -80,7 +80,7 @@ tr.grp td{background:#dfe9ec;font-weight:700;color:var(--ink);font-size:14.5px}
  <header class="head-grid">
   <div>
    <h1>Pliego Técnico de Obra: Cuadro Único, Pozo 2 y Depósito</h1>
-   <p style="margin-top:6px">Automatización local de abastecimiento de agua (~37.700 L) integrada con inversor aislado <strong>Deye SUN-6K-SG04LP1-EU (6 kW / 48 V)</strong>, conservando Bomba 1 e incorporando Pozo 2 mediante zanja compartida de 240 m.</p>
+   <p style="margin-top:6px">Automatización local de abastecimiento de agua (~37.700 L) integrada con inversor aislado <strong>Deye SUN-6K-SG05LP1-EU-AM2-P (6 kW / 48 V)</strong>, conservando Bomba 1 e incorporando Pozo 2 mediante zanja compartida de 240 m.</p>
   </div>
   <div class="meta">
    <div><strong>Emplazamiento:</strong> Cortijo Miracielo (Arroyomolinos de León)</div>
@@ -92,24 +92,24 @@ tr.grp td{background:#dfe9ec;font-weight:700;color:var(--ink);font-size:14.5px}
 
  <section>
   <h2>1. Parte Eléctrica (Instalador Autorizado REBT) — Cuadro Único y Línea Pozo 2</h2>
-  <div class="warn"><strong>Prescripción crítica de seguridad (Doble alimentación en cuadro):</strong> El cuadro recibe dos circuitos distintos del inversor Deye: <code>LOAD</code> (control y medida 24/7, protegido a 6 A) y <code>GEN</code> (fuerza de bombas). <strong>Prohibido unir fases o neutros entre <code>LOAD</code> y <code>GEN</code>.</strong> Los relés de <code>Shelly Pro EM-50</code> y <code>Shelly Pro 2</code> trabajan como contactos secos libres de potencial cortando exclusivamente la fase de <code>GEN</code>. Rotular en tapa.</div>
+  <div class="warn"><strong>Prescripción crítica de seguridad:</strong> Las bombas se alimentan desde la salida <code>LOAD</code>, en un circuito propio repartido antes del cuadro de la casa. El borne <code>GEN</code> queda <strong>exclusivamente para el grupo electrógeno</strong>: no conectar ahí ninguna carga. Antes de empezar, abrir el inversor y confirmar qué cables hay hoy en <code>GEN</code> y <code>LOAD</code>. El control (6 A) y las bombas tienen protecciones separadas: no cruzar sus neutros aguas abajo de los diferenciales.</div>
 
   <svg viewBox="0 0 1020 310" style="margin-top:12px" role="img" aria-label="Esquema unifilar de principio para el instalador">
    <rect x="155" y="10" width="710" height="288" rx="8" fill="#fafafa" stroke="#12262d" stroke-width="2"/>
    <text x="170" y="30" font-size="13" font-weight="700" fill="#12262d">CUADRO ÚNICO JUNTO AL INVERSOR DEYE (SALA DE BATERÍAS)</text>
    <!-- Deye -->
-   <rect x="12" y="20" width="122" height="52" rx="5" fill="#fff" stroke="#0b72b5" stroke-width="2"/><text x="73" y="43" text-anchor="middle" font-size="13" font-weight="700">Deye LOAD</text><text x="73" y="60" text-anchor="middle" font-size="11">Casa + Control 24/7</text>
-   <rect x="12" y="96" width="122" height="60" rx="5" fill="#fff" stroke="#12262d" stroke-width="2"/><text x="73" y="121" text-anchor="middle" font-size="13" font-weight="700">Deye GEN</text><text x="73" y="139" text-anchor="middle" font-size="11">Smart Load 88/78%</text>
+   <rect x="12" y="20" width="122" height="52" rx="5" fill="#fff" stroke="#0b72b5" stroke-width="2"/><text x="73" y="43" text-anchor="middle" font-size="13" font-weight="700">Deye LOAD</text><text x="73" y="60" text-anchor="middle" font-size="11">Casa, bombas y control</text>
+   <rect x="12" y="96" width="122" height="60" rx="5" fill="#fff" stroke="#12262d" stroke-width="2"/><text x="73" y="121" text-anchor="middle" font-size="13" font-weight="700">Deye GEN</text><text x="73" y="139" text-anchor="middle" font-size="11">Solo grupo electrógeno</text>
    <rect x="12" y="182" width="122" height="48" rx="5" fill="#fff" stroke="#1b7a43" stroke-width="2"/><text x="73" y="204" text-anchor="middle" font-size="12.5" font-weight="700">Puerto RS485</text><text x="73" y="220" text-anchor="middle" font-size="11">USB aislado a HA</text>
    <!-- Líneas -->
-   <path d="M134 46H172M146 46V255H175M134 126H175M285 126H322M322 126V86H345M322 126V166H345M525 86H610M525 166H610M735 86H882M735 166H882" fill="none" stroke="#12262d" stroke-width="2.5"/>
+   <path d="M134 46H172M146 46V255H175M160 46V126H175M285 126H322M322 126V86H345M322 126V166H345M525 86H610M525 166H610M735 86H882M735 166H882" fill="none" stroke="#12262d" stroke-width="2.5"/>
    <path d="M134 206H175" fill="none" stroke="#1b7a43" stroke-width="2" stroke-dasharray="5 4"/>
    <path d="M585 255H845M672 114V138" fill="none" stroke="#4d6168" stroke-width="2" stroke-dasharray="4 3"/>
    <!-- Pinzas -->
-   <circle cx="146" cy="46" r="7" fill="none" stroke="#6b3fb5" stroke-width="3"/><text x="150" y="64" font-size="10.5" font-weight="700" fill="#6b3fb5">CT0 Casa</text>
-   <circle cx="304" cy="126" r="7" fill="none" stroke="#6b3fb5" stroke-width="3"/><text x="304" y="150" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6b3fb5">CT1 Bombas</text>
-   <!-- Bloques fuerza GEN -->
-   <rect x="175" y="96" width="110" height="60" rx="5" fill="#fff" stroke="#12262d" stroke-width="2"/><text x="230" y="121" text-anchor="middle" font-size="12" font-weight="700">Térm. ≤40A +</text><text x="230" y="138" text-anchor="middle" font-size="11.5">Prot. V (255 V)</text>
+   <text x="186" y="50" font-size="11" font-weight="600" fill="#12262d">→ Cuadro de la casa</text><circle cx="172" cy="46" r="6" fill="none" stroke="#6b3fb5" stroke-width="3"/><text x="186" y="66" font-size="10.5" font-weight="700" fill="#6b3fb5">Pinza A (solo casa)</text>
+   <circle cx="304" cy="126" r="7" fill="none" stroke="#6b3fb5" stroke-width="3"/><text x="300" y="170" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6b3fb5">Pinza B</text>
+   <!-- Circuito de bombas -->
+   <rect x="175" y="96" width="110" height="60" rx="5" fill="#fff" stroke="#12262d" stroke-width="2"/><text x="230" y="121" text-anchor="middle" font-size="12" font-weight="700">Térm. ≤32A +</text><text x="230" y="138" text-anchor="middle" font-size="11.5">Prot. V (255 V)</text>
    <rect x="345" y="58" width="180" height="56" rx="5" fill="#fff" stroke="#12262d" stroke-width="2"/><text x="435" y="82" text-anchor="middle" font-size="12" font-weight="700">Dif. 1 (30 mA A-SI) + Térm.</text><text x="435" y="99" text-anchor="middle" font-size="11">Línea exclusiva Bomba 1</text>
    <rect x="345" y="138" width="180" height="56" rx="5" fill="#fff" stroke="#0b72b5" stroke-width="2"/><text x="435" y="162" text-anchor="middle" font-size="12" font-weight="700">Dif. 2 (30 mA Tipo F) + Térm.</text><text x="435" y="179" text-anchor="middle" font-size="11">Línea exclusiva Pozo 2 (VFD)</text>
    <rect x="610" y="58" width="125" height="56" rx="5" fill="#fff" stroke="#12262d" stroke-width="2"/><text x="672" y="82" text-anchor="middle" font-size="12" font-weight="700">Contactor K1 (25A)</text><text x="672" y="99" text-anchor="middle" font-size="11">Aux. NC bloquea K2</text>
@@ -120,7 +120,7 @@ tr.grp td{background:#dfe9ec;font-weight:700;color:var(--ink);font-size:14.5px}
    <!-- Control LOAD 24/7 -->
    <rect x="175" y="182" width="160" height="44" rx="5" fill="#fff" stroke="#1b7a43" stroke-width="2"/><text x="255" y="202" text-anchor="middle" font-size="11.5" font-weight="700">Mini-SAI 12V + HA Green</text><text x="255" y="218" text-anchor="middle" font-size="10.5">+ LPS8v2 (coaxial a tejado)</text>
    <rect x="175" y="236" width="102" height="48" rx="5" fill="#fff" stroke="#0b72b5" stroke-width="2"/><text x="226" y="257" text-anchor="middle" font-size="11.5" font-weight="700">IGA Control</text><text x="226" y="273" text-anchor="middle" font-size="11">2P 6A (LOAD)</text>
-   <rect x="292" y="236" width="150" height="48" rx="5" fill="#fff" stroke="#6b3fb5" stroke-width="2"/><text x="367" y="257" text-anchor="middle" font-size="11.5" font-weight="700">Shelly Pro EM-50</text><text x="367" y="273" text-anchor="middle" font-size="10.5">Contacto 2A permiso GEN</text>
+   <rect x="292" y="236" width="150" height="48" rx="5" fill="#fff" stroke="#6b3fb5" stroke-width="2"/><text x="367" y="257" text-anchor="middle" font-size="11.5" font-weight="700">Shelly Pro EM-50</text><text x="367" y="273" text-anchor="middle" font-size="10.5">Contacto 2A de permiso</text>
    <rect x="456" y="236" width="135" height="48" rx="5" fill="#fff" stroke="#6b3fb5" stroke-width="2"/><text x="523" y="257" text-anchor="middle" font-size="11.5" font-weight="700">Shelly Pro 2</text><text x="523" y="273" text-anchor="middle" font-size="10.5">O1→K1 · O2→K2 (25 min)</text>
    <rect x="605" y="236" width="242" height="48" rx="5" fill="#fff" stroke="#12262d" stroke-width="2"/><text x="726" y="257" text-anchor="middle" font-size="11.5" font-weight="700">Selector Tapa 4 Posiciones</text><text x="726" y="273" text-anchor="middle" font-size="11">0 — AUTO — MAN B1 — MAN P2 (vía NC)</text>
   </svg>
@@ -130,8 +130,8 @@ tr.grp td{background:#dfe9ec;font-weight:700;color:var(--ink);font-size:14.5px}
     <h3>Ajustes obligatorios en Inversor Deye</h3>
     <ul>
      <li><strong>Neutro-Tierra en aislada:</strong> Verificar unión/relé <em>Signal Island Mode</em> y comprobar disparo real con medidor de diferenciales en ambas ramas.</li>
-     <li><strong>Menú <code>Gen Port Use</code>:</strong> Seleccionar <code>SmartLoad Output</code> con <code>ON = 88–90 %</code>, <code>OFF = 78 %</code> y <strong><code>Solar Power = 0 W</code></strong> (o mín. 100 W). Casilla <em>off grid immediately off</em>: <strong>desmarcada</strong>.</li>
-     <li><strong>Sección bornes AC Deye:</strong> 6 a 8 mm² Cu según calibre de protección general de <code>GEN</code> (máx. 40 A).</li>
+     <li><strong>Menú <code>Gen Port Use</code>:</strong> dejarlo en <code>Generator Input</code>, como está para el grupo. No activar <code>SmartLoad Output</code> con el grupo conectado a <code>GEN</code>.</li>
+     <li><strong>Salida <code>LOAD</code>:</strong> magnetotérmico general de 40 A y 6 mm² Cu, según el manual; el inversor entrega como máximo 28,7 A. Repartir ahí hacia la casa y hacia el cuadro de bombas.</li>
     </ul>
    </div>
    <div>
@@ -179,7 +179,7 @@ tr.grp td{background:#dfe9ec;font-weight:700;color:var(--ink);font-size:14.5px}
     <thead><tr><th>Cód.</th><th>Elemento</th><th>Marca / Referencia comercial orientativa (o equivalente)</th><th>Ud.</th></tr></thead>
     <tbody>
      <tr class="grp"><td colspan="4">Zona 1 · Sala de Baterías y Brazo Tejado</td></tr>
-     <tr><td><strong>S1</strong></td><td>Conexión Smart Load + RS485 Deye</td><td>Térmico 2P 25–32 A curva C + Conversor industrial <em>Waveshare USB TO RS232/485 (B)</em>, aislado</td><td>1 kit</td></tr>
+     <tr><td><strong>S1</strong></td><td>Circuito de bombas en LOAD + RS485 Deye</td><td>Térmico 2P 25–32 A curva C + Conversor industrial <em>Waveshare USB TO RS232/485 (B)</em>, aislado</td><td>1 kit</td></tr>
      <tr><td><strong>S2</strong></td><td>Protector sobretensión/subtensión</td><td>Relé supervisor tensión carril DIN 40 A rearmable (<em>Sinotimer SVP-916</em>, corte ajustado a 255 V)</td><td>1</td></tr>
      <tr><td><strong>S3</strong></td><td>2 Diferenciales indep. + IGA control</td><td>1× Dif. 2P 40A 30mA Clase A-SI (<em>Schneider A9R61240</em>, B1) + 1× <strong>Dif. 2P 40A 30mA Tipo F</strong> (<em>Hager CDF240M</em>, P2) + Térmicos motor + 1× Térmico <code>2P 6A</code> (LOAD)</td><td>1 cjto.</td></tr>
      <tr><td><strong>S4</strong></td><td>Medidor potencia/cos φ doble pinza</td><td><em>Shelly Pro EM-50</em> (incluye 2 pinzas 50 A + salida contacto seco 2 A, Ethernet/WiFi DIN)</td><td>1</td></tr>
@@ -225,7 +225,7 @@ tr.grp td{background:#dfe9ec;font-weight:700;color:var(--ink);font-size:14.5px}
    <div>
     <h3>Checklist de pruebas finales de entrega</h3>
     <ul class="acta">
-     <li>☐ 1. <code>GEN</code> sigue activo con batería al 100 % y sol, y corta al 78 %.</li>
+     <li>☐ 1. Con batería por debajo del 80 %, Home Assistant para la bomba; no arranca hasta el 88 %.</li>
      <li>☐ 2. Parada automática por sonda (92 %) y levantando boya (96 %, en el siguiente envío: máx. 10 min).</li>
      <li>☐ 3. Pausa automática al superar casa + bomba los 5,3 kW (10 s).</li>
      <li>☐ 4. Disparo independiente de Dif. 1 y Dif. 2 (sin tumbar el otro pozo).</li>

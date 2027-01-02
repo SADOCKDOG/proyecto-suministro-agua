@@ -18,7 +18,7 @@ const ESCENAS=[...ESC,{n:'Extra: boya del 96 % y rebosadero',
 const DUR=7.5;
 /* Narración: [hasta qué punto del escenario llega (0–1), texto, equipos que intervienen] */
 const NARRA=[
- [[.25,'La batería está al 92 por ciento y el inversor Deye da corriente a las bombas por su salida GEN. El protector vigila que la tensión sea correcta.',['S1','S2']],
+ [[.25,'La batería está al 92 por ciento y Home Assistant autoriza el bombeo. El inversor Deye alimenta las bombas desde su salida LOAD, en un circuito propio. El protector vigila que la tensión sea correcta.',['S1','S2']],
   [.5,'El diferencial 1 y el contactor K1 alimentan la Bomba 1. El contactor K2 queda bloqueado para que no trabajen las dos a la vez.',['S3','S6','B1']],
   [.75,'El agua abre su antirretorno, llega a la Te de unión y sube al depósito pasando por el contador. El segundo antirretorno evita que vuelva hacia el Pozo 2.',['B2','B4','D3']],
   [1,'La sonda envía por radio el nivel y los litros a la antena del tejado, y la central lo recibe todo sin depender de la nube.',['D1','S9','S8']]],
@@ -36,8 +36,8 @@ const NARRA=[
   [1,'La casa sigue teniendo agua, porque baja del depósito por su propio peso.',[]]],
  [[.25,'En la casa se encienden aparatos potentes y el consumo total pasa de 5,3 kilovatios. El medidor EM-50 lo detecta.',['S4']],
   [.495,'La bomba queda en pausa para dar prioridad a la vivienda.',['S5','S6']],
-  [.75,'Más tarde la batería baja del 78 por ciento, y el inversor corta la salida GEN. Las bombas se quedan sin corriente.',['S1']],
-  [1,'El control sigue vivo las 24 horas por la salida LOAD. La central, los Shelly y el receptor de radio no se apagan.',['S3','S4','S5','S8','S9']]],
+  [.75,'Más tarde la batería baja del 80 por ciento. Home Assistant lo lee y mantiene paradas las bombas, para guardar energía para la noche.',['S1','S8']],
+  [1,'El control sigue vivo las 24 horas, en su propio circuito. La central, los Shelly y el receptor de radio no se apagan.',['S3','S4','S5','S8','S9']]],
  [[.3,'La Bomba 1 tiene una fuga a tierra, y salta su diferencial, el número 1.',['B1','S3']],
   [.65,'Cada pozo tiene su propio diferencial. El número 2 sigue conectado y el Pozo 2 puede trabajar.',['S3','S6','P1']],
   [1,'El agua llega por la zanja, y la finca sigue abastecida mientras se repara la Bomba 1.',['P2','Z1','B4']]],
@@ -300,7 +300,7 @@ function pintarPanel(){
 function pintarEstado(){
  if(modo!=='demo'||!D)return;
  const{i,v}=escena(),pct=Math.round(v.n);
- const est=[['Nivel depósito',`${pct} % (${Math.round(v.n*377).toLocaleString('es-ES')} L)`],['Batería Deye',`${v.bat} % (${v.gen?'GEN ON':'GEN OFF'})`],['Tensión GEN',v.gen?`${v.v} V`:'Cortada'],
+ const est=[['Nivel depósito',`${pct} % (${Math.round(v.n*377).toLocaleString('es-ES')} L)`],['Batería Deye',`${v.bat} %${v.bat<80?' (bombeo parado)':''}`],['Tensión bombas',v.gen?`${v.v} V`:'Cortada'],
   ['Medidor EM-50',`${v.kw} kW · cos φ ${v.pf}`],['Bomba 1',v.fuga?'Dif. 1 saltado':v.seco1?'En descanso (vacío)':v.b1?'Bombeando':'En espera'],['Pozo 2 (VFD)',v.p2?`Bombeando (${v.hz} Hz)`:'En espera'],['Selector',v.man]];
  const h=est.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join(''),n=panel.querySelector('[data-est]');
  if(n&&n.innerHTML!==h)n.innerHTML=h;

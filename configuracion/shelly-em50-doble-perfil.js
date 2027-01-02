@@ -6,7 +6,7 @@
  *  2. Detección de trabajo en vacío con DOBLE PERFIL consultando al Shelly Pro 2 qué bomba está activa:
  *     - Bomba 1 (switch:0, motor AC directo): espera 15 s de arranque; corta si P < B1_MIN_W o cos φ < B1_MIN_PF (5 s).
  *     - Pozo 2  (switch:1, variador): espera 60 s de rampa; corta si P < p2MinW (8 s).
- *  3. Distingue «pozo seco» de «sin tensión»: si la potencia es casi nula (GEN cortado por el Deye, diferencial o
+ *  3. Distingue «pozo seco» de «sin tensión»: si la potencia es casi nula (protector de tensión, diferencial o
  *     térmico abierto) apaga la orden, pero NO castiga el pozo con 3 h de descanso.
  *  4. Avisa si hay una bomba en marcha con el selector en MANUAL: ahí no hay protección automática en vacío.
  *  5. Notifica a Home Assistant por webhook local, que aplica el descanso y el relevo.
@@ -31,7 +31,7 @@ let CONFIG = {
   // Por debajo de este consumo no es vacío: no llega corriente a la bomba. Calibrar: debe quedar por
   // debajo del consumo del variador en espera (medirlo con K2 cerrado y el variador parado).
   noPowerW: 4,
-  manualMinW: 100,               // Consumo en GEN sin orden automática = selector en MANUAL
+  manualMinW: 100,               // Consumo de bombas sin orden automática = selector en MANUAL
   manualHoldSec: 15,
 
   // 3. Perfil Pozo 2 (con Variador VFD estándar en rampa suave)
@@ -57,7 +57,7 @@ function nowSec() {
 }
 
 function setGeneralPermit(enable) {
-  // Relé interno de contacto seco (2 A) del Shelly Pro EM-50 en serie con alimentación de mando GEN
+  // Relé interno de contacto seco (2 A) del Shelly Pro EM-50 en serie con el mando automático de los contactores
   Shelly.call("Switch.Set", { id: 0, on: enable });
 }
 
@@ -110,8 +110,8 @@ Timer.set(1000, true, function () {
   state.pollTick = (state.pollTick + 1) % 2;
   if (state.pollTick === 0) pollPro2Status();
 
-  let emCasa = Shelly.getComponentStatus("em1", 0);   // Pinza 0: Salida LOAD (Vivienda)
-  let emBomba = Shelly.getComponentStatus("em1", 1);  // Pinza 1: Salida GEN (Bombas)
+  let emCasa = Shelly.getComponentStatus("em1", 0);   // Pinza A: solo la rama de la vivienda, sin las bombas
+  let emBomba = Shelly.getComponentStatus("em1", 1);  // Pinza B: circuito de bombas (tras el protector de tensión)
   if (!emCasa || !emBomba) return;
 
   let wCasa = Math.abs(emCasa.act_power || 0);

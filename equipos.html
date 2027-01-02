@@ -142,14 +142,14 @@ table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left
 </div>
 <header class="band dark"><div class="in">
  <h1>Esquema completo animado: las 5 zonas, los 28 equipos y todos sus flujos</h1>
- <p>Todo el sistema funcionando a la vez en un único plano interactivo: <strong>reproduce los 8 escenarios</strong> para seguir el agua, los 230 V de fuerza (<code>GEN</code>), el control vivo 24/7 (<code>LOAD</code>), el cable <code>RS485</code> y la radio <code>LoRaWAN 868 MHz</code>, o <strong>pulsa cualquier equipo nuevo</strong> dentro del dibujo para abrir la página de su producto en una ventana nueva. Debajo del dibujo queda su ficha. Con los botones <strong>Esquema 2D</strong>, <strong>Demo 3D</strong> y <strong>Recorrer zonas 3D</strong> cambias el tipo de vista.</p>
+ <p>Todo el sistema funcionando a la vez en un único plano interactivo: <strong>reproduce los 8 escenarios</strong> para seguir el agua, los 230 V de las bombas y el control 24/7 (ambos desde <code>LOAD</code>, en circuitos separados), el cable <code>RS485</code> y la radio <code>LoRaWAN 868 MHz</code>, o <strong>pulsa cualquier equipo nuevo</strong> dentro del dibujo para abrir la página de su producto en una ventana nueva. Debajo del dibujo queda su ficha. Con los botones <strong>Esquema 2D</strong>, <strong>Demo 3D</strong> y <strong>Recorrer zonas 3D</strong> cambias el tipo de vista.</p>
 
  <div class="master" id="master" data-vista="2d">
   <div class="m-top">
    <div class="leyenda" aria-label="Leyenda de flujos">
     <span><i style="background:#0b72b5"></i>Impulsión agua PN16</span>
     <span><i style="background:#6d98ab"></i>Bajada gravedad PVC</span>
-    <span><i style="background:#d9480f"></i>Fuerza bombas 230 V (GEN)</span>
+    <span><i style="background:#d9480f"></i>Fuerza bombas 230 V (LOAD)</span>
     <span><i style="background:#0284c7"></i>Control 24/7 (LOAD)</span>
     <span><i style="background:#6b3fb5"></i>LoRaWAN 868 MHz y pulsos</span>
     <span><i style="background:#1b7a43"></i>RS485 / Tierra PE</span>
@@ -252,16 +252,16 @@ const EQ=[
   d:'Último seguro mecánico pasivo: evacúa al exterior cualquier exceso por encima del 98 % sin dañar la estructura del depósito.'},
 
  // ZONA S: Sala de baterías y tejado (9)
- {id:'S1',z:'Sala de baterías y tejado (639 m)',n:'Salida Smart Load + enlace RS485',m:'Deye GEN (ON 88–90 % / OFF 78 %, Power 0 W) + USB-RS485 aislado',q:'Inversor actual + 1 cable',x:210,y:262,hx:36,hy:196,hw:176,hh:112,
-  d:'Fijar Power = 0 W evita que el Deye apague GEN cuando la batería llega al 100 % y recorta placas. El conversor aislado USB-RS485 lee batería, sol y carga cada 5 s en local sin nube.'},
+ {id:'S1',z:'Sala de baterías y tejado (639 m)',n:'Salida LOAD + enlace RS485',m:'Deye LOAD: casa, bombas y control en circuitos separados + USB-RS485 aislado',q:'Inversor actual + 1 cable',x:210,y:262,hx:36,hy:196,hw:176,hh:112,
+  d:'LOAD alimenta la casa y las bombas; el puerto GEN queda para el grupo electrógeno. Home Assistant para las bombas si la batería baja del 80 %. El conversor aislado USB-RS485 lee batería, sol y carga cada 5 s en local sin nube.'},
  {id:'S2',z:'Sala de baterías y tejado (639 m)',n:'Protector de sobretensión y subtensión',m:'40 A carril DIN ajustable (~255 V / 190 V), rearme auto',q:'1',x:300,y:222,hx:294,hy:220,hw:88,hh:68,
   d:'Corta por hardware toda la fuerza de bombas si la tensión supera ~255 V o cae en exceso, rearmando automáticamente cuando se estabiliza.'},
  {id:'S3',z:'Sala de baterías y tejado (639 m)',n:'Dos diferenciales indep. + térmico 2P 6A LOAD',m:'Dif. 1 (30 mA A-SI Bomba 1) + Dif. 2 (30 mA Tipo F Pozo 2) + 2P 6A',q:'1 conjunto',x:420,y:190,hx:414,hy:188,hw:152,hh:146,
   d:'Independiza eléctricamente los dos pozos: una derivación a tierra en uno jamás deja sin agua al otro. El Tipo F soporta el variador + 185 m de cable, y el 2P 6A mantiene vivo el control 24/7 desde LOAD.'},
- {id:'S4',z:'Sala de baterías y tejado (639 m)',n:'Medidor 24/7 con doble perfil de vacío',m:'Shelly Pro EM-50 con 2 pinzas (casa LOAD y bombas GEN)',q:'1',x:450,y:394,hx:386,hy:394,hw:128,hh:76,
+ {id:'S4',z:'Sala de baterías y tejado (639 m)',n:'Medidor 24/7 con doble perfil de vacío',m:'Shelly Pro EM-50 con 2 pinzas (una en la rama de la casa y otra en la de bombas)',q:'1',x:450,y:394,hx:386,hy:394,hw:128,hh:76,
   d:'Alimentado 24/7 desde LOAD. Pausa el bombeo si casa + bomba superan 5,3 kW, y aplica vacío adaptado: potencia + cos φ tras 15 s en Bomba 1 y margen de 60 s de rampa suave en Pozo 2.'},
- {id:'S5',z:'Sala de baterías y tejado (639 m)',n:'Selector de bomba con caducidad',m:'Shelly Pro 2 (contactos secos sobre fase GEN, auto-off 25 min)',q:'1',x:580,y:394,hx:524,hy:394,hw:114,hh:76,
-  d:'Conmuta qué contactor recibe fase de GEN sin mezclarla con LOAD. Si la central o la radio fallasen, su temporizador interno apaga la bomba antes de 25 minutos.'},
+ {id:'S5',z:'Sala de baterías y tejado (639 m)',n:'Selector de bomba con caducidad',m:'Shelly Pro 2 (contactos secos, auto-off 25 min)',q:'1',x:580,y:394,hx:524,hy:394,hw:114,hh:76,
+  d:'Elige qué contactor recibe la orden de marcha. Si la central o la radio fallasen, su temporizador interno apaga la bomba antes de 25 minutos.'},
  {id:'S6',z:'Sala de baterías y tejado (639 m)',n:'Contactores de motor con bloqueo NC',m:'2 × Contactor 25 A carril DIN con contactos auxiliares NC cruzados',q:'2',x:600,y:190,hx:592,hy:188,hw:120,hh:146,
   d:'Soportan el arranque de los motores. La bobina de K1 pasa por el contacto cerrado (NC) de K2 y viceversa: es físicamente imposible que entren las dos bombas a la vez.'},
  {id:'S7',z:'Sala de baterías y tejado (639 m)',n:'Conmutador manual de 4 posiciones',m:'Rotativo en tapa: 0 — AUTO — MAN B1 — MAN P2',q:'1',x:706,y:394,hx:648,hy:394,hw:118,hh:76,
@@ -316,7 +316,7 @@ const WEB={
  D1:[['Dragino PS-LB-I5','https://www.dragino.com/products/ps-lb-ls','Página de la serie PS-LB/LS: elegir la sonda I5 (0–5 m) y banda EU868']],
  D2:[['Gems Sensors LS-3','https://www.gemssensors.com/products/LS-3','Página de la serie: pedir inox, contacto NC (normalmente cerrado) y versión para agua potable']],
  D3:[['Zenner MTK-N DN32 (1¼")','https://zenner.com/es/products/hwz_mtk-2/','Pedir la versión con emisor Reed de 10 L por pulso (la estándar es de 100 L) y certificado MID']],
- S1:[['Waveshare USB TO RS232/485 (B)','https://www.waveshare.com/usb-to-rs232-485-b.htm','Conversor aislado; la salida Smart Load ya forma parte del inversor']],
+ S1:[['Waveshare USB TO RS232/485 (B)','https://www.waveshare.com/usb-to-rs232-485-b.htm','Conversor aislado; la salida LOAD ya forma parte del inversor']],
  S2:[['Sinotimer SVP-916 (40 A)','https://sinotimer.net/sinotimer-svp916-multiple-current-40a-63a-80a-230v-ac-adjustable-voltage-protector-auto-recover-over-under-voltage-limit-current-protection-relay/','Elegir la versión de 230 V y 40 A']],
  S3:[['Schneider A9R61240 (Dif. 1, A-SI)','https://www.se.com/es/es/product/A9R61240/interruptor-diferencial-acti9-iid-2p-40a-30ma-asi/',''],['Hager CDF240M (Dif. 2, Tipo F)','https://hager.com/es/catalogo/producto/cdf240m-diferencial-2p-40a-30ma-tipo-f','']],
  S4:[['Shelly Pro EM-50','https://www.shelly.com/es/products/shelly-pro-em-50','']],
@@ -344,7 +344,7 @@ const enlaces=id=>WEB[id]?WEB[id].map(([ref,u,nota])=>`<li><a href="${u}" target
 
 const ESC=[
  {n:'Llenado solar con Bomba 1',
-  x:'Batería al 92 % (Smart Load GEN activo a 0 W y lectura RS485 cada 5 s). K1 alimenta Bomba 1, el 2.º antirretorno aísla la zanja del Pozo 2, el agua sube por el contador potable 1¼" y la sonda PS-LB-I5 transmite nivel y litros a la antena del tejado.',
+  x:'Batería al 92 % (Home Assistant la lee por RS485 y autoriza el bombeo). K1 alimenta Bomba 1, el 2.º antirretorno aísla la zanja del Pozo 2, el agua sube por el contador potable 1¼" y la sonda PS-LB-I5 transmite nivel y litros a la antena del tejado.',
   f:p=>({n:75+p*7,bat:92,kw:'1,7',pf:'0,91',v:231,gen:1,b1:1,p2:0,casa:1,rad:1,man:'AUTO',hz:0,fuga:0,aliv:0,reb:0})},
  {n:'Turno del Pozo 2 (Zanja + VFD)',
   x:'Conmuta a K2 (K1 bloqueado por NC). Los 230 V viajan por Dif. 2 Tipo F y el cable RV-K 3G6 de la zanja hasta el VFD IP65, que acelera en rampa suave (0 → 50 Hz). El agua cruza los 188 m PE100, abre el 2.º antirretorno en la Unión y sube al depósito.',
@@ -355,9 +355,9 @@ const ESC=[
  {n:'Corte por depósito lleno (92 % / boya 96 %)',
   x:'Al alcanzar el 92 % (o si la boya en IN2 sube al 96 %), la sonda PS-LB-I5 envía paquete por radio a la antena del tejado. Home Assistant abre Shelly Pro 2, detiene la bomba y avisa al móvil. El agua sigue bajando a casa por gravedad.',
   f:p=>p<.35?{n:91+p*3,bat:95,kw:'1,6',pf:'0,95',v:231,gen:1,b1:0,p2:1,casa:1,rad:1,man:'AUTO',hz:50}:{n:92,bat:95,kw:'0,4',pf:'—',v:232,gen:1,b1:0,p2:0,casa:1,rad:1,man:'AUTO',hz:0,av:'Depósito lleno (92 %): bomba parada y aviso enviado'}},
- {n:'Prioridad casa (>5,3 kW) y reserva 78 %',
-  x:'Si en la vivienda se encienden cargas fuertes (>5,3 kW totales) o la batería baja al 78 % al caer la tarde, se corta la fuerza GEN de bombas, pero el circuito azul LOAD 2P 6A + Mini-SAI 12 V mantiene vivos 24/7 los Shelly, la central y el gateway.',
-  f:p=>p<.5?{n:86,bat:89,kw:'5,5',pf:'—',v:229,gen:1,b1:0,p2:0,casa:1,rad:0,man:'AUTO',hz:0,av:'Consumo casa >5,3 kW: bomba en pausa (prioridad vivienda)'}:{n:85,bat:77,kw:'0,5',pf:'—',v:231,gen:0,noche:1,b1:0,p2:0,casa:1,rad:1,man:'AUTO',hz:0,av:'Batería al 77 %: GEN cortado · Control LOAD 24/7 sigue vivo'}},
+ {n:'Prioridad casa (>5,3 kW) y reserva 80 %',
+  x:'Si en la vivienda se encienden cargas fuertes (>5,3 kW totales) o la batería baja del 80 % al caer la tarde, la bomba se para. El circuito azul de control 2P 6A + Mini-SAI mantiene vivos 24/7 los Shelly, la central y el gateway.',
+  f:p=>p<.5?{n:86,bat:89,kw:'5,5',pf:'—',v:229,gen:1,b1:0,p2:0,casa:1,rad:0,man:'AUTO',hz:0,av:'Consumo casa >5,3 kW: bomba en pausa (prioridad vivienda)'}:{n:85,bat:79,kw:'0,5',pf:'—',v:231,gen:1,noche:1,b1:0,p2:0,casa:1,rad:1,man:'AUTO',hz:0,av:'Batería por debajo del 80 %: Home Assistant para el bombeo'}},
  {n:'Fuga a tierra en Bomba 1 → Redundancia',
   x:'Una derivación a tierra en la Bomba 1 dispara únicamente su Diferencial 1 (A-SI). Gracias al doble diferencial independiente, el Diferencial 2 (Tipo F) mantiene operativo el Pozo 2 y la finca no se queda sin agua.',
   f:p=>({n:78+p*6,bat:90,kw:'1,6',pf:'0,96',v:230,gen:1,b1:0,p2:1,casa:1,rad:1,man:'AUTO',hz:50,fuga:1,av:'Dif. 1 disparado en Bomba 1 · Pozo 2 sigue abasteciendo'})},
@@ -386,8 +386,8 @@ function buildMasterSVG(){
   agSub:'M1162 542V430H838V208H854 M930 208H968',
   // Agua gravedad Depósito -> pasillo central x=812 -> Arqueta -> pasillo x=794 -> Vivienda (sin cruzar ningún título ni cuadro)
   agGrav:'M1020 330V358H812V614H784 M784 638H794V124H772',
-  // Fuerza 230 V GEN común -> ramas K1 (Bomba 1) y K2 (Zanja -> VFD -> Pozo 2)
-  genCom:'M210 256H402',
+  // Fuerza 230 V común, desde LOAD -> ramas K1 (Bomba 1) y K2 (Zanja -> VFD -> Pozo 2)
+  genCom:'M210 218H232V256H402',
   genR1:'M402 256V216H710',
   genB1:'M710 216H802V788H899',
   genR2:'M402 256V304H710',
@@ -482,7 +482,7 @@ function buildMasterSVG(){
 
  s+=r(38,198,172,108,'#d4dde0','#7b8c92',9,3)+r(50,214,82,42,'#1c2629','#0a3d4d',4,1.5)
    +tx(91,233,'Deye 6 kW',{c:'#fff',w:700,s:13})+tx(91,248,'Aislado',{c:'#9fdcf2',s:10.5})
-   +tx(202,214,'LOAD',{a:'end',s:10.5,w:700,c:C.ctrl})+tx(202,252,'GEN',{a:'end',s:10.5,w:700,c:C.luz})+tx(202,286,'RS485',{a:'end',s:10,w:700,c:C.ok})
+   +tx(202,214,'LOAD',{a:'end',s:10.5,w:700,c:C.ctrl})+r(44,264,112,34,'#eef3f4','#7b8c92',5,1.5)+tx(100,278,'GEN: entrada',{s:10.5,w:700})+tx(100,291,'grupo electrógeno',{s:10})+tx(202,286,'RS485',{a:'end',s:10,w:700,c:C.ok})
    +r(38,324,172,68,'#d4dde0','#7b8c92',9,3)+r(50,350,148,24,'#fff','#7b8c92',4,1.5)
    +`<rect id="bat-fill" x="53" y="353" width="130" height="18" rx="2" fill="${C.ok}"/>`
    +`<text id="bat-txt" x="124" y="366" text-anchor="middle" font-size="12" font-weight="700" fill="#12262d">92 % · 30 kWh</text>`
@@ -499,7 +499,7 @@ function buildMasterSVG(){
 
  // Envolvente Cuadro Único (x=284..774, y=156..494)
  s+=r(284,156,490,338,'#ffffff',C.deep,10,3)
-   +tx(298,175,'CUADRO ÚNICO (Doble alimentación: Control LOAD 24/7 · Fuerza GEN)',{a:'start',s:11.8,w:700,c:C.deep})
+   +tx(298,175,'CUADRO ÚNICO (desde LOAD: circuito de control y circuito de bombas)',{a:'start',s:11.8,w:700,c:C.deep})
    // S2 Protector V
    +`<rect id="box-s2" x="296" y="222" width="84" height="66" rx="6" fill="#fff" stroke="#4d6168" stroke-width="2.5"/>`
    +tx(338,248,'Protector V',{w:700,s:12})+`<text id="txt-v" x="338" y="268" text-anchor="middle" font-size="12" font-weight="700" fill="${C.ok}">231 V OK</text>`
@@ -520,7 +520,7 @@ function buildMasterSVG(){
    // Fila inferior Control LOAD 24/7
    +r(296,396,78,72,'#e8f4fb',C.ctrl,6,2)+tx(335,424,'Térmico',{w:700,s:11.5,c:C.deep})+tx(335,440,'2P 6A',{w:700,s:12,c:C.ctrl})+tx(335,456,'LOAD 24/7',{s:10,c:C.mut})
    +r(388,396,124,72,'#fff',C.mor,6,2.5)+tx(450,420,'Shelly Pro EM-50',{w:700,s:12})+`<text id="txt-em" x="450" y="438" text-anchor="middle" font-size="11.2" font-weight="700" fill="${C.ok}">1,7 kW · cos φ 0,91</text>`+tx(450,455,'Doble perfil vacío',{s:10,c:C.mut})
-   +r(524,396,112,72,'#fff',C.mor,6,2.5)+tx(580,420,'Shelly Pro 2',{w:700,s:12})+tx(580,438,'Contacto seco GEN',{s:10.5,c:C.mor,w:600})+tx(580,455,'Caduca a 25 min',{s:10,c:C.mut})
+   +r(524,396,112,72,'#fff',C.mor,6,2.5)+tx(580,420,'Shelly Pro 2',{w:700,s:12})+tx(580,438,'Contactos secos',{s:10.5,c:C.mor,w:600})+tx(580,455,'Caduca a 25 min',{s:10,c:C.mut})
    +r(648,396,114,72,'#fff','#4d6168',6,2.5)+tx(705,418,'Selector 4 pos.',{w:700,s:12})+`<text id="txt-sel" x="705" y="438" text-anchor="middle" font-size="12" font-weight="700" fill="${C.agua}">AUTO</text>`+tx(705,455,'0 · Auto · M1 · M2',{s:10,c:C.mut});
 
  // --- ZONA 2: Depósito (0 W, sin solape con título) ---
@@ -643,7 +643,7 @@ function renderFrame(){
  $('dep-boya').setAttribute('fill',v.n>=95?C.err:C.luz);
 
  const bw=Math.round(142*v.bat/100);
- $('bat-fill').setAttribute('width',bw);$('bat-fill').setAttribute('fill',v.bat<=78?C.luz:C.ok);
+ $('bat-fill').setAttribute('width',bw);$('bat-fill').setAttribute('fill',v.bat<80?C.luz:C.ok);
  $('bat-txt').textContent=`${v.bat} % · 30 kWh`;
  $('g-sol').setAttribute('opacity',v.noche?.3:1);
 
@@ -732,7 +732,7 @@ function renderFrame(){
 
  const st=[
   ['Nivel depósito',`${pct} % (${lit.toLocaleString('es-ES')} L)`],
-  ['Batería Deye',`${v.bat} % (${v.gen?'GEN ON':'GEN OFF'})`],
+  ['Batería Deye',`${v.bat} %${v.bat<80?' (bombeo parado)':''}`],
   ['Control 24/7 LOAD','Activo (+Mini-SAI 12V)'],
   ['Medidor EM-50',`${v.kw} kW`],
   ['Bomba 1',v.fuga?'Dif. 1 saltado':v.seco1?'En descanso (vacío)':v.b1?'Bombeando (33 L/min)':'En espera'],

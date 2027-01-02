@@ -18,13 +18,9 @@ Esta carpeta contiene la programación lista para cargar en los equipos del cuad
 
 > **¿Primera vez con Home Assistant?** Sigue la [guía paso a paso](https://sadockdog.github.io/proyecto-suministro-agua/guia-home-assistant.html).
 
-### 1. Inversor Deye (`SUN-6K-SG04LP1-EU`)
-1. En pantalla del Deye → **Gen Port Use** → seleccionar **`SmartLoad Output`**:
-   - `ON`: **`88 %`** (o `90 %`)
-   - `OFF`: **`78 %`**
-   - `Solar Power`: **`0 W`** *(o el valor mínimo que admita el firmware, ej. `100 W`, para evitar falsos cortes cuando el MPPT recorta producción al llegar la batería al 100 %)*.
-   - `off grid immediately off` (si aparece): **Desmarcado**.
-2. Conectar el conversor aislado **USB-RS485** entre el puerto RJ45 **Modbus** del Deye (pin 1 = `B`, pin 2 = `A`, pin 3 = `GND`, según el manual SG04LP1) y un puerto USB de `Home Assistant Green`. **No desconectar el RJ45 de la batería, que es otro.** Ver el [conexionado](https://sadockdog.github.io/proyecto-suministro-agua/conexionado.html). Poner en el YAML el nombre que aparece en `/dev/serial/by-id/` y comprobar que batería, tensión, consumo y placas coinciden con la pantalla.
+### 1. Inversor Deye (`SUN-6K-SG05LP1-EU-AM2-P`)
+1. **No cambiar el puerto `GEN`:** se queda como *Generator Input* para el grupo electrógeno. Las bombas se alimentan desde `LOAD`, en un circuito propio, y el corte por batería baja lo hace Home Assistant (arranca con `≥ 88 %` y para por debajo del `80 %`).
+2. Conectar el conversor aislado **USB-RS485** entre el puerto RJ45 **Modbus** del Deye (pin 1 = `B`, pin 2 = `A`, pin 3 = `GND`, según el manual SG05LP1; el manual lo llama «reservado», pero otros usuarios con este mismo modelo lo leen así, con dirección 1 y 9600 8N1) y un puerto USB de `Home Assistant Green`. **No desconectar el RJ45 de la batería, que es otro.** Ver el [conexionado](https://sadockdog.github.io/proyecto-suministro-agua/conexionado.html). Poner en el YAML el nombre que aparece en `/dev/serial/by-id/` y comprobar que batería, tensión, consumo y placas coinciden con la pantalla.
 
 ### 2. Sonda unificada `Dragino PS-LB-I5` + Contador potable `1¼" MID` + Boya
 1. Cablear el emisor Reed del contador de agua potable `1¼" (DN32)` (`1 pulso = 10 L`) entre **`GPIO_EXTI`** y **`GND`** de la bornera interna del `PS-LB-I5`.
@@ -48,8 +44,8 @@ Esta carpeta contiene la programación lista para cargar en los equipos del cuad
 
 ### 4. `Shelly Pro 2` y `Shelly Pro EM-50`
 1. Asignar IP fija en la red local:
-   - `Shelly Pro EM-50`: `192.168.1.60` (`Pinza 0` en fase salida `LOAD` casa; `Pinza 1` en fase común `GEN` bombas).
-   - `Shelly Pro 2`: `192.168.1.61` (`Output 0` → bobina `K1` Bomba 1; `Output 1` → bobina `K2` Pozo 2, siempre con fase de `GEN`).
+   - `Shelly Pro EM-50`: `192.168.1.60` (pinza `A` en la fase de la rama de la casa, **después del reparto**; pinza `B` en la fase del circuito de bombas). Si la pinza `A` abrazara toda la salida `LOAD`, contaría la bomba dos veces.
+   - `Shelly Pro 2`: `192.168.1.61` (`Output 0` → bobina `K1` Bomba 1; `Output 1` → bobina `K2` Pozo 2, siempre con la fase del mando de bombas).
    - Comprobar en Home Assistant que los interruptores se llaman como en el YAML (`switch.shelly_pro_2_switch_0`, `switch.shelly_pro_2_switch_1` y `switch.shelly_pro_em_50_switch_0`).
 2. En `Shelly Pro 2`, activar seguridad de caducidad autónoma (*Auto-OFF Timer*) en ambos canales a **`1500` segundos (25 minutos)** desde su interfaz web (*Timers → Auto OFF → 1500 s*), como respaldo de la caducidad que ya lleva cada orden.
 3. En `Shelly Pro EM-50` → *Scripts* → pegar [`shelly-em50-doble-perfil.js`](shelly-em50-doble-perfil.js), ajustar `b1MinW` y `b1MinPf` tras medir la Bomba 1 bombeando agua real `p2MinW` tras medir el Pozo 2 con agua, y `noPowerW` tras medir el variador en espera, marcar *Run on startup* y pulsar *Start*.
@@ -64,6 +60,6 @@ Esta carpeta contiene la programación lista para cargar en los equipos del cuad
 4. **Boya:** levantarla y desconectar un hilo. En ambos casos debe parar en el siguiente envío (10 min como máximo).
 5. **Sin corriente:** abrir el diferencial de la bomba en marcha. Debe avisar «no recibe corriente», no «sin agua».
 6. **Variador:** poner `P-30 = Auto-0` y comprobar que arranca solo al recibir corriente. El Optidrive E3 no detecta pozo seco, así que `p2MinW` es su única protección en vacío. Después, medir su consumo. `noPowerW` (4 W) debe quedar por debajo; si no se distingue, un fallo de corriente y un pozo seco darían el mismo aviso.
-7. **Modo manual:** no hay corte por pozo seco, depósito lleno ni consumo de la casa. Usarlo con vigilancia.
+7. **Modo manual:** no hay corte por pozo seco, depósito lleno, batería baja ni consumo de la casa. Usarlo con vigilancia.
 
 Los litros por pozo son aproximados en cada relevo: el depósito envía cada 10 min, así que hasta 10 min de caudal pueden apuntarse al otro pozo.

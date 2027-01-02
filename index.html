@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agua en la finca — Solución definitiva mejorada</title>
-<meta name="description" content="Proyecto interactivo mejorado para automatizar dos pozos y un depósito de 37.700 L con inversor Deye: cuadro único con doble diferencial, Smart Load sin bloqueo, contador potable unificado y variador estándar.">
+<meta name="description" content="Proyecto interactivo mejorado para automatizar dos pozos y un depósito de 37.700 L con inversor Deye: cuadro único con doble diferencial, lectura del Deye, contador potable unificado y variador estándar.">
 <style>
 :root{color-scheme:light;--deep:#0a3d4d;--deep2:#0f5366;--agua:#0b72b5;--luz:#d9480f;--ink:#12262d;--mut:#4d6168;--line:#d3dcde;--soft:#f1f5f4;--ok:#1b7a43;--mor:#6b3fb5;--tit:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -132,7 +132,7 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
  </div>
 </div></header>
 
-<nav aria-label="Secciones"><a href="#hoy">Hoy</a><a href="#asi">Cómo funcionará</a><a href="#mejoras">7 mejoras</a><a href="equipos.html">Esquema 28 equipos</a><a href="#empieza">Smart Load</a><a href="#cuadrosec">Cuadro animado</a><a href="#solucion">Tubería</a><a href="#pozo2">Pozo 2</a><a href="#instalador">Instalador</a><a href="instalador.html">Pliego A4 PDF</a><a href="#dinero">Presupuesto</a><a href="#campo">Hoja de campo</a><a href="#fuentes">Fuentes</a></nav>
+<nav aria-label="Secciones"><a href="#hoy">Hoy</a><a href="#asi">Cómo funcionará</a><a href="#mejoras">7 mejoras</a><a href="equipos.html">Esquema 28 equipos</a><a href="#empieza">Inversor</a><a href="#cuadrosec">Cuadro animado</a><a href="#solucion">Tubería</a><a href="#pozo2">Pozo 2</a><a href="#instalador">Instalador</a><a href="instalador.html">Pliego A4 PDF</a><a href="#dinero">Presupuesto</a><a href="#campo">Hoja de campo</a><a href="#fuentes">Fuentes</a></nav>
 
 <section class="band" id="hoy"><div class="in">
  <h2>Así funciona hoy</h2>
@@ -145,7 +145,7 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
  <p>Los tres primeros pasos muestran el llenado normal con excedente solar. Los cinco siguientes, cada una de las protecciones automáticas.</p>
  <div class="anim" id="anim-nuevo"></div>
  <div class="cols">
-  <p><strong>El Deye autoriza sin bloquearse.</strong> <code>Smart Load</code> (88/78 %, 0 W) corta la fuerza por batería baja sin falsos apagones cuando el inversor recorta placas al 100 %, apoyado por lectura local RS485.</p>
+  <p><strong>La batería manda.</strong> Home Assistant lee el Deye por RS485: solo bombea con batería ≥ 88 % y sol, y para por debajo del 80 % para guardar la noche.</p>
   <p><strong>El cuadro nunca queda ciego.</strong> Los Shelly y la central viven 24/7 desde <code>LOAD</code> (+ Mini-SAI 12 V), con dos diferenciales independientes y detección de vacío adaptada a cada bomba.</p>
   <p><strong>El depósito usa una sola radio.</strong> Un contador sanitario de latón 1¼" y la boya se conectan directamente a la sonda <code>PS-LB-I5</code>, recibida por antena exterior en el tejado.</p>
  </div>
@@ -164,38 +164,37 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
 </div></section>
 
 <section class="band soft" id="empieza"><div class="in">
- <h2>Empieza por aquí: Smart Load bien ajustado + cable RS485 local</h2>
+ <h2>Empieza por aquí: cada cosa en su borne del inversor</h2>
  <div class="two">
-  <div><p>Tu inversor es, por aspecto y características, el <strong>SUN-6K-SG04LP1-EU</strong>. Su borne <code>GEN</code> puede trabajar como salida <strong>Smart Load</strong> gobernada por la batería, pero en una instalación <strong>aislada</strong> hay una trampa habitual que hemos corregido:</p>
+  <div><p>Tu inversor es el <strong>SUN-6K-SG05LP1-EU-AM2-P</strong>, confirmado en su etiqueta. Las bombas se alimentan desde <code>LOAD</code>, porque <code>GEN</code> lo ocupa el grupo electrógeno y el Deye no admite las dos cosas a la vez en ese borne.</p>
    <ul>
-    <li><strong>Por qué NO poner <code>Power = 500 W</code>:</strong> cuando la batería llega al 100 % y las bombas están paradas, el Deye frena los paneles al consumo de la casa (a veces 200–300 W). Con un mínimo de 500 W, el inversor cree que se fue el sol y <strong>apaga <code>GEN</code> a mediodía</strong> o ante cualquier nube de 10 segundos.</li>
-    <li><strong>Ajuste correcto en aislada (<code>Power = 0 W</code>, <code>ON 88–90 %</code>, <code>OFF 78 %</code>):</strong> si tu batería de 30 kWh alcanza el 90 %, ya estás en excedente solar real; si la tarde se nubla, como mucho cede un pequeño colchón y corta con el 78 % intacto para la noche.</li>
-    <li><strong>Lectura directa <code>USB-RS485</code> (~20–30 €):</strong> un cable aislado entre el puerto Modbus del Deye y Home Assistant lee batería, placas y consumo cada 5 segundos sin nube ni WiFi.</li>
+    <li><strong>Un circuito propio para las bombas:</strong> sale de <code>LOAD</code> antes del cuadro de la casa, con sus protecciones. Casa y bomba comparten los 6 kW del inversor, y el Shelly Pro EM-50 pausa el bombeo si pasan de 5,3 kW.</li>
+    <li><strong>La reserva de batería la cuida Home Assistant:</strong> arranca con 88 % o más, con sol, y para por debajo del 80 %. Si la central fallase, la bomba se para sola antes de 25 minutos.</li>
+    <li><strong>Lectura directa <code>USB-RS485</code> (~20–30 €):</strong> un cable aislado entre el puerto Modbus del Deye y Home Assistant lee batería, placas y consumo cada 5 segundos, sin nube ni WiFi.</li>
    </ul></div>
-  <div><div class="scroll" tabindex="0" role="region" aria-label="Ajustes recomendados en Gen Port Use"><table><thead><tr><th>Ajuste en «Gen Port Use»</th><th>Valor mejorado</th></tr></thead><tbody>
-   <tr><td>Modo</td><td>SmartLoad Output</td></tr>
-   <tr><td>Power (umbral PV mínimo)</td><td><strong>0 W</strong> (o mín. permitido, 100 W)</td></tr>
-   <tr><td>ON (batería para habilitar)</td><td>88 – 90 %</td></tr>
-   <tr><td>OFF (batería para cortar)</td><td>78 %</td></tr>
-   <tr><td>off grid immediately off, si aparece</td><td><strong>Sin marcar</strong></td></tr></tbody></table></div>
-   <p class="note" style="margin-top:12px">La casilla <em>off grid immediately off</em> existe en firmwares recientes y apagaría la salida al no detectar red pública (que es tu estado permanente). Mantenerla siempre desmarcada.</p>
-   <p class="note" style="margin-top:12px"><strong>Telemetría local:</strong> conectar el conversor USB-RS485 con aislamiento galvánico al puerto RS485/Modbus del Deye evita depender de registradores WiFi Solarman que pueden bloquear consultas locales tras actualizarse.</p></div>
+  <div><div class="scroll" tabindex="0" role="region" aria-label="Uso de cada borne del inversor"><table><thead><tr><th>Borne del Deye</th><th>Para qué se usa</th></tr></thead><tbody>
+   <tr><td><code>LOAD</code></td><td><strong>Casa, bombas y control</strong>, en circuitos separados</td></tr>
+   <tr><td><code>GEN</code></td><td>Solo el grupo electrógeno, sin cambiar su ajuste</td></tr>
+   <tr><td><code>GRID</code></td><td>Sin uso</td></tr>
+   <tr><td>Puerto Modbus</td><td>Lectura desde Home Assistant</td></tr></tbody></table></div>
+   <p class="note" style="margin-top:12px"><strong>Antes de tocar nada:</strong> el instalador debe abrir el inversor y confirmar qué cables hay hoy en <code>GEN</code> y en <code>LOAD</code>. En las fotos, todo el cableado entra por el pasacables de <code>GEN</code>.</p>
+   <p class="note" style="margin-top:12px"><strong>En modo manual</strong> nada para la bomba por batería baja: hay que vigilarla.</p></div>
  </div>
 </div></section>
 
 <section class="band" id="cuadrosec"><div class="in">
  <h2>Esquema interactivo del cuadro único en la sala de baterías</h2>
- <p>Pulsa cada situación para ver cómo circula la corriente entre <code>LOAD</code> (control 24/7) y <code>GEN</code> (fuerza de bombas), y cómo responden los dos diferenciales independientes y el bloqueo cruzado:</p>
+ <p>Pulsa cada situación para ver cómo circula la corriente desde <code>LOAD</code> por el circuito de control y el de bombas, y cómo responden los dos diferenciales independientes y el bloqueo cruzado:</p>
  <div class="c-box">
   <div class="c-tabs" id="ctabs" role="group" aria-label="Escenarios del cuadro eléctrico"></div>
   <div class="scroll" tabindex="0" role="region" aria-label="Esquema eléctrico animado del cuadro mejorado"><svg id="cuadro" viewBox="0 0 1040 465" style="min-width:860px;width:100%" role="img" aria-label="Esquema animado del cuadro único con doble diferencial, control 24/7 y selector de 4 posiciones"></svg></div>
   <div class="c-cap" id="ccap" aria-live="polite"></div>
  </div>
  <div class="two">
-  <p><strong>Control siempre vivo y doble perfil de vacío.</strong> Alimentados desde <code>LOAD</code>, los Shelly miden la casa día y noche. Sus contactos secos cortan únicamente la fase de <code>GEN</code>, aplicando cos φ en la Bomba 1 (15 s) y margen de rampa suave de 60 s en el Pozo 2.</p>
+  <p><strong>Control siempre vivo y doble perfil de vacío.</strong> Con su propio circuito, los Shelly miden la casa día y noche. Sus contactos secos mandan sobre los contactores, aplicando cos φ en la Bomba 1 (15 s) y margen de rampa suave de 60 s en el Pozo 2.</p>
   <p><strong>Redundancia real entre pozos.</strong> Dos diferenciales independientes (Tipo F en Pozo 2) impiden que una fuga en un pozo apague el otro. El conmutador <code>0 / Auto / Man B1 / Man P2</code> pasa siempre por el bloqueo cruzado NC de los contactores.</p>
  </div>
- <p class="note">Esquema funcional de principio. Etiquetar en tapa: «Doble alimentación: Circuito Control LOAD (6 A) y Circuito Fuerza GEN». Revisión, secciones internas y boletín por instalador eléctrico autorizado.</p>
+ <p class="note">Esquema funcional de principio. Etiquetar en tapa: «Dos circuitos desde LOAD: control (6 A) y bombas». Revisión, secciones internas y boletín por instalador eléctrico autorizado.</p>
 </div></section>
 
 <section class="band soft" id="solucion"><div class="in">
@@ -223,14 +222,14 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
   <div>
    <h3>Cuándo arranca una bomba</h3>
    <ol>
-    <li>El Deye tiene activa <code>Smart Load</code> (batería ≥ 88–90 %).</li>
+    <li>La batería está al 88 % o más, y hay sol.</li>
     <li>El depósito baja del 75 % (28.300 L).</li>
     <li>La casa deja margen suficiente debajo de los 6 kW del inversor.</li>
     <li>La otra bomba lleva parada al menos 2 minutos.</li></ol>
    <h3 style="margin-top:22px">Cuándo se para sola</h3>
    <ul>
     <li>Depósito al 92 % (sonda), o al 96 % (boya en <code>IN2</code> de la misma sonda).</li>
-    <li>Batería al 78 % (el Deye corta <code>GEN</code> y guarda la noche).</li>
+    <li>Batería por debajo del 80 % (Home Assistant para y guarda la noche).</li>
     <li>Casa + bomba superan 5,3 kW durante 10 s (<code>Shelly Pro EM-50</code>).</li>
     <li>Sobretensión (> 255 V) o disparo del diferencial propio de ese pozo.</li>
     <li>Trabajo en vacío (por cos φ / potencia en Bomba 1 o parada del VFD en Pozo 2): descansa 3 h y entra el otro pozo.</li></ul>
@@ -239,7 +238,7 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
  <div class="two">
   <svg id="sol" viewBox="0 0 560 330" role="img" aria-label="Producción solar del 31 de diciembre: sube a 4,7 kW y cae a casi cero hacia las 14 horas"></svg>
   <div><h3>Aprovechar el sol que hoy se recorta a mediodía</h3>
-  <p style="margin-top:10px">El 31 de diciembre la batería llegó al 100 % hacia las 14 h y la producción cayó de 4,7 kW a ~0,2 kW. Con <code>Smart Load</code> al 88–90 % y <code>Power = 0 W</code>, la bomba aprovecha toda esa tarde solar sin que el recorte del MPPT engañe al inversor.</p>
+  <p style="margin-top:10px">El 31 de diciembre la batería llegó al 100 % hacia las 14 h y la producción cayó de 4,7 kW a ~0,2 kW. Home Assistant lo tiene en cuenta: con la batería casi llena no exige un mínimo de producción, y la bomba aprovecha esa tarde solar.</p>
   <p style="margin-top:10px"><strong>Enlace de radio blindado:</strong> sacar una antena exterior 868 MHz al brazo del tejado salva los muros de la sala de baterías y las encinas, alargando la única pila del depósito hasta unos 5 años.</p></div>
  </div>
  <div class="scroll" tabindex="0" role="region" aria-label="Respuesta ante fallos"><table><thead><tr><th>Si falla…</th><th>Qué ocurre</th></tr></thead><tbody>
@@ -286,13 +285,13 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
  <h2>Hoja directa para el instalador y el fontanero</h2>
  <div class="two">
   <ul>
-   <li><strong>Inversor:</strong> <code>SUN-6K-SG04LP1-EU</code> en aislada (confirmar etiqueta). Comprobar unión neutro-tierra (<em>Signal Island Mode</em>) para disparo real de diferenciales.</li>
-   <li><strong>Separación <code>LOAD</code> / <code>GEN</code>:</strong> la casa sigue en <code>LOAD</code>, de donde sale un magnetotérmico <code>2P 6A</code> para alimentar 24/7 los dos Shelly y el Mini-SAI 12 V. Las bombas cuelgan de <code>GEN</code> (térmico general ≤ 40 A, sección interna 6–8 mm²).</li>
-   <li><strong>Contactos libres de potencial:</strong> las salidas de <code>Shelly Pro EM-50</code> y <code>Shelly Pro 2</code> conmutan <strong>únicamente fase de <code>GEN</code></strong> hacia las bobinas de <code>K1</code> y <code>K2</code>. Prohibido cruzar fases o neutros entre <code>LOAD</code> y <code>GEN</code>.</li>
+   <li><strong>Inversor:</strong> <code>SUN-6K-SG05LP1-EU-AM2-P</code> en aislada. <strong>Abrir y confirmar</strong> que el grupo electrógeno está en <code>GEN</code> y la casa en <code>LOAD</code>: hoy todo el cableado entra por el pasacables de <code>GEN</code>. Comprobar unión neutro-tierra (<em>Signal Island Mode</em>) para disparo real de diferenciales.</li>
+   <li><strong>Reparto de <code>LOAD</code>:</strong> general de 40 A y 6 mm², y de ahí a la casa y al circuito de bombas (térmico ≤ 32 A). Un magnetotérmico <code>2P 6A</code> alimenta 24/7 los dos Shelly y el Mini-SAI.</li>
+   <li><strong>Mando y medida:</strong> las salidas de <code>Shelly Pro EM-50</code> y <code>Shelly Pro 2</code> actúan solo sobre las bobinas de <code>K1</code> y <code>K2</code>. La pinza A va <strong>solo en la rama de la casa</strong>; si abrazara todo <code>LOAD</code>, contaría la bomba dos veces.</li>
    <li><strong>Dos diferenciales independientes (30 mA):</strong> Tipo A-SI para Bomba 1 y <strong>Tipo F</strong> para Pozo 2 (línea de 185 m <code>RV-K 3G6</code> con variador VFD).</li>
    <li><strong>Mando en tapa:</strong> conmutador rotativo de 4 posiciones (<code>0 / Auto / Man B1 / Man P2</code>) pasando siempre por los auxiliares NC cruzados de <code>K1</code> y <code>K2</code>.</li></ul>
   <ul>
-   <li><strong>Ajuste Deye <code>Gen Port Use</code>:</strong> <code>SmartLoad Output</code>, <code>Power = 0 W</code> (o mín. 100 W), <code>ON = 88–90 %</code>, <code>OFF = 78 %</code>, <em>off grid immediately off</em> desmarcado. Conectar dongle aislado <code>USB-RS485</code> a puerto Modbus.</li>
+   <li><strong>Puerto <code>GEN</code>:</strong> dejarlo en <code>Generator Input</code> para el grupo y no conectar ahí ninguna carga. Conectar el conversor aislado <code>USB-RS485</code> al puerto Modbus.</li>
    <li><strong>Pozo 2 (VFD):</strong> configurar rampa de aceleración/deceleración suave (10–15 s), autoarranque con puente 1–2 y <code>P-30 = Auto-0</code>, y pica de tierra local medida.</li>
    <li><strong>Unión hidráulica en Bomba 1:</strong> Te <code>PN16</code>, antirretorno en Bomba 1, <strong>2.º antirretorno de muelle inox en la llegada del Pozo 2</strong>, filtro en «Y» delante de ese antirretorno, ventosa bifuncional y válvula de seguridad directa a la Te (8 bar iniciales), tarada tras probar la tubería existente.</li>
    <li><strong>Depósito y antena:</strong> contador de latón agua potable MID <code>1¼" (DN32)</code> con emisor Reed (1 pulso/10 L) conectado a <code>GPIO_EXTI</code> (<code>AT+INTMOD=4,0</code>) de la sonda <code>Dragino PS-LB-I5</code>, boya Reed de contacto cerrado en <code>IN2</code> y antena 868 MHz exterior en el brazo del tejado.</li></ul>
@@ -345,7 +344,7 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
  <h2>Documentación, scripts y referencias</h2>
  <p>Distancias calculadas sobre el KML del emplazamiento; arbolado y parcelas verificados en SIGPAC/Catastro; histórico energético de diciembre de 2026 leído de Deye Cloud. Cálculos detallados en <a href="MEMORIA_TECNICA.md">la memoria técnica mejorada</a>, lista comercial e impresión A4 en <a href="instalador.html">el pliego del instalador</a>, código listo para cargar en <a href="https://github.com/SADOCKDOG/proyecto-suministro-agua/tree/main/configuracion">la carpeta <code>configuracion/</code></a> y trazado en <a href="cartografia/trazado-solucion-definitiva.kml">el archivo KML para Google Earth</a>.</p>
  <ul>
-  <li>Inversor Deye: manuales técnicos <a href="https://www.deyeinverter.com/deyeinverter/2026/12/07/B-Manual-SUN--3-6-K-SG04LP1-EU-SM2-20261207-en-u7Aw.pdf">SUN-3/6K-SG04LP1-EU</a> (función <em>SmartLoad Output</em>, puerto RS485/Modbus y <em>Signal Island Mode</em>).</li>
+  <li>Inversor Deye: manuales técnicos SUN-3.6/10K-SG05LP1-EU-AM2-P (uso del puerto <code>GEN</code>, puerto Modbus y <em>Signal Island Mode</em>).</li>
   <li>Cuadro Shelly carril DIN: <a href="https://www.shelly.com/es/blogs/documentation/shelly-pro-em-50">Shelly Pro EM-50</a> (medida activa + factor de potencia <code>pf</code> y scripting local mJS), <a href="https://www.shelly.com/es/blogs/documentation/kbsa-preventing-dry-run-damage-in-home-water-pumps">guía de detección de bombeo en seco</a> y <a href="https://www.pccomponentes.com/shelly-rele-wi-fi-lan-bt-din-pro-2">Shelly Pro 2</a>.</li>
   <li>Depósito y radio LoRaWAN 868 MHz: <a href="https://wiki.dragino.com/docs/LoRaWAN-End-Node/flow-pressure-weight-sensors/ps-lb-ps-ls/">Dragino PS-LB-I5</a> (sonda sumergible + conteo de pulsos <code>AT+INTMOD=4</code> en <code>GPIO_EXTI</code> + boya en <code>IN2</code>) y <a href="https://exp-tech.de/en/products/dragino-lps8v2-868mhz-indoor-lorawan-gateway">Dragino LPS8v2</a> (servidor ChirpStack v4 local + conector SMA para antena exterior).</li>
   <li>Contador potable <code>1¼" (DN32)</code>: chorro múltiple latón certificado MID con emisor Reed (<em>Zenner MTK-N</em> con emisor de 10 L) y central <a href="https://www.domadoo.fr/es/7046-nabu-casa-box-domotique-home-assistant-green-0860011789703.html">Home Assistant Green</a>.</li>
@@ -390,8 +389,8 @@ $('tabs').innerHTML=Object.entries(esc).map(([k,e])=>`<button type="button" data
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)plano(b.dataset.k)};plano('cla');
 
 const MEJ=[
- ['1. Smart Load sin bloqueo + RS485','Poner Power = 0 W (ON 88–90 % / OFF 78 %) evita que el Deye apague las bombas cuando la batería llega al 100 % y recorta placas. Un cable USB-RS485 aislado da lectura local cada 5 s.','+20–30 €'],
- ['2. Control 24/7 en LOAD y doble perfil de vacío','Los Shelly se alimentan desde LOAD (no mueren cada noche) y cortan solo la fase GEN. Vigilan potencia + cos φ en Bomba 1 (15 s) y respetan 60 s de rampa suave en Pozo 2.','+20–30 €'],
+ ['1. Bombas en LOAD + lectura RS485','El grupo electrógeno conserva el puerto GEN y las bombas salen de LOAD en su propio circuito. Un cable USB-RS485 aislado da lectura local cada 5 s, y Home Assistant para si la batería baja del 80 %.','+20–30 €'],
+ ['2. Control 24/7 y doble perfil de vacío','Los Shelly tienen su propio circuito y siguen vivos aunque salten las protecciones de las bombas. Vigilan potencia + cos φ en Bomba 1 (15 s) y respetan 60 s de rampa suave en Pozo 2.','+20–30 €'],
  ['3. Dos diferenciales y mando de 4 posiciones','Un diferencial por pozo (Tipo F en Pozo 2): una fuga en un pozo no deja sin agua al otro. Selector 0 / Auto / Man B1 / Man P2 con bloqueo mecánico-eléctrico.','+45–80 €'],
  ['4. Depósito con 1 sola radio y contador potable 1¼"','Un contador sanitario de latón MID DN32 (1 pulso/10 L) se conecta directo a la sonda Dragino PS-LB-I5. Cero cuello de botella, apto consumo humano y 1 sola pila.','Ahorra 55–80 €'],
  ['5. Antena 868 MHz en tejado + Mini-SAI 12 V','Un coaxial saca la antena al brazo del tejado salvando muros y encinas (pila de hasta unos 5 años en depósito). Un Mini-SAI DC 12 V evita corromper la central en apagones.','+100–130 €'],
@@ -422,7 +421,7 @@ $('bars').innerHTML=[...uni.map(u=>[u[0],u[1],u[2],'m']),['Obra estimada si se c
 $('tanque').innerHTML=`<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3b9bd3"/><stop offset="1" stop-color="#0a4f80"/></linearGradient></defs><ellipse cx="150" cy="400" rx="140" ry="14" fill="#d3dcde"/><rect x="30" y="50" width="240" height="345" fill="#eef2f2" stroke="#5e6f74" stroke-width="5"/><rect x="33" y="${y(84)}" width="234" height="${392-y(84)}" fill="url(#ag)"/><path d="M150 50V360" stroke="#12262d" stroke-width="3"/><rect x="143" y="350" width="14" height="30" rx="4" fill="#12262d"/><rect x="118" y="20" width="64" height="28" rx="5" fill="#0a3d4d"/><text x="150" y="39" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">PS-LB-I5</text><rect x="34" y="22" width="54" height="24" rx="4" fill="#d6a945" stroke="#7d5d14" stroke-width="2"/><text x="61" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="#12262d">1¼" MID</text><path d="M88 34H118" stroke="#6b3fb5" stroke-width="2.5" stroke-dasharray="4 3"/><text x="150" y="338" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1 sola pila (nivel + boya + litros)</text>`+n.map(([p,t,u,d])=>`<path d="M30 ${y(p)}H270L300 ${y(p)+d}" fill="none" stroke="${p==96?luz:'#12262d'}" stroke-width="2" stroke-dasharray="6 4"/><text x="306" y="${y(p)+d+(p==100?-6:5)}" font-size="15" fill="#12262d"><tspan font-weight="700">${p} %</tspan> ${t}${p==100?'':`<tspan x="306" dy="17" font-size="13">${u}</tspan>`}</text>`).join('');}
 
 {const x=h=>50+(h-8)*49,y=k=>280-k*46,V=[[8,0],[9,0],[9.75,.5],[10.25,1.2],[10.75,2],[11.25,3.1],[11.75,4],[12.25,4.5],[13,4.75],[13.25,4.6],[13.5,3.3],[13.75,1.7],[14,.2],[16.5,.3],[18,0]],L=V.map(([h,k])=>x(h)+','+y(k)).join(' ');
-$('sol').innerHTML=`<text x="50" y="18" font-size="15" font-weight="700" fill="#12262d">Producción solar en aislada, 31 de diciembre (kW)</text>`+[0,2,4].map(k=>`<path d="M50 ${y(k)}H540" stroke="#d3dcde"/><text x="40" y="${y(k)+5}" text-anchor="end" font-size="14" fill="#4d6168">${k}</text>`).join('')+[8,10,12,14,16,18].map(h=>`<text x="${x(h)}" y="302" text-anchor="middle" font-size="14" fill="#4d6168">${h} h</text>`).join('')+`<rect x="${x(14)}" y="${y(4.75)}" width="${x(17)-x(14)}" height="${y(0)-y(4.75)}" fill="#fff0c9"/><polygon points="${x(8)},${y(0)} ${L}" fill="${agua}" opacity=".15"/><polyline points="${L}" fill="none" stroke="${agua}" stroke-width="3"/><text font-size="14.5" fill="#12262d" y="${y(3.8)}"><tspan x="${x(14)+8}" font-weight="700">100 %: recorte a ~0,2 kW</tspan><tspan x="${x(14)+8}" dy="19">Con Power = 0 W y ON 88 %,</tspan><tspan x="${x(14)+8}" dy="19">GEN sigue activo y bombea</tspan></text><text x="50" y="324" font-size="13" fill="#4d6168">Valores aproximados leídos de la gráfica histórica de Deye Cloud.</text>`;}
+$('sol').innerHTML=`<text x="50" y="18" font-size="15" font-weight="700" fill="#12262d">Producción solar en aislada, 31 de diciembre (kW)</text>`+[0,2,4].map(k=>`<path d="M50 ${y(k)}H540" stroke="#d3dcde"/><text x="40" y="${y(k)+5}" text-anchor="end" font-size="14" fill="#4d6168">${k}</text>`).join('')+[8,10,12,14,16,18].map(h=>`<text x="${x(h)}" y="302" text-anchor="middle" font-size="14" fill="#4d6168">${h} h</text>`).join('')+`<rect x="${x(14)}" y="${y(4.75)}" width="${x(17)-x(14)}" height="${y(0)-y(4.75)}" fill="#fff0c9"/><polygon points="${x(8)},${y(0)} ${L}" fill="${agua}" opacity=".15"/><polyline points="${L}" fill="none" stroke="${agua}" stroke-width="3"/><text font-size="14.5" fill="#12262d" y="${y(3.8)}"><tspan x="${x(14)+8}" font-weight="700">100 %: recorte a ~0,2 kW</tspan><tspan x="${x(14)+8}" dy="19">Con la batería llena,</tspan><tspan x="${x(14)+8}" dy="19">se aprovecha para bombear</tspan></text><text x="50" y="324" font-size="13" fill="#4d6168">Valores aproximados leídos de la gráfica histórica de Deye Cloud.</text>`;}
 
 // ---------- Animaciones principales mejoradas ----------
 const AZ='#0b72b5',NA='#d9480f',TI='#12262d',MO='#6b3fb5',OK='#1b7a43';
@@ -568,10 +567,10 @@ const hoy=Escena('anim-hoy',false,[
 ]);
 const nuevo=Escena('anim-nuevo',true,[
  {n:'1 sola radio en depósito',x:'La sonda Dragino PS-LB-I5 envía nivel y pulsos del contador potable 1¼" a la antena exterior del tejado. Al bajar del 75 %, pide llenado.',v:()=>({n0:79,n1:74,casa:1,bat:88,kw:.5,rad:{dep:-1}})},
- {n:'Smart Load + RS485',x:'Con batería ≥ 88–90 % (Power = 0 W para no bloquearse al llegar al 100 %), el Deye habilita GEN. La central comprueba que es de día y hay sol, y arranca la bomba en turno.',v:f=>({n0:74,n1:77,b1:f>.3,bat:92,kw:f>.3?1.7:.5})},
+ {n:'Batería y sol',x:'La central lee el Deye por RS485. Con batería al 88 % o más, de día y con sol, arranca la bomba en turno.',v:f=>({n0:74,n1:77,b1:f>.3,bat:92,kw:f>.3?1.7:.5})},
  {n:'Litros reales por pozo',x:'El contador sanitario de latón 1¼" DN32 entrega pulsos a la misma sonda PS-LB-I5: se asignan automáticamente al pozo que está bombeando.',v:()=>({n0:77,n1:91,b1:1,bat:94,kw:1.7,rad:{dep:-1}})},
  {n:'Corte: depósito lleno',x:'Al 92 % para la bomba y avisa al móvil. Si subiera al 96 %, la boya en IN2 corta, y la orden del Shelly Pro 2 caduca sola a los 25 min.',v:f=>({n0:91,n1:92,b1:f<.35,bat:95,kw:f<.35?1.7:.5,rad:{dep:-1},av:f<.35?'':'Depósito lleno (92 %): parada'})},
- {n:'Corte: reserva nocturna',x:'Si la batería baja al 78 %, el Deye corta GEN para guardar la noche. Los Shelly y la central siguen encendidos 24/7 desde LOAD + Mini-SAI 12 V.',v:f=>({n0:78,n1:80,b1:f<.4,bat:f<.4?79:77,kw:f<.4?1.8:.4,av:f<.4?'':'Reserva 78 %: GEN cortado · Control vivo'})},
+ {n:'Corte: reserva nocturna',x:'Si la batería baja del 80 %, Home Assistant para la bomba para guardar la noche. Los Shelly y la central siguen encendidos en su propio circuito.',v:f=>({n0:78,n1:80,b1:f<.4,bat:f<.4?81:79,kw:f<.4?1.8:.4,av:f<.4?'':'Reserva 80 %: bomba parada · Control vivo'})},
  {n:'Corte: prioridad casa',x:'El Shelly Pro EM-50 mide casa y bombas 24/7. Si superan 5,3 kW durante 10 s, pausa la bomba y deja toda la potencia del Deye a la vivienda.',v:f=>({n0:80,n1:82,b1:f<.4,bat:90,kw:f<.4?5.4:4.1,av:f<.4?'':'Consumo casa >5,3 kW: bomba en pausa'})},
  {n:'Corte: tensión o fuga aislada',x:'El protector corta a >255 V. Además, cada pozo tiene su propio diferencial (Tipo F en Pozo 2): una fuga en uno jamás apaga el otro.',v:f=>({n0:82,n1:84,b1:f<.4,bat:90,kw:f<.4?1.7:.5,v:f<.4?232:263,av:f<.4?'':'Sobretensión >255 V: fuerza cortada'})},
  {n:'Vacío doble perfil → otro pozo',x:'En Bomba 1 detecta caída de potencia o cos φ en 5 s; en Pozo 2 vigila la potencia tras 60 s de rampa. Para el pozo seco 3 h y entra el otro.',v:f=>f<.35?{n0:74,n1:74,seco1:1,bat:91,kw:.6,av:'Vacío en Bomba 1 (cos φ): entra Pozo 2'}:{n0:72,n1:88,seco1:1,p2:1,bat:91,kw:1.6,rad:{dep:-1}}}
@@ -581,24 +580,24 @@ window.escenas={hoy,nuevo};
 // ---------- Esquema eléctrico interactivo y animado (#cuadro) ----------
 {
  const CESC=[
-  {k:'b1',n:'1. Bomba 1 en marcha',c:'Excedente solar activo: GEN alimenta Bomba 1 por Dif. 1 y K1 (K2 queda bloqueado físicamente). LOAD mantiene vivos 24/7 los Shelly y el Mini-SAI 12 V.'},
+  {k:'b1',n:'1. Bomba 1 en marcha',c:'LOAD alimenta la Bomba 1 por Dif. 1 y K1 (K2 queda bloqueado). Otro circuito de LOAD mantiene vivos 24/7 los Shelly y el Mini-SAI.'},
   {k:'p2',n:'2. Relevo a Pozo 2 (VFD)',c:'Turno del Pozo 2 (o vacío en Bomba 1): K1 abre y K2 cierra por Dif. 2 Tipo F hacia el variador VFD IP65, respetando 60 s de rampa suave.'},
   {k:'fuga',n:'3. Fuga en Bomba 1 → Respaldo',c:'Derivación a tierra en Bomba 1: salta SOLO el Diferencial 1. El Diferencial 2 Tipo F sigue sano y el Pozo 2 abastece el depósito sin quedarte sin agua.'},
-  {k:'noche',n:'4. Reserva 78 % (Noche)',c:'La batería baja al 78 %: el Deye corta físicamente GEN (bombas apagadas), pero LOAD 2P 6A mantiene vivos toda la noche la medida de casa, central y radio.'},
+  {k:'noche',n:'4. Reserva 80 % (Noche)',c:'La batería baja del 80 %: Home Assistant quita la orden y el contactor se abre. El circuito de control 2P 6A mantiene vivos toda la noche la medida de casa, central y radio.'},
   {k:'man',n:'5. Mando Manual (4 pos.)',c:'Si fallase la central o los Shelly, giras en tapa a MAN B1 o MAN P2: das corriente directa a la bobina elegida pasando siempre por el bloqueo cruzado NC.'}
  ];
  $('ctabs').innerHTML=CESC.map(e=>`<button type="button" data-ck="${e.k}">${e.n}</button>`).join('');
  function pintaCuadro(ck){
   const e=CESC.find(x=>x.k===ck)||CESC[0];
-  const genOn=ck!=='noche',b1On=ck==='b1',p2On=ck==='p2'||ck==='fuga'||ck==='man',fuga=ck==='fuga';
+  const genOn=true,noche=ck==='noche',b1On=ck==='b1',p2On=ck==='p2'||ck==='fuga'||ck==='man',fuga=ck==='fuga';
   const b=(x,y,w,h,t,u,c='#4d6168',f='#fff',cls='')=>`<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${f}" stroke="${c}" stroke-width="3"/><text x="${x+w/2}" y="${y+h/2-4}" text-anchor="middle" font-size="15" font-weight="700" fill="${TI}">${t}</text><text x="${x+w/2}" y="${y+h/2+16}" text-anchor="middle" font-size="12.5" fill="#4d6168">${u}</text>`;
   const w=(d,c='#b5c2c7',g=4.5,ex='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${g}" stroke-linejoin="round" ${ex}/>`;
   const fl=(d,c=NA,g=5.5)=>w(d,c,g,'class="c-fl" stroke-dasharray="14 14"');
   const Xm=(x,y)=>`<circle cx="${x}" cy="${y}" r="14" fill="#fff" stroke="#c02626" stroke-width="4"/>`+w(`M${x-6} ${y-6}l12 12M${x+6} ${y-6}l-12 12`,'#c02626',3.5);
-  let s=`<rect x="155" y="16" width="715" height="432" rx="12" fill="#f1f5f4" stroke="#0a3d4d" stroke-width="3"/><text x="175" y="42" font-size="15.5" font-weight="700" fill="#0a3d4d">Cuadro único junto al Deye · Doble alimentación señalizada: Control LOAD (24/7) / Fuerza GEN</text>`;
+  let s=`<rect x="155" y="16" width="715" height="432" rx="12" fill="#f1f5f4" stroke="#0a3d4d" stroke-width="3"/><text x="175" y="42" font-size="15.5" font-weight="700" fill="#0a3d4d">Cuadro único junto al Deye · Dos circuitos desde LOAD: control 24/7 y bombas</text>`;
   // cables base
   s+=w('M130 42H175M142 42V382H180','#90b8d4',4)
-    +w('M130 140H175M300 140H325M325 140V100H350M325 140V195H350M530 100H625M530 195H625M765 100H890M765 195H890')
+    +w('M163 42V140H175M300 140H325M325 140V100H350M325 140V195H350M530 100H625M530 195H625M765 100H890M765 195H890')
     +w('M130 250H180',OK,3,'stroke-dasharray="7 6"')
     +w('M390 348V295H695V235M695 160V138',MO,2.5,'stroke-dasharray="6 6"')
     +w('M565 348V310H725V235',MO,2.5,'stroke-dasharray="6 6"')
@@ -606,15 +605,15 @@ window.escenas={hoy,nuevo};
   // flujos activos animados
   s+=fl('M130 42H175M142 42V382H180',AZ,4.5)+fl('M130 250H180',OK,3.5);
   if(genOn){
-   s+=fl('M130 140H325',NA,5.5);
+   s+=fl('M130 42H163V140H325',NA,5.5);
    if(!fuga)s+=fl('M325 140V100H350',NA,5);
    s+=fl('M325 140V195H350',NA,5);
    if(b1On)s+=fl('M530 100H890',NA,6)+fl('M565 348V310H695V138',MO,3.5);
    if(p2On)s+=fl('M530 195H890',NA,6)+(ck==='man'?fl('M755 348V235',OK,4):fl('M565 348V310H725V235',MO,3.5));
   }
   // bloques
-  s+=b(10,14,120,56,'Deye LOAD','casa + control 24/7',AZ,'#e7f3fa')
-    +b(10,104,120,72,'Deye GEN',genOn?'Smart Load ACTIVO':'78 %: CORTADO',genOn?OK:'#8b9aa0',genOn?'#eaf6ee':'#e5eaec')
+  s+=b(10,14,120,56,'Deye LOAD','casa y bombas',AZ,'#e7f3fa')
+    +b(10,104,120,72,'Deye GEN','solo grupo','#8b9aa0','#e5eaec')
     +b(10,218,120,62,'Puerto RS485','Modbus local 5 s',OK,'#eaf6ee')
     +b(175,104,125,72,'Protector V',genOn?'231 V OK':'Sin tensión',genOn?'#4d6168':'#9aa9ae')
     +b(350,64,180,72,'Dif. 1 (A-SI) + Térm.',fuga?'¡DISPARADO POR FUGA!':'independiente Bomba 1',fuga?'#c02626':'#4d6168',fuga?'#fdecec':'#fff',fuga?'c-pu':'')
@@ -626,10 +625,10 @@ window.escenas={hoy,nuevo};
     +b(180,220,175,60,'Mini-SAI 12V + HA','+ LPS8v2 → antena tejado',OK,'#eaf6ee')
     +b(180,348,130,68,'Térmico 2P 6A','control vivo 24/7',AZ,'#e7f3fa')
     +b(325,348,165,68,'Shelly Pro EM-50','2 pinzas + cos φ / rampa',MO)
-    +b(505,348,150,68,'Shelly Pro 2',ck==='man'?'En bypass manual':'contacto seco GEN',MO)
+    +b(505,348,150,68,'Shelly Pro 2',ck==='man'?'En bypass manual':noche?'batería < 80 %: abierto':'contactos secos',MO)
     +b(670,348,185,68,'Selector 4 pos.',ck==='man'?'Posición: MAN P2':'Posición: AUTO',ck==='man'?OK:'#4d6168',ck==='man'?'#eaf6ee':'#fff')
-    +`<circle cx="152" cy="42" r="9" fill="none" stroke="${MO}" stroke-width="4.5"/><text x="195" y="70" font-size="12.5" font-weight="600" fill="${MO}">↖ pinza casa</text><circle cx="313" cy="140" r="9" fill="none" stroke="${MO}" stroke-width="4.5"/><text x="274" y="200" font-size="12.5" font-weight="600" text-anchor="middle" fill="${MO}">pinza bombas ↗</text>`;
-  if(!genOn)s+=Xm(152,140);
+    +`<text x="185" y="72" font-size="12.5" font-weight="600" fill="${MO}">pinza A: rama casa</text><circle cx="313" cy="140" r="9" fill="none" stroke="${MO}" stroke-width="4.5"/><text x="274" y="200" font-size="12.5" font-weight="600" text-anchor="middle" fill="${MO}">pinza bombas ↗</text>`;
+  if(noche)s+=Xm(580,338);
   if(fuga)s+=Xm(578,100);
   if(b1On)s+=Xm(810,195);
   if(p2On)s+=Xm(810,100);
@@ -655,7 +654,7 @@ function calc(){
 $('f').addEventListener('input',calc);$('f').addEventListener('submit',e=>e.preventDefault());calc();
 
 const F=[
-['Fase 1: Smart Load + RS485','Sin obra, trabajo de instalador',['Confirmar etiqueta del Deye y borne GEN libre','Configurar Smart Load: 0 W, ON 88–90 %, OFF 78 %','Conectar cable USB-RS485 aislado para lectura local'],'La Bomba 1 solo trabaja con excedente solar y no se bloquea al llegar la batería al 100 %.'],
+['Fase 1: Revisión + RS485','Sin obra, trabajo de instalador',['Comprobar qué cables hay hoy en los bornes GEN y LOAD','Revisar la toma de tierra de la Bomba 1','Conectar cable USB-RS485 aislado para lectura local'],'Home Assistant muestra los mismos datos que la pantalla del Deye. La Bomba 1 sigue con su programador.'],
 ['Fase 2: Cuadro, tejado y depósito','Sin abrir zanjas',['Cuadro único con control 24/7 en LOAD, doble diferencial y mando 4 pos.','Antena 868 MHz en el brazo del tejado + Mini-SAI 12 V','Sonda PS-LB-I5 + boya + contador potable 1¼" DN32 en depósito'],'Todos los cortes, caudales y avisos funcionan con la Bomba 1. Se retira el viejo programador.'],
 ['Fase 3: Medir y aforar Pozo 2','4 a 8 semanas de datos reales',['Registrar consumo real diario y curva potencia/cos φ de Bomba 1','Probar la tubería existente a presión','Aforar el Pozo 2, analizar su agua y probar su bomba actual'],'Sabes con certeza si conservas la bomba del Pozo 2 con un VFD (~210 €) o montas bomba inox nueva + VFD.'],
 ['Fase 4: Zanja y conexión Pozo 2','Obra civil e hidráulica',['240 m de zanja respetando encinas (188 m PE100 PN16 + 185 m RV-K 3G6)','Variador VFD estándar IP65 junto al Pozo 2','Unión con 2.º antirretorno, ventosa, filtro «Y» y válvula de seguridad'],'Ambos pozos alternan solos, con respaldo mutuo ante vacío o disparo diferencial.'],
@@ -663,8 +662,8 @@ const F=[
 $('pasos').innerHTML=F.map(s=>`<article class="step"><div><h3>${s[0]}</h3><small>${s[1]}</small></div><ul style="margin:0">${s[2].map(x=>`<li>${x}</li>`).join('')}</ul><p><strong>Resultado.</strong> ${s[3]}</p></article>`).join('');
 
 const C=[
- ['Inversor: foto de etiqueta para confirmar modelo y puerto RS485/Modbus','Ej: SUN-6K-SG04LP1-EU confirmado'],
- ['Inversor: verificar borne GEN libre y unión neutro-tierra en modo aislado','Ej: GEN libre · Neutro-tierra OK'],
+ ['Inversor: modelo de la etiqueta','SUN-6K-SG05LP1-EU-AM2-P (confirmado)'],
+ ['Inversor: qué cables hay en GEN y LOAD, y unión neutro-tierra en modo aislado','Ej: Grupo en GEN · Casa en LOAD · Neutro-tierra OK'],
  ['Bomba 1: foto de placa (kW, A, V) y medida real con agua (W y cos φ)','Ej: 1.380 W · 6,4 A · cos φ 0,91'],
  ['Tubería actual de Bomba 1: diámetro interior, timbre PN y prueba de presión','Ej: PE Ø40 PN16 · probada a 11 bar'],
  ['Pozo 2: placa de la bomba que ya tiene dentro (V, kW y altura máxima)','Ej: 230 V · 1,5 kW · Hmáx 115 m'],
@@ -692,15 +691,15 @@ $('btn-txt').onclick=()=>{
 };
 
 const R=[
-['1. Integración real con el Deye','Smart Load (88/78 %, Power = 0 W) gobierna la fuerza por hardware sin apagarse cuando el inversor recorta placas al 100 %. Además, un cable USB-RS485 aislado lee todos los datos del Deye cada 5 s en local.','<b>Doble respaldo.</b> Si la casa supera 5,3 kW, el Shelly Pro EM-50 (alimentado 24/7 desde LOAD) pausa la bomba al instante.'],
-['2. Corte por lleno, batería baja, sobretensión o fuga','Depósito al 92 % (sonda) o 96 % (boya). Batería al 78 % (Deye). Sobretensión >255 V (protector DIN). Y dos diferenciales independientes (Tipo F en Pozo 2).','<b>Redundancia real.</b> Si un pozo sufre humedad o derivación a tierra, salta solo su diferencial y el otro pozo sigue llenando.'],
+['1. Integración real con el Deye','Un cable USB-RS485 aislado lee los datos del Deye cada 5 s en local. Home Assistant arranca con batería al 88 % o más y sol, y para por debajo del 80 %.','<b>Respaldo.</b> Si la central falla, la orden caduca en 25 minutos. Si la casa supera 5,3 kW, el Shelly Pro EM-50 (alimentado 24/7 desde LOAD) pausa la bomba al instante.'],
+['2. Corte por lleno, batería baja, sobretensión o fuga','Depósito al 92 % (sonda) o 96 % (boya). Batería por debajo del 80 % (Home Assistant). Sobretensión >255 V (protector DIN). Y dos diferenciales independientes (Tipo F en Pozo 2).','<b>Redundancia real.</b> Si un pozo sufre humedad o derivación a tierra, salta solo su diferencial y el otro pozo sigue llenando.'],
 ['3. Caudal por pozo con 1 solo contador potable','Un contador sanitario de latón MID 1¼" (DN32, 1 pulso/10 L) en la entrada común entrega sus pulsos directamente a la entrada contadora de la sonda Dragino PS-LB-I5.','<b>Más barato y mejor.</b> Ahorras comprar un segundo equipo LoRaWAN, evitas estrangular a 1" y mantienes 1 sola pila en el depósito.'],
 ['4. Vacío sin falsos disparos y cambio de pozo','El script local del Shelly Pro EM-50 aplica dos perfiles: potencia + cos φ tras 15 s en Bomba 1, y 60 s de margen para la rampa suave del VFD en Pozo 2.','<b>Sin bloqueo propietario.</b> Si un pozo se seca, descansa 3 h y entra el otro; y con VFD estándar tienes repuesto en 24 h.']];
 $('req').innerHTML=R.map(x=>`<article class="req"><h3>${x[0]}</h3><p>${x[1]}</p><p>${x[2]}</p></article>`).join('');
 
 const B=[
 ['1. Control, cuadro único, radio exterior y depósito unificado',[
- ['Protección de GEN y circuito de control 24/7','Magnetotérmicos 2P 32 A y 2P 6 A, cable y bornas <small>(estimado)</small>',65,100],
+ ['Protección de bombas y circuito de control','Magnetotérmicos 2P 32 A y 2P 6 A, cable y bornas; sumar 20–30 € si LOAD no tiene ya su general de 40 A <small>(estimado)</small>',65,100],
  ['Lectura local del inversor Deye','Waveshare USB TO RS232/485 (B)',20,30],
  ['Medidor con permiso general (doble perfil)','Shelly Pro EM-50 con 2 pinzas',72,102],
  ['Selector de bomba con caducidad 25 min','Shelly Pro 2',70,87],
@@ -725,7 +724,7 @@ const B=[
  ['Tubo protector y cinta','4 rollos de 50 m de corrugado rojo Ø63 + cinta de aviso',210,310],
  ['Hidráulica reforzada en pozos y unión','3 antirretornos, filtro Y, válvula Genebre 3190 06, ventosa D-040, Te, racores y 2 manómetros <small>(estimado)</small>',305,455],
  ['Alquiler de zanjadora','2–3 días, excavando por cuenta propia (240 m) <small>(estimado)</small>',350,700],
- ['Instalador eléctrico autorizado y boletín','Conexión GEN/LOAD, cuadro, pica y pruebas <small>(estimado)</small>',400,900],
+ ['Instalador eléctrico autorizado y boletín','Reparto de LOAD, cuadro, pica y pruebas <small>(estimado)</small>',400,900],
  ['Analítica sanitaria del agua','Pozo 2, antes de mezclar <small>(estimado)</small>',100,250]
 ]]];
 let A=0,Z=0,h='<thead><tr><th>Elemento</th><th>Modelo / especificación</th><th class="n">Desde</th><th class="n">Hasta</th></tr></thead><tbody>',T=[];
